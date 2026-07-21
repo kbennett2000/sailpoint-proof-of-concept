@@ -1,0 +1,3 @@
+# Eval tooling dependencies (ADR-0003). Install with: pip install -r eval/requirements.txt
+PyYAML>=6.0
+jsonschema>=4.0

@@ -1,0 +1,10 @@
+# Pinned OpenAPI spec source for all eval ground truth.
+# Every `spec_ref.file` in eval/tasks/*.yaml is resolved against this repo at this exact SHA.
+# A skeptical reviewer can follow any ground-truth claim back to SailPoint's own spec via `base_url`.
+spec_repo: sailpoint-oss/api-specs
+spec_sha: 545c4ade45715883f345d4f1021d3f28ada9ba64
+spec_pinned_at: "2026-07-21"   # main HEAD when pinned; commit "Update dereferenced specifications"
+base_url: https://github.com/sailpoint-oss/api-specs/blob/545c4ade45715883f345d4f1021d3f28ada9ba64/
+
+# To view a cited file, append its `spec_ref.file` to base_url, e.g.:
+#   https://github.com/sailpoint-oss/api-specs/blob/545c4ade45715883f345d4f1021d3f28ada9ba64/idn/v3/paths/accounts.yaml
