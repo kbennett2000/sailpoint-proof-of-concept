@@ -64,7 +64,10 @@ message, or code comment. Before every push, verify with
 ## Status
 
 - Cycle 1 (scaffold + public repo): complete.
-- Next: eval groundwork — task definitions and ground truth from the
-  official specs.
+- Cycle 2 (eval task definitions + ground truth): complete. 11 tasks in
+  `eval/tasks/` with spec-traceable ground truth pinned to `sailpoint-oss/api-specs`;
+  Python validator (`eval/validate.py`); methodology in ADR-0002, stack in ADR-0003.
+- Next: eval harness — run AI tools against docs sources and score their
+  answers against this ground truth.
 
 Update this section at the end of every cycle.
