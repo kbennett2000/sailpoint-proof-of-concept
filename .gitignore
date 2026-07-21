@@ -1,0 +1,25 @@
+# Private business/strategy docs — never commit
+docs/private/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies & build
+node_modules/
+.venv/
+__pycache__/
+dist/
+build/
+
+# Noise
+.DS_Store
+*.log
+
+# Autonomous-cycle runtime & local config — not published
+.claude/
+HANDOFF.md
+/.factory/
+/cycle.log
+PAUSE
