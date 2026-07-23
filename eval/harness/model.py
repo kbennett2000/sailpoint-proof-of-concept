@@ -32,15 +32,15 @@ class ModelError(RuntimeError):
     """Raised when a model call ultimately fails (after retries)."""
 
 
-# Every built-in Claude Code tool. Disallowing the whole set makes a condition tool-free; the
-# per-run transcript assertion (see conditions.check_tools) is the real guarantee — this list is
-# belt-and-suspenders. ToolSearch matters: Claude Code uses it to DISCOVER deferred MCP tools, so
-# it must be denied wherever MCP tools are not wanted (no-context / public-docs) and allowed in the
-# mcp condition as discovery plumbing.
+# Built-in Claude Code tools to disallow so a condition is tool-free. These are the names this CLI
+# version RECOGNISES — passing an unknown name is a fatal "matches no known tool" error, so the list
+# is deliberately limited to confirmed-valid tools. The per-run transcript assertion (see
+# conditions.check_tools) is the real guarantee that no tool was used; this list is belt-and-braces.
+# ToolSearch matters: Claude Code uses it to DISCOVER deferred MCP tools, so it must be denied where
+# MCP tools are unwanted (no-context / public-docs) and allowed in the mcp condition as plumbing.
 CLI_BUILTIN_TOOLS = [
-    "Bash", "BashOutput", "KillShell", "Edit", "MultiEdit", "Write", "Read", "Grep", "Glob",
-    "Task", "Agent", "WebSearch", "WebFetch", "NotebookEdit", "TodoWrite", "ToolSearch",
-    "ExitPlanMode", "SlashCommand",
+    "Bash", "Edit", "Write", "Read", "Grep", "Glob", "Task",
+    "WebSearch", "WebFetch", "NotebookEdit", "TodoWrite", "ToolSearch",
 ]
 # Back-compat alias (older tests import this name).
 CLI_DISALLOWED_TOOLS = CLI_BUILTIN_TOOLS
@@ -61,8 +61,10 @@ class CliPolicy:
 
 
 def deny_all_policy() -> CliPolicy:
-    """No tools of any kind — for no-context and public-docs."""
-    return CliPolicy(disallowed_tools=list(CLI_BUILTIN_TOOLS))
+    """No tools of any kind — for no-context and public-docs. `strict_mcp` (with no mcp_config) makes
+    the CLI IGNORE the ambient project `.mcp.json`, so the SailPoint server is not loaded and its
+    tools cannot leak into a tool-free condition."""
+    return CliPolicy(disallowed_tools=list(CLI_BUILTIN_TOOLS), strict_mcp=True)
 
 
 class AnthropicModel:
@@ -219,8 +221,10 @@ class ClaudeCliModel:
             cmd += ["--allowedTools", ",".join(policy.allowed_tools)]
         if policy.mcp_config:
             cmd += ["--mcp-config", policy.mcp_config]
-            if policy.strict_mcp:
-                cmd += ["--strict-mcp-config"]
+        if policy.strict_mcp:
+            # With a config: use only it. Without one: load NO servers, ignoring the ambient
+            # project .mcp.json (so a tool-free condition never sees the SailPoint server).
+            cmd += ["--strict-mcp-config"]
         if policy.permission_mode:
             cmd += ["--permission-mode", policy.permission_mode]
         if system:

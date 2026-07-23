@@ -241,20 +241,26 @@ def cmd_run(args: argparse.Namespace) -> int:
                 resp = mock.complete_for_task(task["id"])
             else:
                 # Retry on a tool-discipline violation: a run that used the wrong tools is discarded
-                # and re-run (audit-grade lockdown). The violation is logged either way.
+                # and re-run (audit-grade lockdown). The violation is logged either way. A transient
+                # transport failure (CLI exit 1) is caught per-run and the run is SKIPPED (left
+                # unarchived) so a later resume fills it — one flaky call never kills the condition.
                 resp = None
-                for attempt in range(1, max_tool_retries + 1):
-                    resp = client.complete(messages, system=system, policy=policy)
-                    if provider != "cli" or condition is None:
-                        break
-                    ok, detail = condition.check_tools(resp.tool_uses)
-                    discipline = {"ok": ok, "detail": detail, "attempts": attempt}
-                    if ok:
-                        break
-                    violations.append({"task": task["id"], "run": run_index, "attempt": attempt,
-                                       "detail": detail, "tools": [t.get("name") for t in resp.tool_uses]})
-                    print(f"  ! {task['id']} run {run_index + 1}: DISCIPLINE VIOLATION "
-                          f"(attempt {attempt}): {detail} — re-running")
+                try:
+                    for attempt in range(1, max_tool_retries + 1):
+                        resp = client.complete(messages, system=system, policy=policy)
+                        ok, detail = condition.check_tools(resp.tool_uses)
+                        discipline = {"ok": ok, "detail": detail, "attempts": attempt}
+                        if ok:
+                            break
+                        violations.append({"task": task["id"], "run": run_index, "attempt": attempt,
+                                           "detail": detail,
+                                           "tools": [t.get("name") for t in resp.tool_uses]})
+                        print(f"  ! {task['id']} run {run_index + 1}: DISCIPLINE VIOLATION "
+                              f"(attempt {attempt}): {detail} — re-running")
+                except ModelError as exc:
+                    print(f"  ! {task['id']} run {run_index + 1}: transport error, skipping "
+                          f"(resume will retry): {str(exc)[:120]}")
+                    continue
             if getattr(resp, "model_reported", None):
                 reported_models.add(resp.model_reported)
             total_cost += getattr(resp, "cost_usd", 0.0)

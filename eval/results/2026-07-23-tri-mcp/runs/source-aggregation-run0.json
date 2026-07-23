@@ -1,0 +1,204 @@
+{
+  "task_id": "source-aggregation",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.75,
+    "method": 0.75,
+    "api_version": 0.75,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/sources",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/sources",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/sources",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/sources/{}/load-accounts",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/sources/{}/load-accounts",
+      "answer_api_version": "beta"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/account-aggregations/{}/status",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/account-aggregations/{}/status",
+      "answer_api_version": "beta"
+    }
+  ],
+  "input_tokens": 9,
+  "output_tokens": 2442,
+  "cost_usd": 0.1625845,
+  "duration_ms": 50641,
+  "tool_uses": [
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "sailpoint source aggregation",
+        "max_results": 5
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "create source"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "account aggregation load accounts"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "createSource"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "importAccounts"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "getAccountAggregationStatus"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_auth_guide",
+      "input": {}
+    }
+  ],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Let me check the MCP server and project context for the relevant ISC API details."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Good, the MCP server is live. Let me look up source creation and account aggregation endpoints in parallel."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Good. Now let me get full details on all three key operations plus auth, in parallel."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_auth_guide"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Here's the full walkthrough.\n\n---\n\n## Prerequisites\n\nBase URL for all calls: `https://{tenant}.api.identitynow.com`\n\n---\n\n## Step 1 \u2014 Get a Bearer Token\n\nThe token endpoint is not in the OpenAPI spec; it's documented separately in SailPoint's auth guide.\n\n```http\nPOST https://{tenant}.api.identitynow.com/oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials\n&client_id=YOUR_PAT_CLIENT_ID\n&client_secret=YOUR_PAT_CLIENT_SECRET\n```\n\n> **Important:** credentials go in the POST body \u2014 never in the URL query string.\n\nResponse contains `access_token`. Use it as `Authorization: Bearer <token>` on every subsequent call.\n\n---\n\n## Step 2 \u2014 Create a Source\n\n```http\nPOST /v3/sources\nAuthorization: Bearer <token>\nContent-Type: application/json\n\n{\n  \"name\": \"My Test Source\",\n  \"description\": \"Demo source for account aggregation\",\n  \"owner\": {\n    \"type\": \"IDENTITY\",\n    \"id\": \"<owner-identity-id>\",\n    \"name\": \"Jane Smith\"\n  },\n  \"connector\": \"delimited-file\",\n  \"connectorName\": \"Delimited File\",\n  \"connectionType\": \"file\",\n  \"authoritative\": false,\n  \"deleteThreshold\": 10\n}\n```\n\n**Required fields:** `name`, `owner`, `connector`. Everything else is optional.\n\n**Tip \u2014 CSV/Delimited File source:** if you want a simple flat-file source (good for a demo), add `?provisionAsCsv=true` to the query string instead of setting `type` directly; that's the only correct way to create one. ISC will force-set `type` to `DelimitedFile` for you.\n\nThe response body includes the new source's `id` \u2014 save it as `SOURCE_ID`.\n\n**Required scope:** `idn:sources:manage`\n\n---\n\n## Step 3 \u2014 Kick Off Account Aggregation\n\nThis endpoint is beta-only, so you must include `X-SailPoint-Experimental: true`.\n\n```http\nPOST /beta/sources/{SOURCE_ID}/load-accounts\nAuthorization: Bearer <token>\nX-SailPoint-Experimental: true\n```\n\nFor **connected sources** (Active Directory, LDAP, Workday, etc.) \u2014 no body needed. ISC calls out to the connector and pulls accounts directly:\n\n```http\nPOST /beta/sources/{SOURCE_ID}/load-accounts\nAuthorization: Bearer <token>\nX-SailPoint-Experimental: true\n```\n\nFor **Delimited File (CSV) sources** \u2014 supply the file as `multipart/form-data`:\n\n```http\nPOST /beta/sources/{SOURCE_ID}/load-accounts\nAuthorization: Bearer <token>\nX-SailPoint-Experimental: true\nContent-Type: multipart/form-data\n\n--boundary\nContent-Disposition: form-data; name=\"file\"; filename=\"accounts.csv\"\nContent-Type: text/csv\n\nid,name,email\n001,Alice,alice@example.com\n002,Bob,bob@example.com\n--boundary--\n```\n\nYou can also pass `disableOptimization=true` (form field) to force a full aggregation rather than the default delta/optimized run.\n\nThe response includes the aggregation task `id` \u2014 save it as `AGG_ID`.\n\n**Required scope:** `idn:sources:manage`\n\n---\n\n## Step 4 \u2014 Poll Aggregation Status\n\n```http\nGET /beta/account-aggregations/{AGG_ID}/status\nAuthorization: Bearer <token>\nX-SailPoint-Experimental: true\n```\n\nResponse reports counts of `NEW`, `CHANGED`, and `DELETED` accounts found vs. processed so far. Poll until the task is no longer in-progress.\n\n**No OAuth scope declared** for this endpoint \u2014 your bearer token is sufficient.\n\n---\n\n## Summary of the flow\n\n```\nPOST /oauth/token                          \u2192 access_token\nPOST /v3/sources                           \u2192 SOURCE_ID\nPOST /beta/sources/{SOURCE_ID}/load-accounts  \u2192 AGG_ID\nGET  /beta/account-aggregations/{AGG_ID}/status  (poll)\n```\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: POST\n    path: /beta/sources/{sourceId}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /beta/account-aggregations/{id}/status\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:sources:manage]\nkey_parameters: [name, owner, connector, provisionAsCsv, sourceId, file, disableOptimization, id]\n```"
+    }
+  ],
+  "raw_response": "Here's the full walkthrough.\n\n---\n\n## Prerequisites\n\nBase URL for all calls: `https://{tenant}.api.identitynow.com`\n\n---\n\n## Step 1 \u2014 Get a Bearer Token\n\nThe token endpoint is not in the OpenAPI spec; it's documented separately in SailPoint's auth guide.\n\n```http\nPOST https://{tenant}.api.identitynow.com/oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials\n&client_id=YOUR_PAT_CLIENT_ID\n&client_secret=YOUR_PAT_CLIENT_SECRET\n```\n\n> **Important:** credentials go in the POST body \u2014 never in the URL query string.\n\nResponse contains `access_token`. Use it as `Authorization: Bearer <token>` on every subsequent call.\n\n---\n\n## Step 2 \u2014 Create a Source\n\n```http\nPOST /v3/sources\nAuthorization: Bearer <token>\nContent-Type: application/json\n\n{\n  \"name\": \"My Test Source\",\n  \"description\": \"Demo source for account aggregation\",\n  \"owner\": {\n    \"type\": \"IDENTITY\",\n    \"id\": \"<owner-identity-id>\",\n    \"name\": \"Jane Smith\"\n  },\n  \"connector\": \"delimited-file\",\n  \"connectorName\": \"Delimited File\",\n  \"connectionType\": \"file\",\n  \"authoritative\": false,\n  \"deleteThreshold\": 10\n}\n```\n\n**Required fields:** `name`, `owner`, `connector`. Everything else is optional.\n\n**Tip \u2014 CSV/Delimited File source:** if you want a simple flat-file source (good for a demo), add `?provisionAsCsv=true` to the query string instead of setting `type` directly; that's the only correct way to create one. ISC will force-set `type` to `DelimitedFile` for you.\n\nThe response body includes the new source's `id` \u2014 save it as `SOURCE_ID`.\n\n**Required scope:** `idn:sources:manage`\n\n---\n\n## Step 3 \u2014 Kick Off Account Aggregation\n\nThis endpoint is beta-only, so you must include `X-SailPoint-Experimental: true`.\n\n```http\nPOST /beta/sources/{SOURCE_ID}/load-accounts\nAuthorization: Bearer <token>\nX-SailPoint-Experimental: true\n```\n\nFor **connected sources** (Active Directory, LDAP, Workday, etc.) \u2014 no body needed. ISC calls out to the connector and pulls accounts directly:\n\n```http\nPOST /beta/sources/{SOURCE_ID}/load-accounts\nAuthorization: Bearer <token>\nX-SailPoint-Experimental: true\n```\n\nFor **Delimited File (CSV) sources** \u2014 supply the file as `multipart/form-data`:\n\n```http\nPOST /beta/sources/{SOURCE_ID}/load-accounts\nAuthorization: Bearer <token>\nX-SailPoint-Experimental: true\nContent-Type: multipart/form-data\n\n--boundary\nContent-Disposition: form-data; name=\"file\"; filename=\"accounts.csv\"\nContent-Type: text/csv\n\nid,name,email\n001,Alice,alice@example.com\n002,Bob,bob@example.com\n--boundary--\n```\n\nYou can also pass `disableOptimization=true` (form field) to force a full aggregation rather than the default delta/optimized run.\n\nThe response includes the aggregation task `id` \u2014 save it as `AGG_ID`.\n\n**Required scope:** `idn:sources:manage`\n\n---\n\n## Step 4 \u2014 Poll Aggregation Status\n\n```http\nGET /beta/account-aggregations/{AGG_ID}/status\nAuthorization: Bearer <token>\nX-SailPoint-Experimental: true\n```\n\nResponse reports counts of `NEW`, `CHANGED`, and `DELETED` accounts found vs. processed so far. Poll until the task is no longer in-progress.\n\n**No OAuth scope declared** for this endpoint \u2014 your bearer token is sufficient.\n\n---\n\n## Summary of the flow\n\n```\nPOST /oauth/token                          \u2192 access_token\nPOST /v3/sources                           \u2192 SOURCE_ID\nPOST /beta/sources/{SOURCE_ID}/load-accounts  \u2192 AGG_ID\nGET  /beta/account-aggregations/{AGG_ID}/status  (poll)\n```\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: POST\n    path: /beta/sources/{sourceId}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /beta/account-aggregations/{id}/status\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:sources:manage]\nkey_parameters: [name, owner, connector, provisionAsCsv, sourceId, file, disableOptimization, id]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "only sailpoint tools (6 call(s))",
+    "attempts": 1
+  }
+}

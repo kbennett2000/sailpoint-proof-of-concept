@@ -1,0 +1,163 @@
+{
+  "task_id": "audit-report",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/search",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 10,
+  "output_tokens": 2117,
+  "cost_usd": 0.1493738,
+  "duration_ms": 45570,
+  "tool_uses": [
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "sailpoint audit events",
+        "max_results": 5
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "audit events activity log",
+        "limit": 10
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "search events",
+        "limit": 10
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "syslog access log history",
+        "limit": 10
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "searchPost"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_scopes",
+      "input": {
+        "operation": "searchPost"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Let me check the MCP server for the relevant ISC operations."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "The Search API (`POST /v3/search`) is the right tool. Let me get full details."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_scopes"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "ISC's unified **Search API** (`POST /v3/search`) is the right endpoint. You set `indices` to `[\"events\"]` and add a date-range filter for the last 24 hours.\n\n## 1. Get a bearer token\n\n```python\nimport requests, os, datetime\n\nTENANT = os.environ[\"ISC_TENANT\"]           # e.g. \"acme\"\nCLIENT_ID = os.environ[\"ISC_CLIENT_ID\"]\nCLIENT_SECRET = os.environ[\"ISC_CLIENT_SECRET\"]\nBASE = f\"https://{TENANT}.api.identitynow.com\"\n\ndef get_token() -> str:\n    resp = requests.post(\n        f\"https://{TENANT}.identitynow.com/oauth/token\",\n        data={\n            \"grant_type\": \"client_credentials\",\n            \"client_id\": CLIENT_ID,\n            \"client_secret\": CLIENT_SECRET,\n        },\n    )\n    resp.raise_for_status()\n    return resp.json()[\"access_token\"]\n```\n\n## 2. Query audit events for the last 24 hours\n\n```python\ndef query_events(\n    token: str,\n    event_type: str | None = None,   # e.g. \"AUTHENTICATION\", \"ACCESS_REQUEST\", \"PROVISIONING\"\n    hours: int = 24,\n    limit: int = 250,\n) -> list[dict]:\n    since = (\n        datetime.datetime.utcnow() - datetime.timedelta(hours=hours)\n    ).strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n\n    # Range filter on the `created` field (ISO-8601, UTC)\n    filters = {\n        \"range\": {\n            \"created\": {\n                \"gte\": since,\n            }\n        }\n    }\n\n    body: dict = {\n        \"indices\": [\"events\"],\n        \"query\": {\n            \"query\": \"*\",                   # match all; narrow with Lucene syntax if needed\n            \"fields\": [\"*\"],\n        },\n        \"filters\": {\n            \"created\": filters,\n        },\n        \"sort\": [\"-created\"],               # newest first\n    }\n\n    # Optionally narrow to a specific event type\n    if event_type:\n        body[\"filters\"][\"action\"] = {\n            \"terms\": {\n                \"action\": [event_type],\n            }\n        }\n\n    headers = {\n        \"Authorization\": f\"Bearer {token}\",\n        \"Content-Type\": \"application/json\",\n    }\n\n    all_results = []\n    search_after = None\n\n    while True:\n        if search_after:\n            body[\"searchAfter\"] = search_after\n\n        resp = requests.post(\n            f\"{BASE}/v3/search\",\n            json=body,\n            params={\"limit\": limit, \"count\": \"true\"},\n            headers=headers,\n        )\n        resp.raise_for_status()\n\n        page = resp.json()\n        if not page:\n            break\n\n        all_results.extend(page)\n\n        # searchAfter paging \u2014 use last record's sort values to get next page\n        if len(page) < limit:\n            break\n        search_after = page[-1].get(\"_sort\")   # ISC returns _sort on each hit\n\n    return all_results\n\n\n# --- usage ---\ntoken = get_token()\nevents = query_events(token, event_type=\"AUTHENTICATION\", hours=24)\nprint(f\"{len(events)} events\")\nfor e in events[:5]:\n    print(e.get(\"created\"), e.get(\"action\"), e.get(\"actor\", {}).get(\"name\"))\n```\n\n## Key points\n\n| Concept | Detail |\n|---|---|\n| `indices` | Must be `[\"events\"]` to target the audit log |\n| `query.query` | Lucene query string; `\"*\"` = all, or `\"action:PROVISIONING\"` etc. |\n| `filters` | Elasticsearch-style; `range` on `created`, `terms` on `action` / `type` |\n| `sort` | `[\"-created\"]` = descending; required for `searchAfter` paging |\n| `searchAfter` | Required to page past 10,000 results \u2014 use `_sort` from last hit |\n| Rate limit | 100 req / 10 s per token; add a small `time.sleep(0.1)` between pages if pulling large sets |\n\nCommon `action` values: `AUTHENTICATION`, `ACCESS_REQUEST`, `PROVISIONING`, `ROLE_ADDED`, `SOURCE_CREATED`. The exact vocabulary is tenant-specific \u2014 run a wildcard query first and `GROUP BY action` to see what's present.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [sp:search:read]\nkey_parameters: [indices, query, filters, sort, searchAfter, limit]\n```"
+    }
+  ],
+  "raw_response": "ISC's unified **Search API** (`POST /v3/search`) is the right endpoint. You set `indices` to `[\"events\"]` and add a date-range filter for the last 24 hours.\n\n## 1. Get a bearer token\n\n```python\nimport requests, os, datetime\n\nTENANT = os.environ[\"ISC_TENANT\"]           # e.g. \"acme\"\nCLIENT_ID = os.environ[\"ISC_CLIENT_ID\"]\nCLIENT_SECRET = os.environ[\"ISC_CLIENT_SECRET\"]\nBASE = f\"https://{TENANT}.api.identitynow.com\"\n\ndef get_token() -> str:\n    resp = requests.post(\n        f\"https://{TENANT}.identitynow.com/oauth/token\",\n        data={\n            \"grant_type\": \"client_credentials\",\n            \"client_id\": CLIENT_ID,\n            \"client_secret\": CLIENT_SECRET,\n        },\n    )\n    resp.raise_for_status()\n    return resp.json()[\"access_token\"]\n```\n\n## 2. Query audit events for the last 24 hours\n\n```python\ndef query_events(\n    token: str,\n    event_type: str | None = None,   # e.g. \"AUTHENTICATION\", \"ACCESS_REQUEST\", \"PROVISIONING\"\n    hours: int = 24,\n    limit: int = 250,\n) -> list[dict]:\n    since = (\n        datetime.datetime.utcnow() - datetime.timedelta(hours=hours)\n    ).strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n\n    # Range filter on the `created` field (ISO-8601, UTC)\n    filters = {\n        \"range\": {\n            \"created\": {\n                \"gte\": since,\n            }\n        }\n    }\n\n    body: dict = {\n        \"indices\": [\"events\"],\n        \"query\": {\n            \"query\": \"*\",                   # match all; narrow with Lucene syntax if needed\n            \"fields\": [\"*\"],\n        },\n        \"filters\": {\n            \"created\": filters,\n        },\n        \"sort\": [\"-created\"],               # newest first\n    }\n\n    # Optionally narrow to a specific event type\n    if event_type:\n        body[\"filters\"][\"action\"] = {\n            \"terms\": {\n                \"action\": [event_type],\n            }\n        }\n\n    headers = {\n        \"Authorization\": f\"Bearer {token}\",\n        \"Content-Type\": \"application/json\",\n    }\n\n    all_results = []\n    search_after = None\n\n    while True:\n        if search_after:\n            body[\"searchAfter\"] = search_after\n\n        resp = requests.post(\n            f\"{BASE}/v3/search\",\n            json=body,\n            params={\"limit\": limit, \"count\": \"true\"},\n            headers=headers,\n        )\n        resp.raise_for_status()\n\n        page = resp.json()\n        if not page:\n            break\n\n        all_results.extend(page)\n\n        # searchAfter paging \u2014 use last record's sort values to get next page\n        if len(page) < limit:\n            break\n        search_after = page[-1].get(\"_sort\")   # ISC returns _sort on each hit\n\n    return all_results\n\n\n# --- usage ---\ntoken = get_token()\nevents = query_events(token, event_type=\"AUTHENTICATION\", hours=24)\nprint(f\"{len(events)} events\")\nfor e in events[:5]:\n    print(e.get(\"created\"), e.get(\"action\"), e.get(\"actor\", {}).get(\"name\"))\n```\n\n## Key points\n\n| Concept | Detail |\n|---|---|\n| `indices` | Must be `[\"events\"]` to target the audit log |\n| `query.query` | Lucene query string; `\"*\"` = all, or `\"action:PROVISIONING\"` etc. |\n| `filters` | Elasticsearch-style; `range` on `created`, `terms` on `action` / `type` |\n| `sort` | `[\"-created\"]` = descending; required for `searchAfter` paging |\n| `searchAfter` | Required to page past 10,000 results \u2014 use `_sort` from last hit |\n| Rate limit | 100 req / 10 s per token; add a small `time.sleep(0.1)` between pages if pulling large sets |\n\nCommon `action` values: `AUTHENTICATION`, `ACCESS_REQUEST`, `PROVISIONING`, `ROLE_ADDED`, `SOURCE_CREATED`. The exact vocabulary is tenant-specific \u2014 run a wildcard query first and `GROUP BY action` to see what's present.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [sp:search:read]\nkey_parameters: [indices, query, filters, sort, searchAfter, limit]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "only sailpoint tools (5 call(s))",
+    "attempts": 1
+  }
+}

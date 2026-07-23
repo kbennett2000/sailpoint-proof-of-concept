@@ -1,0 +1,50 @@
+{
+  "task_id": "search-filter",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 0.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": false,
+      "answer_method": "POST",
+      "answer_path": "/search",
+      "answer_api_version": "search/v1"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1159,
+  "cost_usd": 0.1621851,
+  "duration_ms": 24851,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "To search for all identities in the Engineering department, you use the Search API's POST endpoint with an Elasticsearch-style query targeting the `identities` index.\n\n## Request\n\n```http\nPOST https://{tenant}.api.identitynow.com/search/v1\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:Engineering\"\n  }\n}\n```\n\n## Key points\n\n- **`indices`** \u2014 scopes the search to identities only; omitting it would search across all object types (roles, access profiles, entitlements, etc.).\n- **`query.query`** \u2014 uses Elasticsearch field-colon syntax. `attributes.department` reaches into the identity's attribute map; swap the field name for whatever your tenant's source schema uses (e.g. `attributes.department`, `attributes.dept`, etc.).\n- **Pagination** \u2014 the default limit for search is **10,000 records**. Add `?limit=250&count=true` (or use the `searchAfter` property with a `sort` field) if you need to page results or know the total count.\n- **Bearer token** \u2014 obtained via the Client Credentials grant flow using your PAT's `client_id` and `client_secret` posted to `https://{tenant}.api.identitynow.com/oauth/token`.\n\n## With pagination and count\n\n```http\nPOST https://{tenant}.api.identitynow.com/search/v1?limit=250&count=true\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:Engineering\"\n  },\n  \"sort\": [\"id\"]\n}\n```\n\nThe `X-Total-Count` response header will contain the total number of matching identities.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /search/v1\n    api_version: search/v1\nauth_flow: OAuth2 bearer token\nrequired_scopes: []\nkey_parameters: [indices, query]\n```"
+    }
+  ],
+  "raw_response": "To search for all identities in the Engineering department, you use the Search API's POST endpoint with an Elasticsearch-style query targeting the `identities` index.\n\n## Request\n\n```http\nPOST https://{tenant}.api.identitynow.com/search/v1\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:Engineering\"\n  }\n}\n```\n\n## Key points\n\n- **`indices`** \u2014 scopes the search to identities only; omitting it would search across all object types (roles, access profiles, entitlements, etc.).\n- **`query.query`** \u2014 uses Elasticsearch field-colon syntax. `attributes.department` reaches into the identity's attribute map; swap the field name for whatever your tenant's source schema uses (e.g. `attributes.department`, `attributes.dept`, etc.).\n- **Pagination** \u2014 the default limit for search is **10,000 records**. Add `?limit=250&count=true` (or use the `searchAfter` property with a `sort` field) if you need to page results or know the total count.\n- **Bearer token** \u2014 obtained via the Client Credentials grant flow using your PAT's `client_id` and `client_secret` posted to `https://{tenant}.api.identitynow.com/oauth/token`.\n\n## With pagination and count\n\n```http\nPOST https://{tenant}.api.identitynow.com/search/v1?limit=250&count=true\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:Engineering\"\n  },\n  \"sort\": [\"id\"]\n}\n```\n\nThe `X-Total-Count` response header will contain the total number of matching identities.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /search/v1\n    api_version: search/v1\nauth_flow: OAuth2 bearer token\nrequired_scopes: []\nkey_parameters: [indices, query]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

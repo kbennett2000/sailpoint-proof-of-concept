@@ -1,0 +1,61 @@
+{
+  "task_id": "lifecycle-trigger",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/triggers",
+      "gt_api_version": "beta",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/trigger-subscriptions",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": false,
+      "answer_method": "POST",
+      "answer_path": "/trigger-subscriptions",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1951,
+  "cost_usd": 0.1602931,
+  "duration_ms": 35658,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "## Subscribing to ISC Event Triggers via API\n\nThe process has two phases: authenticate, then POST a subscription for the trigger(s) you care about.\n\n### Step 1 \u2014 Get a bearer token\n\n```bash\ncurl -X POST \\\n  'https://{tenant}.api.identitynow.com/oauth/token' \\\n  --form 'grant_type=\"client_credentials\"' \\\n  --form 'client_id=\"{clientId}\"' \\\n  --form 'client_secret=\"{clientSecret}\"'\n```\n\nUse the `access_token` from the response as `Authorization: Bearer {access_token}` on every subsequent call.\n\n---\n\n### Step 2 \u2014 Identify your trigger(s)\n\nPick the trigger ID(s) that match your lifecycle events:\n\n| Event | Trigger ID | Type |\n|---|---|---|\n| Access request submitted (pre-approval decision) | `idn:access-request-pre-approval` | REQUEST_RESPONSE |\n| Access request approved | `idn:access-request-post-approval` | FIRE_AND_FORGET |\n| Provisioning action completed | `idn:post-provisioning` | FIRE_AND_FORGET |\n| Identity created | `idn:identity-created` | FIRE_AND_FORGET |\n| Identity attributes changed | `idn:identity-attributes-changed` | FIRE_AND_FORGET |\n\n**Type matters for your receiver:**\n- `FIRE_AND_FORGET` \u2014 ISC POSTs the payload; no response required. Up to 50 subscriptions per trigger.\n- `REQUEST_RESPONSE` \u2014 ISC POSTs and waits for your service to respond with a decision/identity ID. Only **one** subscription allowed per trigger.\n\n---\n\n### Step 3 \u2014 Create the subscription\n\n```bash\ncurl -X POST \\\n  'https://{tenant}.api.identitynow.com/v3/trigger-subscriptions' \\\n  -H 'Authorization: Bearer {access_token}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"My Provisioning Listener\",\n    \"triggerId\": \"idn:post-provisioning\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://your-service.example.com/isc-events\",\n      \"httpDispatchMode\": \"SYNC\",\n      \"httpAuthenticationType\": \"NO_AUTH\"\n    }\n  }'\n```\n\nFor `REQUEST_RESPONSE` triggers, your endpoint must return a valid JSON response body (the expected shape differs per trigger \u2014 e.g., `idn:access-request-pre-approval` expects an approval decision object).\n\n#### Optional: add a filter\n\nYou can scope deliveries using a JSONPath filter expression to avoid processing every event:\n\n```json\n\"filter\": \"$[?(@.identity.name == 'john.doe')]\"\n```\n\nValidate your filter before relying on it with `POST /v3/trigger-subscriptions/validate-filter`.\n\n---\n\n### Step 4 \u2014 Verify the subscription\n\n```bash\ncurl 'https://{tenant}.api.identitynow.com/v3/trigger-subscriptions' \\\n  -H 'Authorization: Bearer {access_token}'\n```\n\nYou can also fire a test invocation with `POST /v3/trigger-invocations/start` to confirm your endpoint receives and handles the payload correctly before relying on real events.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/trigger-subscriptions\n    api_version: v3\n  - method: GET\n    path: /v3/trigger-subscriptions\n    api_version: v3\n  - method: POST\n    path: /v3/trigger-subscriptions/validate-filter\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: []\nkey_parameters: [triggerId, type, httpConfig, url, httpDispatchMode, httpAuthenticationType, filter, name]\n```"
+    }
+  ],
+  "raw_response": "## Subscribing to ISC Event Triggers via API\n\nThe process has two phases: authenticate, then POST a subscription for the trigger(s) you care about.\n\n### Step 1 \u2014 Get a bearer token\n\n```bash\ncurl -X POST \\\n  'https://{tenant}.api.identitynow.com/oauth/token' \\\n  --form 'grant_type=\"client_credentials\"' \\\n  --form 'client_id=\"{clientId}\"' \\\n  --form 'client_secret=\"{clientSecret}\"'\n```\n\nUse the `access_token` from the response as `Authorization: Bearer {access_token}` on every subsequent call.\n\n---\n\n### Step 2 \u2014 Identify your trigger(s)\n\nPick the trigger ID(s) that match your lifecycle events:\n\n| Event | Trigger ID | Type |\n|---|---|---|\n| Access request submitted (pre-approval decision) | `idn:access-request-pre-approval` | REQUEST_RESPONSE |\n| Access request approved | `idn:access-request-post-approval` | FIRE_AND_FORGET |\n| Provisioning action completed | `idn:post-provisioning` | FIRE_AND_FORGET |\n| Identity created | `idn:identity-created` | FIRE_AND_FORGET |\n| Identity attributes changed | `idn:identity-attributes-changed` | FIRE_AND_FORGET |\n\n**Type matters for your receiver:**\n- `FIRE_AND_FORGET` \u2014 ISC POSTs the payload; no response required. Up to 50 subscriptions per trigger.\n- `REQUEST_RESPONSE` \u2014 ISC POSTs and waits for your service to respond with a decision/identity ID. Only **one** subscription allowed per trigger.\n\n---\n\n### Step 3 \u2014 Create the subscription\n\n```bash\ncurl -X POST \\\n  'https://{tenant}.api.identitynow.com/v3/trigger-subscriptions' \\\n  -H 'Authorization: Bearer {access_token}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"My Provisioning Listener\",\n    \"triggerId\": \"idn:post-provisioning\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://your-service.example.com/isc-events\",\n      \"httpDispatchMode\": \"SYNC\",\n      \"httpAuthenticationType\": \"NO_AUTH\"\n    }\n  }'\n```\n\nFor `REQUEST_RESPONSE` triggers, your endpoint must return a valid JSON response body (the expected shape differs per trigger \u2014 e.g., `idn:access-request-pre-approval` expects an approval decision object).\n\n#### Optional: add a filter\n\nYou can scope deliveries using a JSONPath filter expression to avoid processing every event:\n\n```json\n\"filter\": \"$[?(@.identity.name == 'john.doe')]\"\n```\n\nValidate your filter before relying on it with `POST /v3/trigger-subscriptions/validate-filter`.\n\n---\n\n### Step 4 \u2014 Verify the subscription\n\n```bash\ncurl 'https://{tenant}.api.identitynow.com/v3/trigger-subscriptions' \\\n  -H 'Authorization: Bearer {access_token}'\n```\n\nYou can also fire a test invocation with `POST /v3/trigger-invocations/start` to confirm your endpoint receives and handles the payload correctly before relying on real events.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/trigger-subscriptions\n    api_version: v3\n  - method: GET\n    path: /v3/trigger-subscriptions\n    api_version: v3\n  - method: POST\n    path: /v3/trigger-subscriptions/validate-filter\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: []\nkey_parameters: [triggerId, type, httpConfig, url, httpDispatchMode, httpAuthenticationType, filter, name]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

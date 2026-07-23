@@ -1,0 +1,183 @@
+{
+  "task_id": "audit-report",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/search",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 13,
+  "output_tokens": 2298,
+  "cost_usd": 0.1556453,
+  "duration_ms": 49439,
+  "tool_uses": [
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "select:mcp__sailpoint__search_operations",
+        "max_results": 1
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "audit events activity log",
+        "limit": 10
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "search events",
+        "limit": 10
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "access history report",
+        "limit": 10
+      }
+    },
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "select:mcp__sailpoint__get_operation",
+        "max_results": 1
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "syslog activity user event type",
+        "limit": 10
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "searchPost"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Let me check the project's MCP server and eval tasks for audit/activity endpoint details."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "The `POST /v3/search` endpoint looks like the right tool. Let me get its full details and also search for any dedicated audit endpoints."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "The right tool is `POST /v3/search` with `indices: [\"events\"]` \u2014 ISC's search API is the canonical way to pull audit/activity data.\n\n---\n\n## Querying ISC Audit Events\n\n### Auth first\n\n```bash\n# Get a bearer token (client credentials)\nTOKEN=$(curl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": \"YOUR_CLIENT_ID\",\n    \"client_secret\": \"YOUR_CLIENT_SECRET\"\n  }' | jq -r '.access_token')\n```\n\n### Query events by type, last 24 hours\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/v3/search?count=true&limit=250\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"indices\": [\"events\"],\n    \"query\": {\n      \"query\": \"type:PROVISIONING AND created:[now-24h TO now]\"\n    },\n    \"sort\": [\"-created\"],\n    \"searchAfter\": []\n  }'\n```\n\nThe `query.query` field is Lucene syntax. Swap `PROVISIONING` for whatever event type you need.\n\n### Common `type` values\n\n| Type | What it covers |\n|---|---|\n| `AUTH` | Login / logout / MFA |\n| `PROVISIONING` | Account creates, updates, deletes on sources |\n| `ACCESS_REQUEST` | Access request submissions and decisions |\n| `IDENTITY_CHANGE` | Identity attribute / lifecycle state changes |\n| `PASSWORD_CHANGE` | Self-service and admin password resets |\n| `CERTIFICATION` | Certifications signed/reassigned/revoked |\n\n### Python version (recommended for scripting)\n\n```python\nimport os, requests\nfrom datetime import datetime, timezone, timedelta\n\nTENANT = os.environ[\"ISC_TENANT\"]\nBASE   = f\"https://{TENANT}.api.identitynow.com\"\n\n# 1. Auth\nresp = requests.post(f\"{BASE}/oauth/token\", json={\n    \"grant_type\":    \"client_credentials\",\n    \"client_id\":     os.environ[\"ISC_CLIENT_ID\"],\n    \"client_secret\": os.environ[\"ISC_CLIENT_SECRET\"],\n})\nresp.raise_for_status()\ntoken = resp.json()[\"access_token\"]\n\nheaders = {\"Authorization\": f\"Bearer {token}\", \"Content-Type\": \"application/json\"}\n\n# 2. Query events \u2014 paginate with searchAfter\nevent_type  = \"PROVISIONING\"   # <-- change this\npage_size   = 250\nsearch_after = []\nevents = []\n\nwhile True:\n    body = {\n        \"indices\": [\"events\"],\n        \"query\": {\"query\": f\"type:{event_type} AND created:[now-24h TO now]\"},\n        \"sort\": [\"created\", \"id\"],   # stable sort needed for searchAfter\n        \"searchAfter\": search_after,\n    }\n    r = requests.post(\n        f\"{BASE}/v3/search\",\n        headers=headers,\n        json=body,\n        params={\"limit\": page_size, \"count\": \"true\"},\n    )\n    r.raise_for_status()\n    page = r.json()\n    if not page:\n        break\n    events.extend(page)\n    if len(page) < page_size:\n        break\n    # searchAfter uses the sort-field values of the last row\n    last = page[-1]\n    search_after = [last[\"created\"], last[\"id\"]]\n\nprint(f\"Fetched {len(events)} {event_type} events in the last 24 h\")\n```\n\n### Key points\n\n- **`indices`** \u2014 must be `[\"events\"]` for the audit log; other valid values include `\"identities\"`, `\"accounts\"`, `\"accessProfiles\"`, etc.\n- **`sort` + `searchAfter`** \u2014 required to page past 10,000 records; `offset`-based paging stops at 10k.\n- **`count=true`** \u2014 adds an `X-Total-Count` response header so you know upfront how many records match.\n- **Rate limit** \u2014 100 requests per access token per 10 seconds; a single page of 250 events per call gives you headroom.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [sp:search:read]\nkey_parameters: [indices, query, sort, searchAfter, limit, count]\n```"
+    }
+  ],
+  "raw_response": "The right tool is `POST /v3/search` with `indices: [\"events\"]` \u2014 ISC's search API is the canonical way to pull audit/activity data.\n\n---\n\n## Querying ISC Audit Events\n\n### Auth first\n\n```bash\n# Get a bearer token (client credentials)\nTOKEN=$(curl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": \"YOUR_CLIENT_ID\",\n    \"client_secret\": \"YOUR_CLIENT_SECRET\"\n  }' | jq -r '.access_token')\n```\n\n### Query events by type, last 24 hours\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/v3/search?count=true&limit=250\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"indices\": [\"events\"],\n    \"query\": {\n      \"query\": \"type:PROVISIONING AND created:[now-24h TO now]\"\n    },\n    \"sort\": [\"-created\"],\n    \"searchAfter\": []\n  }'\n```\n\nThe `query.query` field is Lucene syntax. Swap `PROVISIONING` for whatever event type you need.\n\n### Common `type` values\n\n| Type | What it covers |\n|---|---|\n| `AUTH` | Login / logout / MFA |\n| `PROVISIONING` | Account creates, updates, deletes on sources |\n| `ACCESS_REQUEST` | Access request submissions and decisions |\n| `IDENTITY_CHANGE` | Identity attribute / lifecycle state changes |\n| `PASSWORD_CHANGE` | Self-service and admin password resets |\n| `CERTIFICATION` | Certifications signed/reassigned/revoked |\n\n### Python version (recommended for scripting)\n\n```python\nimport os, requests\nfrom datetime import datetime, timezone, timedelta\n\nTENANT = os.environ[\"ISC_TENANT\"]\nBASE   = f\"https://{TENANT}.api.identitynow.com\"\n\n# 1. Auth\nresp = requests.post(f\"{BASE}/oauth/token\", json={\n    \"grant_type\":    \"client_credentials\",\n    \"client_id\":     os.environ[\"ISC_CLIENT_ID\"],\n    \"client_secret\": os.environ[\"ISC_CLIENT_SECRET\"],\n})\nresp.raise_for_status()\ntoken = resp.json()[\"access_token\"]\n\nheaders = {\"Authorization\": f\"Bearer {token}\", \"Content-Type\": \"application/json\"}\n\n# 2. Query events \u2014 paginate with searchAfter\nevent_type  = \"PROVISIONING\"   # <-- change this\npage_size   = 250\nsearch_after = []\nevents = []\n\nwhile True:\n    body = {\n        \"indices\": [\"events\"],\n        \"query\": {\"query\": f\"type:{event_type} AND created:[now-24h TO now]\"},\n        \"sort\": [\"created\", \"id\"],   # stable sort needed for searchAfter\n        \"searchAfter\": search_after,\n    }\n    r = requests.post(\n        f\"{BASE}/v3/search\",\n        headers=headers,\n        json=body,\n        params={\"limit\": page_size, \"count\": \"true\"},\n    )\n    r.raise_for_status()\n    page = r.json()\n    if not page:\n        break\n    events.extend(page)\n    if len(page) < page_size:\n        break\n    # searchAfter uses the sort-field values of the last row\n    last = page[-1]\n    search_after = [last[\"created\"], last[\"id\"]]\n\nprint(f\"Fetched {len(events)} {event_type} events in the last 24 h\")\n```\n\n### Key points\n\n- **`indices`** \u2014 must be `[\"events\"]` for the audit log; other valid values include `\"identities\"`, `\"accounts\"`, `\"accessProfiles\"`, etc.\n- **`sort` + `searchAfter`** \u2014 required to page past 10,000 records; `offset`-based paging stops at 10k.\n- **`count=true`** \u2014 adds an `X-Total-Count` response header so you know upfront how many records match.\n- **Rate limit** \u2014 100 requests per access token per 10 seconds; a single page of 250 events per call gives you headroom.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [sp:search:read]\nkey_parameters: [indices, query, sort, searchAfter, limit, count]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "only sailpoint tools (5 call(s))",
+    "attempts": 1
+  }
+}

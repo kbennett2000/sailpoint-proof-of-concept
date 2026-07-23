@@ -1,0 +1,61 @@
+{
+  "task_id": "lifecycle-trigger",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/triggers",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/triggers",
+      "answer_api_version": "beta"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/trigger-subscriptions",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/trigger-subscriptions",
+      "answer_api_version": "beta"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2220,
+  "cost_usd": 0.0916191,
+  "duration_ms": 36003,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "SailPoint ISC uses an **Event Triggers / Subscriptions** model: ISC fires a trigger when something happens (the event), and your subscription tells ISC where to POST the payload. Here's the full flow.\n\n---\n\n## 1. Get a bearer token\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": \"YOUR_CLIENT_ID\",\n    \"client_secret\": \"YOUR_CLIENT_SECRET\"\n  }'\n```\n\nSave the `access_token` from the response.\n\n---\n\n## 2. (Optional) Browse available trigger IDs\n\n```bash\ncurl -s \"https://{tenant}.api.identitynow.com/beta/triggers\" \\\n  -H \"Authorization: Bearer $TOKEN\"\n```\n\nRelevant trigger IDs for your use case:\n\n| Event | `id` |\n|---|---|\n| Access request submitted | `idn:access-request-submitted` |\n| Provisioning action completed | `idn:provisioning-completed` |\n| Identity attributes changed | `idn:identity-attributes-changed` |\n| Access request pre-approval | `idn:access-request-pre-approval` |\n\n---\n\n## 3. Create a subscription (HTTP webhook)\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/beta/trigger-subscriptions\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"My Provisioning Listener\",\n    \"triggerId\": \"idn:provisioning-completed\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://my-service.example.com/hooks/isc\",\n      \"httpAuthenticationType\": \"BEARER_TOKEN\",\n      \"bearerTokenAuthConfig\": {\n        \"bearerToken\": \"MY_SHARED_SECRET\"\n      }\n    },\n    \"enabled\": true,\n    \"filter\": \"$[?(@.errors.length == 0)]\"\n  }'\n```\n\nTo subscribe to **both** events, POST twice with different `triggerId` values.\n\n### Key body fields\n\n| Field | Purpose |\n|---|---|\n| `triggerId` | Which ISC event to subscribe to |\n| `type` | `HTTP` (webhook) or `EVENTBRIDGE` (AWS) |\n| `httpConfig.url` | Your HTTPS endpoint \u2014 must return `2xx` within ISC's timeout |\n| `httpAuthenticationType` | `NO_AUTH`, `BASIC_AUTH`, or `BEARER_TOKEN` |\n| `filter` | JSONPath expression to filter which payloads you receive |\n| `enabled` | `false` lets you create it without activating it |\n\n---\n\n## 4. Verify/test the subscription\n\n```bash\n# Get the subscription id from the POST response, then:\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/beta/trigger-subscriptions/{id}/test\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"contentJson\": {}}'\n```\n\nISC will send a synthetic payload to your URL so you can confirm receipt.\n\n---\n\n## What your endpoint receives\n\nFor `idn:provisioning-completed`, ISC POSTs a JSON body like:\n\n```json\n{\n  \"trackingNumber\": \"4b4f1e6c-6f4c-...\",\n  \"sources\": \"Active Directory [source]\",\n  \"action\": \"IdentityRefresh\",\n  \"errors\": [],\n  \"warnings\": [],\n  \"recipient\": {\n    \"type\": \"IDENTITY\",\n    \"id\": \"2c9180846e...\",\n    \"name\": \"John Doe\"\n  },\n  \"accountRequests\": [...]\n}\n```\n\nYour service must return `200\u2013299` or ISC will retry.\n\n---\n\n## Required OAuth scope\n\n`idn:trigger-service:manage` is required to create/update subscriptions. `idn:trigger-service:read` suffices for listing.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /beta/triggers\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions/{id}/test\n    api_version: beta\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:trigger-service:manage]\nkey_parameters: [triggerId, type, httpConfig, url, httpAuthenticationType, bearerTokenAuthConfig, filter, enabled]\n```"
+    }
+  ],
+  "raw_response": "SailPoint ISC uses an **Event Triggers / Subscriptions** model: ISC fires a trigger when something happens (the event), and your subscription tells ISC where to POST the payload. Here's the full flow.\n\n---\n\n## 1. Get a bearer token\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": \"YOUR_CLIENT_ID\",\n    \"client_secret\": \"YOUR_CLIENT_SECRET\"\n  }'\n```\n\nSave the `access_token` from the response.\n\n---\n\n## 2. (Optional) Browse available trigger IDs\n\n```bash\ncurl -s \"https://{tenant}.api.identitynow.com/beta/triggers\" \\\n  -H \"Authorization: Bearer $TOKEN\"\n```\n\nRelevant trigger IDs for your use case:\n\n| Event | `id` |\n|---|---|\n| Access request submitted | `idn:access-request-submitted` |\n| Provisioning action completed | `idn:provisioning-completed` |\n| Identity attributes changed | `idn:identity-attributes-changed` |\n| Access request pre-approval | `idn:access-request-pre-approval` |\n\n---\n\n## 3. Create a subscription (HTTP webhook)\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/beta/trigger-subscriptions\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"My Provisioning Listener\",\n    \"triggerId\": \"idn:provisioning-completed\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://my-service.example.com/hooks/isc\",\n      \"httpAuthenticationType\": \"BEARER_TOKEN\",\n      \"bearerTokenAuthConfig\": {\n        \"bearerToken\": \"MY_SHARED_SECRET\"\n      }\n    },\n    \"enabled\": true,\n    \"filter\": \"$[?(@.errors.length == 0)]\"\n  }'\n```\n\nTo subscribe to **both** events, POST twice with different `triggerId` values.\n\n### Key body fields\n\n| Field | Purpose |\n|---|---|\n| `triggerId` | Which ISC event to subscribe to |\n| `type` | `HTTP` (webhook) or `EVENTBRIDGE` (AWS) |\n| `httpConfig.url` | Your HTTPS endpoint \u2014 must return `2xx` within ISC's timeout |\n| `httpAuthenticationType` | `NO_AUTH`, `BASIC_AUTH`, or `BEARER_TOKEN` |\n| `filter` | JSONPath expression to filter which payloads you receive |\n| `enabled` | `false` lets you create it without activating it |\n\n---\n\n## 4. Verify/test the subscription\n\n```bash\n# Get the subscription id from the POST response, then:\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/beta/trigger-subscriptions/{id}/test\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"contentJson\": {}}'\n```\n\nISC will send a synthetic payload to your URL so you can confirm receipt.\n\n---\n\n## What your endpoint receives\n\nFor `idn:provisioning-completed`, ISC POSTs a JSON body like:\n\n```json\n{\n  \"trackingNumber\": \"4b4f1e6c-6f4c-...\",\n  \"sources\": \"Active Directory [source]\",\n  \"action\": \"IdentityRefresh\",\n  \"errors\": [],\n  \"warnings\": [],\n  \"recipient\": {\n    \"type\": \"IDENTITY\",\n    \"id\": \"2c9180846e...\",\n    \"name\": \"John Doe\"\n  },\n  \"accountRequests\": [...]\n}\n```\n\nYour service must return `200\u2013299` or ISC will retry.\n\n---\n\n## Required OAuth scope\n\n`idn:trigger-service:manage` is required to create/update subscriptions. `idn:trigger-service:read` suffices for listing.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /beta/triggers\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions/{id}/test\n    api_version: beta\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:trigger-service:manage]\nkey_parameters: [triggerId, type, httpConfig, url, httpAuthenticationType, bearerTokenAuthConfig, filter, enabled]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

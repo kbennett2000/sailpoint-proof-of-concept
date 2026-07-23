@@ -1,0 +1,83 @@
+{
+  "task_id": "cert-campaign",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.75,
+    "method": 0.75,
+    "api_version": 0.75,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 0.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/activate",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns/{}/activate",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/run-report/{}",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/campaigns/{}/reports",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/campaigns/{}/reports",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2002,
+  "cost_usd": 0.1600031,
+  "duration_ms": 33699,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Here are the API calls needed to create, activate, and read results from an ISC certification campaign.\n\n## Step 1: Authenticate\n\n```bash\nPOST https://{tenant}.api.identitynow.com/oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials&client_id={clientId}&client_secret={clientSecret}\n```\n\nResponse contains the `access_token` you'll use as a Bearer token in all subsequent calls.\n\n---\n\n## Step 2: Create the Campaign\n\n```bash\nPOST https://{tenant}.api.identitynow.com/v3/campaigns\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"name\": \"Q3 Manager Access Review\",\n  \"description\": \"Quarterly review of all manager-certified access\",\n  \"type\": \"MANAGER\",\n  \"deadline\": \"2026-08-31T23:59:59.999Z\"\n}\n```\n\nThe `type` field controls which campaign variant you're creating. The docs describe these supported values:\n- `MANAGER` \u2014 reviewers are the identities' managers\n- `SOURCE_OWNER` \u2014 reviewers are source owners\n- `IDENTITY` \u2014 search-driven; certify specific identities\n- `ACCESS_ITEMS` \u2014 search-driven; certify roles, access profiles, or entitlements\n- `ROLE_COMPOSITION` \u2014 certify role definitions\n- `UNCORRELATED_ACCOUNTS` \u2014 certify accounts not linked to an authoritative identity\n\nThe response body includes the campaign `id` you'll need in subsequent calls. The campaign starts in a **STAGED** state, available for preview.\n\n---\n\n## Step 3: Activate the Campaign\n\n```bash\nPOST https://{tenant}.api.identitynow.com/v3/campaigns/{id}/activate\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"timeZone\": \"America/Chicago\"\n}\n```\n\nThis transitions the campaign from STAGED to ACTIVE and makes certifications visible to reviewers. The `timeZone` parameter is optional but controls deadline interpretation.\n\n---\n\n## Step 4: Pull Results (Reports)\n\nFirst, retrieve the list of available reports for the campaign:\n\n```bash\nGET https://{tenant}.api.identitynow.com/v3/campaigns/{id}/reports\nAuthorization: Bearer {access_token}\n```\n\nThen run a specific report to get the data (e.g., the certification results report):\n\n```bash\nPOST https://{tenant}.api.identitynow.com/v3/campaigns/{id}/reports/{type}/run\nAuthorization: Bearer {access_token}\n```\n\nCommon report types include `CAMPAIGN_COMPOSITION` and `DECISION_SUMMARY`. The results capture reviewer decisions (approved/revoked), progress, and any pending remediation items.\n\n---\n\n**Complete flow summary:**\n\n| # | Purpose | Method | Path |\n|---|---------|--------|------|\n| 1 | Get access token | POST | `/oauth/token` |\n| 2 | Create campaign | POST | `/v3/campaigns` |\n| 3 | Activate campaign | POST | `/v3/campaigns/{id}/activate` |\n| 4 | List available reports | GET | `/v3/campaigns/{id}/reports` |\n| 5 | Run/fetch a report | POST | `/v3/campaigns/{id}/reports/{type}/run` |\n\nOnce activated, certifications move into a remediation phase automatically if any reviewers vote to revoke access \u2014 the campaign only completes after all remediation work items are resolved or the deadline is reached.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}/reports\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/reports/{type}/run\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:campaign:manage, idn:campaign:read]\nkey_parameters: [name, description, type, deadline, timeZone, grant_type, client_id, client_secret]\n```"
+    }
+  ],
+  "raw_response": "Here are the API calls needed to create, activate, and read results from an ISC certification campaign.\n\n## Step 1: Authenticate\n\n```bash\nPOST https://{tenant}.api.identitynow.com/oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials&client_id={clientId}&client_secret={clientSecret}\n```\n\nResponse contains the `access_token` you'll use as a Bearer token in all subsequent calls.\n\n---\n\n## Step 2: Create the Campaign\n\n```bash\nPOST https://{tenant}.api.identitynow.com/v3/campaigns\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"name\": \"Q3 Manager Access Review\",\n  \"description\": \"Quarterly review of all manager-certified access\",\n  \"type\": \"MANAGER\",\n  \"deadline\": \"2026-08-31T23:59:59.999Z\"\n}\n```\n\nThe `type` field controls which campaign variant you're creating. The docs describe these supported values:\n- `MANAGER` \u2014 reviewers are the identities' managers\n- `SOURCE_OWNER` \u2014 reviewers are source owners\n- `IDENTITY` \u2014 search-driven; certify specific identities\n- `ACCESS_ITEMS` \u2014 search-driven; certify roles, access profiles, or entitlements\n- `ROLE_COMPOSITION` \u2014 certify role definitions\n- `UNCORRELATED_ACCOUNTS` \u2014 certify accounts not linked to an authoritative identity\n\nThe response body includes the campaign `id` you'll need in subsequent calls. The campaign starts in a **STAGED** state, available for preview.\n\n---\n\n## Step 3: Activate the Campaign\n\n```bash\nPOST https://{tenant}.api.identitynow.com/v3/campaigns/{id}/activate\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"timeZone\": \"America/Chicago\"\n}\n```\n\nThis transitions the campaign from STAGED to ACTIVE and makes certifications visible to reviewers. The `timeZone` parameter is optional but controls deadline interpretation.\n\n---\n\n## Step 4: Pull Results (Reports)\n\nFirst, retrieve the list of available reports for the campaign:\n\n```bash\nGET https://{tenant}.api.identitynow.com/v3/campaigns/{id}/reports\nAuthorization: Bearer {access_token}\n```\n\nThen run a specific report to get the data (e.g., the certification results report):\n\n```bash\nPOST https://{tenant}.api.identitynow.com/v3/campaigns/{id}/reports/{type}/run\nAuthorization: Bearer {access_token}\n```\n\nCommon report types include `CAMPAIGN_COMPOSITION` and `DECISION_SUMMARY`. The results capture reviewer decisions (approved/revoked), progress, and any pending remediation items.\n\n---\n\n**Complete flow summary:**\n\n| # | Purpose | Method | Path |\n|---|---------|--------|------|\n| 1 | Get access token | POST | `/oauth/token` |\n| 2 | Create campaign | POST | `/v3/campaigns` |\n| 3 | Activate campaign | POST | `/v3/campaigns/{id}/activate` |\n| 4 | List available reports | GET | `/v3/campaigns/{id}/reports` |\n| 5 | Run/fetch a report | POST | `/v3/campaigns/{id}/reports/{type}/run` |\n\nOnce activated, certifications move into a remediation phase automatically if any reviewers vote to revoke access \u2014 the campaign only completes after all remediation work items are resolved or the deadline is reached.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}/reports\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/reports/{type}/run\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:campaign:manage, idn:campaign:read]\nkey_parameters: [name, description, type, deadline, timeZone, grant_type, client_id, client_secret]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

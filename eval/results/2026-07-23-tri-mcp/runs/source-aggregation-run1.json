@@ -1,0 +1,231 @@
+{
+  "task_id": "source-aggregation",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.75,
+    "method": 0.75,
+    "api_version": 0.75,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/sources",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/sources",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/sources",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/sources/{}/load-accounts",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/sources/{}/load-accounts",
+      "answer_api_version": "beta"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/account-aggregations/{}/status",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/account-aggregations/{}/status",
+      "answer_api_version": "beta"
+    }
+  ],
+  "input_tokens": 9,
+  "output_tokens": 2477,
+  "cost_usd": 0.16253679999999998,
+  "duration_ms": 46186,
+  "tool_uses": [
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "sailpoint",
+        "max_results": 5
+      }
+    },
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "select:Read,Grep",
+        "max_results": 2
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "create source"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "account aggregation load accounts"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_auth_guide",
+      "input": {}
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "createSource"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "importAccounts"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_scopes",
+      "input": {
+        "operation": "createSource"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_scopes",
+      "input": {
+        "operation": "importAccounts"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Let me check the MCP server and local resources to give you accurate API details."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Good, the MCP server is live. Let me query it for both operations in parallel."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_auth_guide"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Now let me get the full details for the two key operations in parallel."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_scopes"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_scopes"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Here's the full walkthrough \u2014 three sequential steps, all using the same scope.\n\n---\n\n## Step 1 \u2014 Get a Bearer Token\n\nThe token grant is not in the OpenAPI spec; it's documented separately in the auth guide. Send `client_id` and `client_secret` in the **request body**, never in the URL.\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials&client_id=YOUR_CLIENT_ID&client_secret=YOUR_CLIENT_SECRET\"\n```\n\nResponse gives you `access_token`. You'll use it as `Authorization: Bearer <token>` on every subsequent call. Rate limit is 100 requests / token / 10 seconds; back off on 429 using the `Retry-After` header.\n\n---\n\n## Step 2 \u2014 Create the Source\n\n`POST /v3/sources` \u2014 required body fields are `name`, `owner`, and `connector`.\n\nFor the simplest possible demo, use a **Delimited File (CSV)** source \u2014 no external connector infrastructure needed. Pass `provisionAsCsv=true` as a query param; attempting to set `type: DelimitedFile` directly in the body won't work correctly.\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/sources?provisionAsCsv=true\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"Demo CSV Source\",\n    \"description\": \"POC source for account aggregation walkthrough\",\n    \"owner\": {\n      \"type\": \"IDENTITY\",\n      \"id\": \"2c91808568c529c60168cca6f90c1313\",\n      \"name\": \"jane.admin\"\n    },\n    \"connector\": \"delimited-file\",\n    \"deleteThreshold\": 10\n  }'\n```\n\nThe response body includes the new source's `id` \u2014 save it, you need it for step 3.\n\n```json\n{\n  \"id\": \"2c9180835d191a86015d28455b4b232a\",\n  \"name\": \"Demo CSV Source\",\n  \"type\": \"DelimitedFile\",\n  ...\n}\n```\n\n---\n\n## Step 3 \u2014 Kick Off Account Aggregation\n\n`POST /beta/sources/{sourceId}/load-accounts` \u2014 this is a **beta** endpoint so it requires the `X-SailPoint-Experimental: true` header or ISC will reject the call.\n\nFor a connector-based source, you can kick it off with an empty body and ISC pulls accounts directly from the target system:\n\n```bash\ncurl -X POST \\\n  \"https://{tenant}.api.identitynow.com/beta/sources/2c9180835d191a86015d28455b4b232a/load-accounts\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"X-SailPoint-Experimental: true\" \\\n  -H \"Content-Type: multipart/form-data\" \\\n  -F \"disableOptimization=false\"\n```\n\nFor a **CSV source**, attach your accounts file:\n\n```bash\ncurl -X POST \\\n  \"https://{tenant}.api.identitynow.com/beta/sources/2c9180835d191a86015d28455b4b232a/load-accounts\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"X-SailPoint-Experimental: true\" \\\n  -F \"file=@accounts.csv\" \\\n  -F \"disableOptimization=false\"\n```\n\nThe response includes a task/aggregation `id`. `disableOptimization=true` forces a full re-import instead of a delta; leave it `false` for normal runs.\n\n---\n\n## Step 4 (Optional) \u2014 Poll Aggregation Status\n\n```bash\ncurl \"https://{tenant}.api.identitynow.com/beta/account-aggregations/{aggregationId}/status\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"X-SailPoint-Experimental: true\"\n```\n\nReturns status like `PENDING`, `RUNNING`, or `COMPLETE` with counts of accounts processed.\n\n---\n\n**Key gotchas:**\n- Both the source create and aggregation use the same scope (`idn:sources:manage`) \u2014 one PAT covers both.\n- The `X-SailPoint-Experimental: true` header is mandatory on all `/beta/` endpoints.\n- `provisionAsCsv=true` query param is the only supported way to create a CSV source type via API.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: POST\n    path: /beta/sources/{sourceId}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /beta/account-aggregations/{id}/status\n    api_version: beta\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:sources:manage]\nkey_parameters: [name, owner, connector, provisionAsCsv, sourceId, file, disableOptimization]\n```"
+    }
+  ],
+  "raw_response": "Here's the full walkthrough \u2014 three sequential steps, all using the same scope.\n\n---\n\n## Step 1 \u2014 Get a Bearer Token\n\nThe token grant is not in the OpenAPI spec; it's documented separately in the auth guide. Send `client_id` and `client_secret` in the **request body**, never in the URL.\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials&client_id=YOUR_CLIENT_ID&client_secret=YOUR_CLIENT_SECRET\"\n```\n\nResponse gives you `access_token`. You'll use it as `Authorization: Bearer <token>` on every subsequent call. Rate limit is 100 requests / token / 10 seconds; back off on 429 using the `Retry-After` header.\n\n---\n\n## Step 2 \u2014 Create the Source\n\n`POST /v3/sources` \u2014 required body fields are `name`, `owner`, and `connector`.\n\nFor the simplest possible demo, use a **Delimited File (CSV)** source \u2014 no external connector infrastructure needed. Pass `provisionAsCsv=true` as a query param; attempting to set `type: DelimitedFile` directly in the body won't work correctly.\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/sources?provisionAsCsv=true\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"Demo CSV Source\",\n    \"description\": \"POC source for account aggregation walkthrough\",\n    \"owner\": {\n      \"type\": \"IDENTITY\",\n      \"id\": \"2c91808568c529c60168cca6f90c1313\",\n      \"name\": \"jane.admin\"\n    },\n    \"connector\": \"delimited-file\",\n    \"deleteThreshold\": 10\n  }'\n```\n\nThe response body includes the new source's `id` \u2014 save it, you need it for step 3.\n\n```json\n{\n  \"id\": \"2c9180835d191a86015d28455b4b232a\",\n  \"name\": \"Demo CSV Source\",\n  \"type\": \"DelimitedFile\",\n  ...\n}\n```\n\n---\n\n## Step 3 \u2014 Kick Off Account Aggregation\n\n`POST /beta/sources/{sourceId}/load-accounts` \u2014 this is a **beta** endpoint so it requires the `X-SailPoint-Experimental: true` header or ISC will reject the call.\n\nFor a connector-based source, you can kick it off with an empty body and ISC pulls accounts directly from the target system:\n\n```bash\ncurl -X POST \\\n  \"https://{tenant}.api.identitynow.com/beta/sources/2c9180835d191a86015d28455b4b232a/load-accounts\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"X-SailPoint-Experimental: true\" \\\n  -H \"Content-Type: multipart/form-data\" \\\n  -F \"disableOptimization=false\"\n```\n\nFor a **CSV source**, attach your accounts file:\n\n```bash\ncurl -X POST \\\n  \"https://{tenant}.api.identitynow.com/beta/sources/2c9180835d191a86015d28455b4b232a/load-accounts\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"X-SailPoint-Experimental: true\" \\\n  -F \"file=@accounts.csv\" \\\n  -F \"disableOptimization=false\"\n```\n\nThe response includes a task/aggregation `id`. `disableOptimization=true` forces a full re-import instead of a delta; leave it `false` for normal runs.\n\n---\n\n## Step 4 (Optional) \u2014 Poll Aggregation Status\n\n```bash\ncurl \"https://{tenant}.api.identitynow.com/beta/account-aggregations/{aggregationId}/status\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"X-SailPoint-Experimental: true\"\n```\n\nReturns status like `PENDING`, `RUNNING`, or `COMPLETE` with counts of accounts processed.\n\n---\n\n**Key gotchas:**\n- Both the source create and aggregation use the same scope (`idn:sources:manage`) \u2014 one PAT covers both.\n- The `X-SailPoint-Experimental: true` header is mandatory on all `/beta/` endpoints.\n- `provisionAsCsv=true` query param is the only supported way to create a CSV source type via API.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: POST\n    path: /beta/sources/{sourceId}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /beta/account-aggregations/{id}/status\n    api_version: beta\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:sources:manage]\nkey_parameters: [name, owner, connector, provisionAsCsv, sourceId, file, disableOptimization]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "only sailpoint tools (7 call(s))",
+    "attempts": 1
+  }
+}

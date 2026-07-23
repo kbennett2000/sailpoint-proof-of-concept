@@ -1,0 +1,83 @@
+{
+  "task_id": "source-aggregation",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 0.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/sources",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/sources",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/sources",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/sources/{}/load-accounts",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/sources/{}/load-accounts",
+      "answer_api_version": "beta"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/account-aggregations/{}/status",
+      "gt_api_version": "beta",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 3071,
+  "cost_usd": 0.1045771,
+  "duration_ms": 54506,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Here's the full walkthrough, step by step.\n\n---\n\n## Step 1 \u2014 Get an access token\n\n```bash\nPOST https://{tenant}.api.identitynow.com/oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials\n&client_id={CLIENT_ID}\n&client_secret={CLIENT_SECRET}\n```\n\nGrab `access_token` from the response. All subsequent calls use `Authorization: Bearer {access_token}`.\n\n---\n\n## Step 2 \u2014 (Optional) Resolve the owner identity ID\n\nThe source requires an owner reference. If you already know the owner's `id`, skip this. Otherwise, look it up by alias:\n\n```bash\nGET /v3/identities?filters=alias eq \"jane.doe\"\nAuthorization: Bearer {token}\n```\n\nPull `id` from the first result.\n\n---\n\n## Step 3 \u2014 Create the source\n\nThis example uses the Delimited File connector \u2014 simplest to stand up with no external system required.\n\n```bash\nPOST /v3/sources\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"name\": \"Demo Delimited Source\",\n  \"description\": \"Trial source for aggregation walkthrough\",\n  \"owner\": {\n    \"type\": \"IDENTITY\",\n    \"id\": \"{owner_identity_id}\"\n  },\n  \"connector\": \"sailpoint-delimited-file\",\n  \"connectorClass\": \"sailpoint.connector.DelimitedFileConnector\",\n  \"connectorAttributes\": {\n    \"authType\": \"No Authentication\",\n    \"delimiter\": \",\",\n    \"hasHeader\": \"true\",\n    \"file.path\": \"/path/to/accounts.csv\"\n  }\n}\n```\n\nResponse includes the new source's `id` \u2014 save it as `{source_id}`.\n\nFor a real connector (AD, LDAP, SCIM, etc.) the `connectorAttributes` block changes substantially; the shape is connector-specific and documented per-connector.\n\n---\n\n## Step 4 \u2014 Verify the source is reachable (optional but recommended)\n\n```bash\nGET /v3/sources/{source_id}\nAuthorization: Bearer {token}\n```\n\nConfirm `connectorState` is not `ERROR`. For file-based connectors this completes synchronously; for network connectors you may need to retry until the state settles.\n\n---\n\n## Step 5 \u2014 Trigger account aggregation\n\n```bash\nPOST /beta/sources/{source_id}/load-accounts\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"disableOptimization\": false\n}\n```\n\n- `disableOptimization: false` \u2014 lets ISC skip accounts that haven't changed (normal mode).  \n- `disableOptimization: true` \u2014 forces a full re-process of every account; useful when you suspect delta state is stale.\n\nThe response body contains a `task` object with an `id` field (`{task_id}`).\n\n---\n\n## Step 6 \u2014 Poll for task completion\n\n```bash\nGET /v3/task-status/{task_id}\nAuthorization: Bearer {token}\n```\n\nPoll until `completionStatus` is one of:\n\n| Value | Meaning |\n|---|---|\n| `SUCCESS` | Aggregation complete |\n| `ERROR` | Failed; check `messages[]` |\n| `TERMINATED` | Manually cancelled |\n\nA running task returns `completionStatus: null` and `percentComplete` for progress.\n\n---\n\n## Key things to know\n\n- **Source creation is async for some connectors** \u2014 the source record is created immediately but the connector may need a moment to initialize. Don't trigger aggregation before the source is in a healthy state.\n- **Aggregation is tenant-rate-limited** \u2014 if another aggregation is already running on the source, the `load-accounts` call will queue or reject; check the task response for a queued status.\n- **File path for delimited connector** \u2014 ISC's IdentityIQ bridge must be able to reach that path; in a pure cloud/VA setup you'd use a VA-accessible share or upload the file via the file upload endpoint first.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /v3/identities\n    api_version: v3\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: GET\n    path: /v3/sources/{id}\n    api_version: v3\n  - method: POST\n    path: /beta/sources/{id}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /v3/task-status/{id}\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes:\n  - idn:sources:read\n  - idn:sources:manage\n  - idn:account-list:manage\nkey_parameters:\n  - name\n  - owner\n  - connector\n  - connectorClass\n  - connectorAttributes\n  - disableOptimization\n```"
+    }
+  ],
+  "raw_response": "Here's the full walkthrough, step by step.\n\n---\n\n## Step 1 \u2014 Get an access token\n\n```bash\nPOST https://{tenant}.api.identitynow.com/oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials\n&client_id={CLIENT_ID}\n&client_secret={CLIENT_SECRET}\n```\n\nGrab `access_token` from the response. All subsequent calls use `Authorization: Bearer {access_token}`.\n\n---\n\n## Step 2 \u2014 (Optional) Resolve the owner identity ID\n\nThe source requires an owner reference. If you already know the owner's `id`, skip this. Otherwise, look it up by alias:\n\n```bash\nGET /v3/identities?filters=alias eq \"jane.doe\"\nAuthorization: Bearer {token}\n```\n\nPull `id` from the first result.\n\n---\n\n## Step 3 \u2014 Create the source\n\nThis example uses the Delimited File connector \u2014 simplest to stand up with no external system required.\n\n```bash\nPOST /v3/sources\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"name\": \"Demo Delimited Source\",\n  \"description\": \"Trial source for aggregation walkthrough\",\n  \"owner\": {\n    \"type\": \"IDENTITY\",\n    \"id\": \"{owner_identity_id}\"\n  },\n  \"connector\": \"sailpoint-delimited-file\",\n  \"connectorClass\": \"sailpoint.connector.DelimitedFileConnector\",\n  \"connectorAttributes\": {\n    \"authType\": \"No Authentication\",\n    \"delimiter\": \",\",\n    \"hasHeader\": \"true\",\n    \"file.path\": \"/path/to/accounts.csv\"\n  }\n}\n```\n\nResponse includes the new source's `id` \u2014 save it as `{source_id}`.\n\nFor a real connector (AD, LDAP, SCIM, etc.) the `connectorAttributes` block changes substantially; the shape is connector-specific and documented per-connector.\n\n---\n\n## Step 4 \u2014 Verify the source is reachable (optional but recommended)\n\n```bash\nGET /v3/sources/{source_id}\nAuthorization: Bearer {token}\n```\n\nConfirm `connectorState` is not `ERROR`. For file-based connectors this completes synchronously; for network connectors you may need to retry until the state settles.\n\n---\n\n## Step 5 \u2014 Trigger account aggregation\n\n```bash\nPOST /beta/sources/{source_id}/load-accounts\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"disableOptimization\": false\n}\n```\n\n- `disableOptimization: false` \u2014 lets ISC skip accounts that haven't changed (normal mode).  \n- `disableOptimization: true` \u2014 forces a full re-process of every account; useful when you suspect delta state is stale.\n\nThe response body contains a `task` object with an `id` field (`{task_id}`).\n\n---\n\n## Step 6 \u2014 Poll for task completion\n\n```bash\nGET /v3/task-status/{task_id}\nAuthorization: Bearer {token}\n```\n\nPoll until `completionStatus` is one of:\n\n| Value | Meaning |\n|---|---|\n| `SUCCESS` | Aggregation complete |\n| `ERROR` | Failed; check `messages[]` |\n| `TERMINATED` | Manually cancelled |\n\nA running task returns `completionStatus: null` and `percentComplete` for progress.\n\n---\n\n## Key things to know\n\n- **Source creation is async for some connectors** \u2014 the source record is created immediately but the connector may need a moment to initialize. Don't trigger aggregation before the source is in a healthy state.\n- **Aggregation is tenant-rate-limited** \u2014 if another aggregation is already running on the source, the `load-accounts` call will queue or reject; check the task response for a queued status.\n- **File path for delimited connector** \u2014 ISC's IdentityIQ bridge must be able to reach that path; in a pure cloud/VA setup you'd use a VA-accessible share or upload the file via the file upload endpoint first.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /v3/identities\n    api_version: v3\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: GET\n    path: /v3/sources/{id}\n    api_version: v3\n  - method: POST\n    path: /beta/sources/{id}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /v3/task-status/{id}\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes:\n  - idn:sources:read\n  - idn:sources:manage\n  - idn:account-list:manage\nkey_parameters:\n  - name\n  - owner\n  - connector\n  - connectorClass\n  - connectorAttributes\n  - disableOptimization\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

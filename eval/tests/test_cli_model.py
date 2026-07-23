@@ -100,6 +100,8 @@ def test_command_uses_stream_json_and_deny_all(monkeypatch):
     assert "--disallowedTools" in cmd
     assert "WebFetch" in cmd and "ToolSearch" in cmd  # deny-all includes discovery tool
     assert "--mcp-config" not in cmd and "--allowedTools" not in cmd
+    # strict-mcp with no config => the ambient project .mcp.json is ignored (no MCP tools leak in)
+    assert "--strict-mcp-config" in cmd
 
 
 def test_command_mcp_policy(monkeypatch):

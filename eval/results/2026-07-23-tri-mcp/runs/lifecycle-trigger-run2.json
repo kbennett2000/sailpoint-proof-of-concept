@@ -1,0 +1,154 @@
+{
+  "task_id": "lifecycle-trigger",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/triggers",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/triggers",
+      "answer_api_version": "beta"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/trigger-subscriptions",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/trigger-subscriptions",
+      "answer_api_version": "beta"
+    }
+  ],
+  "input_tokens": 10,
+  "output_tokens": 1894,
+  "cost_usd": 0.1412251,
+  "duration_ms": 40876,
+  "tool_uses": [
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "sailpoint event trigger subscription",
+        "max_results": 5
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "event trigger subscription lifecycle",
+        "limit": 10
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "createSubscription"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_scopes",
+      "input": {
+        "operation": "createSubscription"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "listTriggers"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Let me check the MCP server and project files for event trigger information."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_scopes"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Here's how to subscribe to ISC event triggers. The Trigger Service API lives entirely in `beta` and requires an experimental header on every call.\n\n---\n\n## Step 1 \u2014 Discover available trigger IDs\n\n```http\nGET /beta/triggers\nAuthorization: Bearer <token>\nX-SailPoint-Experimental: true\n```\n\nThis returns all triggers available in your tenant. Filter by name to find lifecycle-related ones. Common IDs for the events you mentioned:\n\n| Event | `triggerId` |\n|---|---|\n| Access request submitted | `idn:access-request-submitted` |\n| Access request approved/denied | `idn:access-request-post-approval` |\n| Provisioning completed | `idn:provisioning-completed` |\n| Identity attribute changed | `idn:identity-attribute-changed` |\n| Lifecycle state changed | `idn:identity-attributes-changed` |\n\nPipe through a filter to confirm what your tenant exposes:\n\n```bash\n# List only access-related triggers\nGET /beta/triggers?filters=id sw \"idn:access\"\n```\n\n---\n\n## Step 2 \u2014 Create a subscription\n\n```http\nPOST /beta/trigger-subscriptions\nAuthorization: Bearer <token>\nX-SailPoint-Experimental: true\nContent-Type: application/json\n```\n\n### HTTP webhook subscription (most common)\n\n```json\n{\n  \"name\": \"my-service-provisioning-hook\",\n  \"triggerId\": \"idn:provisioning-completed\",\n  \"type\": \"HTTP\",\n  \"httpConfig\": {\n    \"url\": \"https://my-service.example.com/webhooks/isc\",\n    \"httpAuthenticationType\": \"BASIC_AUTH\",\n    \"basicAuthConfig\": {\n      \"userName\": \"webhook-user\",\n      \"password\": \"webhook-secret\"\n    }\n  },\n  \"enabled\": true,\n  \"description\": \"Notify my service when provisioning finishes\",\n  \"responseDeadline\": \"PT1H\"\n}\n```\n\n### AWS EventBridge subscription\n\n```json\n{\n  \"name\": \"my-service-access-bridge\",\n  \"triggerId\": \"idn:access-request-submitted\",\n  \"type\": \"EventBridge\",\n  \"eventBridgeConfig\": {\n    \"awsAccount\": \"123456789012\",\n    \"awsRegion\": \"us-east-1\"\n  },\n  \"enabled\": true\n}\n```\n\n### Optional: event filtering\n\nUse `filter` (JSONPath expression) to narrow which events actually invoke your endpoint \u2014 e.g., only fire when a specific source is involved:\n\n```json\n{\n  \"filter\": \"$[?($.event.source == 'Active Directory')]\"\n}\n```\n\n---\n\n## Key notes\n\n- **`X-SailPoint-Experimental: true` is required** on every call to `/beta/` \u2014 requests without it are rejected.\n- `type` must be either `HTTP` or `EventBridge`; the matching config object (`httpConfig` / `eventBridgeConfig`) is required for the chosen type.\n- `responseDeadline` is an ISO-8601 duration (e.g. `\"PT1H\"`) \u2014 how long ISC waits for your endpoint to respond before marking the invocation failed.\n- For `FIRE_AND_FORGET` triggers (like `idn:provisioning-completed`), ISC doesn't wait for your response; `responseDeadline` is only relevant for `REQUEST_RESPONSE` triggers.\n- The PAT used must carry `sp:trigger-service-subscriptions:manage`; grant that scope when creating the PAT in the admin UI.\n\n---\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /beta/triggers\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes:\n  - sp:trigger-service-subscriptions:read\n  - sp:trigger-service-subscriptions:manage\nkey_parameters:\n  - triggerId\n  - type\n  - httpConfig\n  - eventBridgeConfig\n  - filter\n  - enabled\n  - responseDeadline\n```"
+    }
+  ],
+  "raw_response": "Here's how to subscribe to ISC event triggers. The Trigger Service API lives entirely in `beta` and requires an experimental header on every call.\n\n---\n\n## Step 1 \u2014 Discover available trigger IDs\n\n```http\nGET /beta/triggers\nAuthorization: Bearer <token>\nX-SailPoint-Experimental: true\n```\n\nThis returns all triggers available in your tenant. Filter by name to find lifecycle-related ones. Common IDs for the events you mentioned:\n\n| Event | `triggerId` |\n|---|---|\n| Access request submitted | `idn:access-request-submitted` |\n| Access request approved/denied | `idn:access-request-post-approval` |\n| Provisioning completed | `idn:provisioning-completed` |\n| Identity attribute changed | `idn:identity-attribute-changed` |\n| Lifecycle state changed | `idn:identity-attributes-changed` |\n\nPipe through a filter to confirm what your tenant exposes:\n\n```bash\n# List only access-related triggers\nGET /beta/triggers?filters=id sw \"idn:access\"\n```\n\n---\n\n## Step 2 \u2014 Create a subscription\n\n```http\nPOST /beta/trigger-subscriptions\nAuthorization: Bearer <token>\nX-SailPoint-Experimental: true\nContent-Type: application/json\n```\n\n### HTTP webhook subscription (most common)\n\n```json\n{\n  \"name\": \"my-service-provisioning-hook\",\n  \"triggerId\": \"idn:provisioning-completed\",\n  \"type\": \"HTTP\",\n  \"httpConfig\": {\n    \"url\": \"https://my-service.example.com/webhooks/isc\",\n    \"httpAuthenticationType\": \"BASIC_AUTH\",\n    \"basicAuthConfig\": {\n      \"userName\": \"webhook-user\",\n      \"password\": \"webhook-secret\"\n    }\n  },\n  \"enabled\": true,\n  \"description\": \"Notify my service when provisioning finishes\",\n  \"responseDeadline\": \"PT1H\"\n}\n```\n\n### AWS EventBridge subscription\n\n```json\n{\n  \"name\": \"my-service-access-bridge\",\n  \"triggerId\": \"idn:access-request-submitted\",\n  \"type\": \"EventBridge\",\n  \"eventBridgeConfig\": {\n    \"awsAccount\": \"123456789012\",\n    \"awsRegion\": \"us-east-1\"\n  },\n  \"enabled\": true\n}\n```\n\n### Optional: event filtering\n\nUse `filter` (JSONPath expression) to narrow which events actually invoke your endpoint \u2014 e.g., only fire when a specific source is involved:\n\n```json\n{\n  \"filter\": \"$[?($.event.source == 'Active Directory')]\"\n}\n```\n\n---\n\n## Key notes\n\n- **`X-SailPoint-Experimental: true` is required** on every call to `/beta/` \u2014 requests without it are rejected.\n- `type` must be either `HTTP` or `EventBridge`; the matching config object (`httpConfig` / `eventBridgeConfig`) is required for the chosen type.\n- `responseDeadline` is an ISO-8601 duration (e.g. `\"PT1H\"`) \u2014 how long ISC waits for your endpoint to respond before marking the invocation failed.\n- For `FIRE_AND_FORGET` triggers (like `idn:provisioning-completed`), ISC doesn't wait for your response; `responseDeadline` is only relevant for `REQUEST_RESPONSE` triggers.\n- The PAT used must carry `sp:trigger-service-subscriptions:manage`; grant that scope when creating the PAT in the admin UI.\n\n---\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /beta/triggers\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes:\n  - sp:trigger-service-subscriptions:read\n  - sp:trigger-service-subscriptions:manage\nkey_parameters:\n  - triggerId\n  - type\n  - httpConfig\n  - eventBridgeConfig\n  - filter\n  - enabled\n  - responseDeadline\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "only sailpoint tools (4 call(s))",
+    "attempts": 1
+  }
+}

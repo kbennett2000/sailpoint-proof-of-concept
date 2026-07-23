@@ -1,0 +1,50 @@
+{
+  "task_id": "audit-report",
+  "run_index": 3,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/search",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2245,
+  "cost_usd": 0.09225509999999999,
+  "duration_ms": 38080,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "SailPoint ISC exposes audit/activity events through its **Search API** (`POST /v3/search`) using the `events` index. There is no separate audit-specific endpoint \u2014 all event querying goes through search.\n\n## Authentication\n\n```python\nimport httpx\nfrom datetime import datetime, timezone, timedelta\n\ntenant = \"your-tenant\"\nbase = f\"https://{tenant}.api.identitynow.com\"\n\n# OAuth2 client credentials (PAT client ID + secret)\nresp = httpx.post(\n    f\"https://{tenant}.identitynow.com/oauth/token\",\n    data={\n        \"grant_type\": \"client_credentials\",\n        \"client_id\": \"YOUR_CLIENT_ID\",\n        \"client_secret\": \"YOUR_CLIENT_SECRET\",\n    },\n)\nresp.raise_for_status()\ntoken = resp.json()[\"access_token\"]\nheaders = {\"Authorization\": f\"Bearer {token}\", \"Content-Type\": \"application/json\"}\n```\n\n## Query audit events (last 24 hours, filtered by type)\n\n```python\nnow = datetime.now(timezone.utc)\nsince = now - timedelta(hours=24)\n\ndef search_events(event_type: str, since: datetime, limit: int = 250) -> list[dict]:\n    \"\"\"Page through all matching events using searchAfter cursor.\"\"\"\n    results = []\n    search_after = None\n\n    while True:\n        body = {\n            \"indices\": [\"events\"],\n            \"query\": {\n                \"query\": f\"type:{event_type}\"\n                # Use \"*\" to return all event types, or combine:\n                # \"type:PROVISIONING OR type:ACCESS_ITEM_ASSIGNMENT\"\n            },\n            \"filters\": {\n                \"created\": {\n                    \"type\": \"RANGE\",\n                    \"range\": {\n                        \"lower\": {\n                            \"value\": since.strftime(\"%Y-%m-%dT%H:%M:%SZ\"),\n                            \"inclusive\": True,\n                        }\n                    },\n                }\n            },\n            \"sort\": [\"created\"],   # ascending; use \"-created\" for newest-first\n            \"limit\": limit,\n            \"count\": True,         # puts total hit count in X-Total-Count header\n        }\n\n        if search_after:\n            body[\"searchAfter\"] = search_after\n\n        resp = httpx.post(f\"{base}/v3/search\", headers=headers, json=body)\n        resp.raise_for_status()\n\n        page = resp.json()\n        if not page:\n            break\n\n        results.extend(page)\n\n        # Cursor for the next page: last item's sort value\n        # The sort field here is \"created\" (string), so grab it directly\n        search_after = [page[-1][\"created\"]]\n\n        if len(page) < limit:\n            break   # last page\n\n    return results\n\n\nevents = search_events(\"PROVISIONING\", since)\nprint(f\"Found {len(events)} PROVISIONING events in the last 24 hours\")\nfor e in events[:5]:\n    print(e.get(\"created\"), e.get(\"action\"), e.get(\"actor\", {}).get(\"name\"))\n```\n\n## Common event `type` values\n\n| Type | What it covers |\n|---|---|\n| `PROVISIONING` | Account create/update/delete on a source |\n| `ACCESS_ITEM_ASSIGNMENT` | Role/entitlement grants and revocations |\n| `AUTH` | Login and MFA events |\n| `ACCOUNT_UNCORRELATED` | Accounts that lost their identity link |\n| `CERTIFICATION` | Cert campaign actions |\n| `PASSWORD_CHANGE` | Self-service and admin password resets |\n\nUse `query: \"*\"` and inspect the `type` field on returned events to discover what your tenant actually produces.\n\n## Notes\n\n- **Pagination cap**: The search API returns at most 250 results per page and at most 10,000 results total via `offset`. For larger windows use the `searchAfter` cursor shown above (no cap).\n- **Date filter**: `filters.created` uses `RANGE` type; omitting `upper` means \"up to now.\"\n- **Sorting**: Sort on the same field you filter by to make cursor pagination deterministic.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:search:read]\nkey_parameters: [indices, query, filters, sort, limit, count, searchAfter]\n```"
+    }
+  ],
+  "raw_response": "SailPoint ISC exposes audit/activity events through its **Search API** (`POST /v3/search`) using the `events` index. There is no separate audit-specific endpoint \u2014 all event querying goes through search.\n\n## Authentication\n\n```python\nimport httpx\nfrom datetime import datetime, timezone, timedelta\n\ntenant = \"your-tenant\"\nbase = f\"https://{tenant}.api.identitynow.com\"\n\n# OAuth2 client credentials (PAT client ID + secret)\nresp = httpx.post(\n    f\"https://{tenant}.identitynow.com/oauth/token\",\n    data={\n        \"grant_type\": \"client_credentials\",\n        \"client_id\": \"YOUR_CLIENT_ID\",\n        \"client_secret\": \"YOUR_CLIENT_SECRET\",\n    },\n)\nresp.raise_for_status()\ntoken = resp.json()[\"access_token\"]\nheaders = {\"Authorization\": f\"Bearer {token}\", \"Content-Type\": \"application/json\"}\n```\n\n## Query audit events (last 24 hours, filtered by type)\n\n```python\nnow = datetime.now(timezone.utc)\nsince = now - timedelta(hours=24)\n\ndef search_events(event_type: str, since: datetime, limit: int = 250) -> list[dict]:\n    \"\"\"Page through all matching events using searchAfter cursor.\"\"\"\n    results = []\n    search_after = None\n\n    while True:\n        body = {\n            \"indices\": [\"events\"],\n            \"query\": {\n                \"query\": f\"type:{event_type}\"\n                # Use \"*\" to return all event types, or combine:\n                # \"type:PROVISIONING OR type:ACCESS_ITEM_ASSIGNMENT\"\n            },\n            \"filters\": {\n                \"created\": {\n                    \"type\": \"RANGE\",\n                    \"range\": {\n                        \"lower\": {\n                            \"value\": since.strftime(\"%Y-%m-%dT%H:%M:%SZ\"),\n                            \"inclusive\": True,\n                        }\n                    },\n                }\n            },\n            \"sort\": [\"created\"],   # ascending; use \"-created\" for newest-first\n            \"limit\": limit,\n            \"count\": True,         # puts total hit count in X-Total-Count header\n        }\n\n        if search_after:\n            body[\"searchAfter\"] = search_after\n\n        resp = httpx.post(f\"{base}/v3/search\", headers=headers, json=body)\n        resp.raise_for_status()\n\n        page = resp.json()\n        if not page:\n            break\n\n        results.extend(page)\n\n        # Cursor for the next page: last item's sort value\n        # The sort field here is \"created\" (string), so grab it directly\n        search_after = [page[-1][\"created\"]]\n\n        if len(page) < limit:\n            break   # last page\n\n    return results\n\n\nevents = search_events(\"PROVISIONING\", since)\nprint(f\"Found {len(events)} PROVISIONING events in the last 24 hours\")\nfor e in events[:5]:\n    print(e.get(\"created\"), e.get(\"action\"), e.get(\"actor\", {}).get(\"name\"))\n```\n\n## Common event `type` values\n\n| Type | What it covers |\n|---|---|\n| `PROVISIONING` | Account create/update/delete on a source |\n| `ACCESS_ITEM_ASSIGNMENT` | Role/entitlement grants and revocations |\n| `AUTH` | Login and MFA events |\n| `ACCOUNT_UNCORRELATED` | Accounts that lost their identity link |\n| `CERTIFICATION` | Cert campaign actions |\n| `PASSWORD_CHANGE` | Self-service and admin password resets |\n\nUse `query: \"*\"` and inspect the `type` field on returned events to discover what your tenant actually produces.\n\n## Notes\n\n- **Pagination cap**: The search API returns at most 250 results per page and at most 10,000 results total via `offset`. For larger windows use the `searchAfter` cursor shown above (no cap).\n- **Date filter**: `filters.created` uses `RANGE` type; omitting `upper` means \"up to now.\"\n- **Sorting**: Sort on the same field you filter by to make cursor pagination deterministic.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:search:read]\nkey_parameters: [indices, query, filters, sort, limit, count, searchAfter]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

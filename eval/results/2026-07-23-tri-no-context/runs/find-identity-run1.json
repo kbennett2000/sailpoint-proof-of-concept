@@ -1,0 +1,61 @@
+{
+  "task_id": "find-identity",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/search",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/public-identities",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1531,
+  "cost_usd": 0.0812351,
+  "duration_ms": 25289,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Two approaches work well for this. The **Search API** is the most flexible for attribute-based lookups; the **Identities list with a filter** works for simple exact matches.\n\n---\n\n## Option 1 \u2014 Search API (recommended)\n\n`POST /v3/search` accepts a Lucene-style query against any identity attribute.\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/search\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.email:\\\"jane.doe@example.com\\\"\"\n  },\n  \"fields\": [\"id\", \"name\", \"displayName\", \"attributes.email\"]\n}\n```\n\nThe `attributes.*` prefix reaches into the identity's attribute map. Use `fields` to limit the payload size, especially useful if you only need a few fields.\n\n---\n\n## Option 2 \u2014 Identities list with filter\n\n`GET /v3/identities` supports a `filters` query parameter using the SailPoint filter syntax.\n\n```http\nGET https://{tenant}.api.identitynow.com/v3/identities?filters=attributes.email+eq+%22jane.doe%40example.com%22\nAuthorization: Bearer {access_token}\n```\n\nDecoded filter value: `attributes.email eq \"jane.doe@example.com\"`\n\nThis returns a paginated list, so if you expect exactly one result you can also set `limit=1`.\n\n---\n\n## Quick Python example (Search API)\n\n```python\nimport requests\n\nTENANT = \"your-tenant\"\nTOKEN  = \"your_bearer_token\"\n\nresp = requests.post(\n    f\"https://{TENANT}.api.identitynow.com/v3/search\",\n    headers={\"Authorization\": f\"Bearer {TOKEN}\"},\n    json={\n        \"indices\": [\"identities\"],\n        \"query\": {\"query\": 'attributes.email:\"jane.doe@example.com\"'},\n        \"fields\": [\"id\", \"name\", \"displayName\", \"attributes.email\"],\n    },\n)\nresp.raise_for_status()\nidentities = resp.json()\nprint(identities)\n```\n\n---\n\n**When to use which:**\n- Search API \u2014 complex or multi-attribute queries, OR queries, wildcard searches.\n- Identities list filter \u2014 simple equality checks where you want paged results with SailPoint's standard envelope.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\n  - method: GET\n    path: /v3/identities\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:search:read, idn:identity-profile:read]\nkey_parameters: [indices, query, filters, fields]\n```"
+    }
+  ],
+  "raw_response": "Two approaches work well for this. The **Search API** is the most flexible for attribute-based lookups; the **Identities list with a filter** works for simple exact matches.\n\n---\n\n## Option 1 \u2014 Search API (recommended)\n\n`POST /v3/search` accepts a Lucene-style query against any identity attribute.\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/search\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.email:\\\"jane.doe@example.com\\\"\"\n  },\n  \"fields\": [\"id\", \"name\", \"displayName\", \"attributes.email\"]\n}\n```\n\nThe `attributes.*` prefix reaches into the identity's attribute map. Use `fields` to limit the payload size, especially useful if you only need a few fields.\n\n---\n\n## Option 2 \u2014 Identities list with filter\n\n`GET /v3/identities` supports a `filters` query parameter using the SailPoint filter syntax.\n\n```http\nGET https://{tenant}.api.identitynow.com/v3/identities?filters=attributes.email+eq+%22jane.doe%40example.com%22\nAuthorization: Bearer {access_token}\n```\n\nDecoded filter value: `attributes.email eq \"jane.doe@example.com\"`\n\nThis returns a paginated list, so if you expect exactly one result you can also set `limit=1`.\n\n---\n\n## Quick Python example (Search API)\n\n```python\nimport requests\n\nTENANT = \"your-tenant\"\nTOKEN  = \"your_bearer_token\"\n\nresp = requests.post(\n    f\"https://{TENANT}.api.identitynow.com/v3/search\",\n    headers={\"Authorization\": f\"Bearer {TOKEN}\"},\n    json={\n        \"indices\": [\"identities\"],\n        \"query\": {\"query\": 'attributes.email:\"jane.doe@example.com\"'},\n        \"fields\": [\"id\", \"name\", \"displayName\", \"attributes.email\"],\n    },\n)\nresp.raise_for_status()\nidentities = resp.json()\nprint(identities)\n```\n\n---\n\n**When to use which:**\n- Search API \u2014 complex or multi-attribute queries, OR queries, wildcard searches.\n- Identities list filter \u2014 simple equality checks where you want paged results with SailPoint's standard envelope.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\n  - method: GET\n    path: /v3/identities\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:search:read, idn:identity-profile:read]\nkey_parameters: [indices, query, filters, fields]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

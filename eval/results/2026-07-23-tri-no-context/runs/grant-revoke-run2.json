@@ -1,0 +1,50 @@
+{
+  "task_id": "grant-revoke",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/access-requests",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/access-requests",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1758,
+  "cost_usd": 0.08467910000000001,
+  "duration_ms": 29922,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Both operations go through the same endpoint \u2014 the Access Request API \u2014 using `requestType` to distinguish grant from revoke.\n\n## Step 0 \u2014 Authenticate\n\n```http\nPOST /oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials&client_id={clientId}&client_secret={clientSecret}\n```\n\nUse the returned `access_token` as a Bearer token on every subsequent call.\n\n---\n\n## Grant a role\n\n```http\nPOST /v3/access-requests\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"requestedFor\": [\"{identityId}\"],\n  \"requestType\": \"GRANT_ACCESS\",\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"{roleId}\",\n      \"comment\": \"Programmatic grant\"\n    }\n  ]\n}\n```\n\n---\n\n## Revoke a role\n\n```http\nPOST /v3/access-requests\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"requestedFor\": [\"{identityId}\"],\n  \"requestType\": \"REVOKE_ACCESS\",\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"{roleId}\",\n      \"comment\": \"Programmatic revoke\"\n    }\n  ]\n}\n```\n\n---\n\n## Notes\n\n- **`requestedFor`** takes an array; you can request for multiple identities in one call.\n- Both calls return `202 Accepted` with a request ID \u2014 the operation is async and may go through an approval workflow depending on your org's policy.\n- To skip approvals (admin-level direct provisioning), the same endpoint accepts a `removeDate` field for time-bounded access, but there's no \"bypass approval\" flag in the public API; approval bypass requires configuring the role's governance policies in the UI/admin API.\n- To look up a role's `id`, use `GET /v3/roles` with a `filters` query param, e.g. `filters=name eq \"My Role\"`.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:access-request:manage]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id]\n```"
+    }
+  ],
+  "raw_response": "Both operations go through the same endpoint \u2014 the Access Request API \u2014 using `requestType` to distinguish grant from revoke.\n\n## Step 0 \u2014 Authenticate\n\n```http\nPOST /oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials&client_id={clientId}&client_secret={clientSecret}\n```\n\nUse the returned `access_token` as a Bearer token on every subsequent call.\n\n---\n\n## Grant a role\n\n```http\nPOST /v3/access-requests\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"requestedFor\": [\"{identityId}\"],\n  \"requestType\": \"GRANT_ACCESS\",\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"{roleId}\",\n      \"comment\": \"Programmatic grant\"\n    }\n  ]\n}\n```\n\n---\n\n## Revoke a role\n\n```http\nPOST /v3/access-requests\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"requestedFor\": [\"{identityId}\"],\n  \"requestType\": \"REVOKE_ACCESS\",\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"{roleId}\",\n      \"comment\": \"Programmatic revoke\"\n    }\n  ]\n}\n```\n\n---\n\n## Notes\n\n- **`requestedFor`** takes an array; you can request for multiple identities in one call.\n- Both calls return `202 Accepted` with a request ID \u2014 the operation is async and may go through an approval workflow depending on your org's policy.\n- To skip approvals (admin-level direct provisioning), the same endpoint accepts a `removeDate` field for time-bounded access, but there's no \"bypass approval\" flag in the public API; approval bypass requires configuring the role's governance policies in the UI/admin API.\n- To look up a role's `id`, use `GET /v3/roles` with a `filters` query param, e.g. `filters=name eq \"My Role\"`.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:access-request:manage]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

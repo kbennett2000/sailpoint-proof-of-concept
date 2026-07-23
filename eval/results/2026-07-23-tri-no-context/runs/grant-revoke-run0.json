@@ -1,0 +1,50 @@
+{
+  "task_id": "grant-revoke",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/access-requests",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/access-requests",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1619,
+  "cost_usd": 0.0825581,
+  "duration_ms": 27652,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Both operations go through the same endpoint \u2014 the Access Requests API distinguishes grant vs. revoke via `requestType`.\n\n## Grant a role\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/access-requests\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"requestedFor\": [\"2c91808568c529c60168cca6f90c1324\"],\n  \"requestType\": \"GRANT_ACCESS\",\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"2c9180857182306001719937026b1a93\"\n    }\n  ]\n}\n```\n\n## Revoke a role\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/access-requests\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"requestedFor\": [\"2c91808568c529c60168cca6f90c1324\"],\n  \"requestType\": \"REVOKE_ACCESS\",\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"2c9180857182306001719937026b1a93\"\n    }\n  ]\n}\n```\n\n## Key details\n\n- `requestedFor` is an array of identity IDs (not usernames \u2014 you may need a prior `GET /v3/identities?filters=alias eq \"username\"` lookup).\n- `requestedItems` is also an array; you can batch multiple roles per call.\n- These go through the **access request workflow** \u2014 if the role has an approval policy, the assignment won't be immediate. A `202 Accepted` means the request was queued, not that the role is already applied.\n- Revocation only works on roles that were granted via access request (not directly-assigned or source-provisioned roles).\n\n## Get an OAuth2 token first\n\n```http\nPOST https://{tenant}.api.identitynow.com/oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials&client_id={id}&client_secret={secret}\n```\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:access-request:manage]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id]\n```"
+    }
+  ],
+  "raw_response": "Both operations go through the same endpoint \u2014 the Access Requests API distinguishes grant vs. revoke via `requestType`.\n\n## Grant a role\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/access-requests\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"requestedFor\": [\"2c91808568c529c60168cca6f90c1324\"],\n  \"requestType\": \"GRANT_ACCESS\",\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"2c9180857182306001719937026b1a93\"\n    }\n  ]\n}\n```\n\n## Revoke a role\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/access-requests\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"requestedFor\": [\"2c91808568c529c60168cca6f90c1324\"],\n  \"requestType\": \"REVOKE_ACCESS\",\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"2c9180857182306001719937026b1a93\"\n    }\n  ]\n}\n```\n\n## Key details\n\n- `requestedFor` is an array of identity IDs (not usernames \u2014 you may need a prior `GET /v3/identities?filters=alias eq \"username\"` lookup).\n- `requestedItems` is also an array; you can batch multiple roles per call.\n- These go through the **access request workflow** \u2014 if the role has an approval policy, the assignment won't be immediate. A `202 Accepted` means the request was queued, not that the role is already applied.\n- Revocation only works on roles that were granted via access request (not directly-assigned or source-provisioned roles).\n\n## Get an OAuth2 token first\n\n```http\nPOST https://{tenant}.api.identitynow.com/oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials&client_id={id}&client_secret={secret}\n```\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:access-request:manage]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

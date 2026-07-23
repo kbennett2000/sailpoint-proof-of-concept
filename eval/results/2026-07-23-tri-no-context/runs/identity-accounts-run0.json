@@ -1,0 +1,50 @@
+{
+  "task_id": "identity-accounts",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/accounts",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/accounts",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 759,
+  "cost_usd": 0.0696021,
+  "duration_ms": 14379,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Use `GET /v3/accounts` with a filter on `identityId`.\n\n## Request\n\n```\nGET https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId%20eq%20%22{identityId}%22\nAuthorization: Bearer {access_token}\n```\n\n## Python example\n\n```python\nimport os\nimport requests\n\nTENANT = os.environ[\"ISC_TENANT\"]\nTOKEN  = os.environ[\"ISC_ACCESS_TOKEN\"]\n\ndef list_accounts_for_identity(identity_id: str) -> list[dict]:\n    url = f\"https://{TENANT}.api.identitynow.com/v3/accounts\"\n    params = {\n        \"filters\": f'identityId eq \"{identity_id}\"',\n        \"limit\": 250,\n        \"offset\": 0,\n        \"count\": \"true\",\n    }\n    headers = {\"Authorization\": f\"Bearer {TOKEN}\"}\n\n    accounts = []\n    while True:\n        resp = requests.get(url, headers=headers, params=params)\n        resp.raise_for_status()\n        batch = resp.json()\n        accounts.extend(batch)\n        if len(batch) < params[\"limit\"]:\n            break\n        params[\"offset\"] += params[\"limit\"]\n\n    return accounts\n```\n\n## Notes\n\n- The `filters` query parameter uses the ISC filter syntax: `identityId eq \"{id}\"`.\n- Paginate with `limit`/`offset` \u2014 ISC caps a single page at 250 by default.\n- Each returned account object includes `sourceName`, `sourceId`, `nativeIdentity`, `attributes`, and `uncorrelated` \u2014 so you get the full picture of which source each account lives in.\n- You need the identity's **ID** (UUID), not its display name. You can look it up first via `GET /v3/identities?filters=name eq \"{name}\"` if you only have the display name.\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:accounts:read]\nkey_parameters: [filters, limit, offset]\n```"
+    }
+  ],
+  "raw_response": "Use `GET /v3/accounts` with a filter on `identityId`.\n\n## Request\n\n```\nGET https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId%20eq%20%22{identityId}%22\nAuthorization: Bearer {access_token}\n```\n\n## Python example\n\n```python\nimport os\nimport requests\n\nTENANT = os.environ[\"ISC_TENANT\"]\nTOKEN  = os.environ[\"ISC_ACCESS_TOKEN\"]\n\ndef list_accounts_for_identity(identity_id: str) -> list[dict]:\n    url = f\"https://{TENANT}.api.identitynow.com/v3/accounts\"\n    params = {\n        \"filters\": f'identityId eq \"{identity_id}\"',\n        \"limit\": 250,\n        \"offset\": 0,\n        \"count\": \"true\",\n    }\n    headers = {\"Authorization\": f\"Bearer {TOKEN}\"}\n\n    accounts = []\n    while True:\n        resp = requests.get(url, headers=headers, params=params)\n        resp.raise_for_status()\n        batch = resp.json()\n        accounts.extend(batch)\n        if len(batch) < params[\"limit\"]:\n            break\n        params[\"offset\"] += params[\"limit\"]\n\n    return accounts\n```\n\n## Notes\n\n- The `filters` query parameter uses the ISC filter syntax: `identityId eq \"{id}\"`.\n- Paginate with `limit`/`offset` \u2014 ISC caps a single page at 250 by default.\n- Each returned account object includes `sourceName`, `sourceId`, `nativeIdentity`, `attributes`, and `uncorrelated` \u2014 so you get the full picture of which source each account lives in.\n- You need the identity's **ID** (UUID), not its display name. You can look it up first via `GET /v3/identities?filters=name eq \"{name}\"` if you only have the display name.\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:accounts:read]\nkey_parameters: [filters, limit, offset]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "task_id": "lifecycle-trigger",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/triggers",
+      "gt_api_version": "beta",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/trigger-subscriptions",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": false,
+      "answer_method": "POST",
+      "answer_path": "/trigger-subscriptions",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1924,
+  "cost_usd": 0.15988710000000003,
+  "duration_ms": 33777,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "To subscribe to ISC event triggers via the API, you need to:\n\n## 1. Pick the trigger ID(s) you care about\n\nFor your use case, the relevant triggers from the docs are:\n\n| Event | Trigger ID | Type |\n|---|---|---|\n| Access request submitted | `idn:access-request-pre-approval` | REQUEST_RESPONSE |\n| Access request approved | `idn:access-request-post-approval` | FIRE_AND_FORGET |\n| Provisioning completed | `idn:post-provisioning` | FIRE_AND_FORGET |\n| Identity attributes changed | `idn:identity-attributes-changed` | FIRE_AND_FORGET |\n\nNote the type distinction:\n- **FIRE_AND_FORGET** \u2014 ISC sends the payload; no response needed. Up to 50 subscriptions per trigger.\n- **REQUEST_RESPONSE** \u2014 ISC sends the payload and waits for your service to respond (e.g., with an approval decision). Only **one** subscription allowed per trigger.\n\n## 2. Authenticate\n\nGet a bearer token using the OAuth2 client credentials flow with your PAT:\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  --form 'grant_type=\"client_credentials\"' \\\n  --form 'client_id=\"{clientId}\"' \\\n  --form 'client_secret=\"{clientSecret}\"'\n```\n\nExtract `access_token` from the response.\n\n## 3. Create a subscription\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/trigger-subscriptions\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"triggerId\": \"idn:post-provisioning\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://your-service.example.com/isc-webhook\",\n      \"httpAuthenticationType\": \"NO_AUTH\"\n    }\n  }'\n```\n\nKey body fields:\n- `triggerId` \u2014 the trigger ID from the table above\n- `type` \u2014 `HTTP` to receive payloads at a webhook URL\n- `httpConfig.url` \u2014 your publicly reachable endpoint (ISC must be able to reach it from the internet)\n- `httpConfig.httpAuthenticationType` \u2014 `NO_AUTH`, `BASIC_AUTH`, or `BEARER_TOKEN`\n- `filter` \u2014 optional JSONPath expression to narrow which events fire the subscription\n\n## 4. Validate your subscription (optional but recommended)\n\nUse the \"Validate a subscription filter\" and \"Start a test invocation\" endpoints to confirm your endpoint receives and processes payloads correctly before relying on live events.\n\n## Important constraints to keep in mind\n\n- Your webhook URL must be **publicly reachable from the internet** \u2014 ISC pushes to it.\n- `REQUEST_RESPONSE` triggers (like `idn:access-request-pre-approval`) require your service to respond within a timeout with a structured JSON body; they also only allow one active subscription.\n- Event triggers **do not count against your API rate limit** (100 req/10s per token).\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/trigger-subscriptions\n    api_version: v3\n  - method: GET\n    path: /v3/trigger-subscriptions\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials grant)\nrequired_scopes: []\nkey_parameters: [triggerId, type, httpConfig, filter]\n```"
+    }
+  ],
+  "raw_response": "To subscribe to ISC event triggers via the API, you need to:\n\n## 1. Pick the trigger ID(s) you care about\n\nFor your use case, the relevant triggers from the docs are:\n\n| Event | Trigger ID | Type |\n|---|---|---|\n| Access request submitted | `idn:access-request-pre-approval` | REQUEST_RESPONSE |\n| Access request approved | `idn:access-request-post-approval` | FIRE_AND_FORGET |\n| Provisioning completed | `idn:post-provisioning` | FIRE_AND_FORGET |\n| Identity attributes changed | `idn:identity-attributes-changed` | FIRE_AND_FORGET |\n\nNote the type distinction:\n- **FIRE_AND_FORGET** \u2014 ISC sends the payload; no response needed. Up to 50 subscriptions per trigger.\n- **REQUEST_RESPONSE** \u2014 ISC sends the payload and waits for your service to respond (e.g., with an approval decision). Only **one** subscription allowed per trigger.\n\n## 2. Authenticate\n\nGet a bearer token using the OAuth2 client credentials flow with your PAT:\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  --form 'grant_type=\"client_credentials\"' \\\n  --form 'client_id=\"{clientId}\"' \\\n  --form 'client_secret=\"{clientSecret}\"'\n```\n\nExtract `access_token` from the response.\n\n## 3. Create a subscription\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/trigger-subscriptions\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"triggerId\": \"idn:post-provisioning\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://your-service.example.com/isc-webhook\",\n      \"httpAuthenticationType\": \"NO_AUTH\"\n    }\n  }'\n```\n\nKey body fields:\n- `triggerId` \u2014 the trigger ID from the table above\n- `type` \u2014 `HTTP` to receive payloads at a webhook URL\n- `httpConfig.url` \u2014 your publicly reachable endpoint (ISC must be able to reach it from the internet)\n- `httpConfig.httpAuthenticationType` \u2014 `NO_AUTH`, `BASIC_AUTH`, or `BEARER_TOKEN`\n- `filter` \u2014 optional JSONPath expression to narrow which events fire the subscription\n\n## 4. Validate your subscription (optional but recommended)\n\nUse the \"Validate a subscription filter\" and \"Start a test invocation\" endpoints to confirm your endpoint receives and processes payloads correctly before relying on live events.\n\n## Important constraints to keep in mind\n\n- Your webhook URL must be **publicly reachable from the internet** \u2014 ISC pushes to it.\n- `REQUEST_RESPONSE` triggers (like `idn:access-request-pre-approval`) require your service to respond within a timeout with a structured JSON body; they also only allow one active subscription.\n- Event triggers **do not count against your API rate limit** (100 req/10s per token).\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/trigger-subscriptions\n    api_version: v3\n  - method: GET\n    path: /v3/trigger-subscriptions\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials grant)\nrequired_scopes: []\nkey_parameters: [triggerId, type, httpConfig, filter]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

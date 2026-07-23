@@ -1,0 +1,137 @@
+{
+  "task_id": "audit-report",
+  "run_index": 3,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/search",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 10,
+  "output_tokens": 2353,
+  "cost_usd": 0.135842,
+  "duration_ms": 50880,
+  "tool_uses": [
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "select:mcp__sailpoint__search_operations,mcp__sailpoint__get_operation",
+        "max_results": 2
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "audit events activity log"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "search events"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "audit"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "searchPost"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Let me check the project's spec and MCP server to find the right audit endpoint."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "The ISC search API (`POST /v3/search`) is the right entry point. It has an `events` index that covers audit/activity data. Here's a complete Python example:\n\n```python\nimport os\nimport requests\nfrom datetime import datetime, timezone, timedelta\n\nTENANT   = os.environ[\"ISC_TENANT\"]          # e.g. \"acme\"\nCLIENT_ID = os.environ[\"ISC_CLIENT_ID\"]\nCLIENT_SECRET = os.environ[\"ISC_CLIENT_SECRET\"]\nBASE_URL = f\"https://{TENANT}.api.identitynow.com\"\n\n\ndef get_token() -> str:\n    resp = requests.post(\n        f\"https://{TENANT}.identitynow.com/oauth/token\",\n        data={\n            \"grant_type\": \"client_credentials\",\n            \"client_id\": CLIENT_ID,\n            \"client_secret\": CLIENT_SECRET,\n        },\n    )\n    resp.raise_for_status()\n    return resp.json()[\"access_token\"]\n\n\ndef fetch_events(\n    token: str,\n    event_type: str,          # e.g. \"ACCESS_REQUEST_APPROVED\"\n    hours: int = 24,\n    page_size: int = 250,\n) -> list[dict]:\n    \"\"\"\n    Return all events of the given technicalName in the last `hours` hours,\n    paging via searchAfter until the index is exhausted.\n    \"\"\"\n    headers = {\n        \"Authorization\": f\"Bearer {token}\",\n        \"Content-Type\": \"application/json\",\n    }\n\n    # ISC's search accepts Elasticsearch-style \"now-Nh\" relative expressions.\n    body = {\n        \"indices\": [\"events\"],\n        \"query\": {\n            \"query\": f'technicalName:\"{event_type}\"'\n        },\n        \"filters\": {\n            \"type\": \"RANGE\",\n            \"field\": \"created\",\n            \"value\": f\"now-{hours}h\",\n            \"relation\": \"GTE\",\n        },\n        \"sort\": [\"created\"],        # required for stable searchAfter paging\n    }\n\n    results: list[dict] = []\n    search_after: list | None = None\n\n    while True:\n        if search_after:\n            body[\"searchAfter\"] = search_after\n\n        resp = requests.post(\n            f\"{BASE_URL}/v3/search\",\n            headers=headers,\n            json={**body, \"limit\": page_size, \"count\": True},\n        )\n        resp.raise_for_status()\n\n        page = resp.json()\n        if not page:\n            break\n\n        results.extend(page)\n\n        # searchAfter cursor: the sort value(s) of the last row\n        if len(page) < page_size:\n            break\n        search_after = [page[-1][\"created\"]]\n\n    return results\n\n\nif __name__ == \"__main__\":\n    token = get_token()\n    events = fetch_events(token, \"ACCESS_REQUEST_APPROVED\", hours=24)\n\n    print(f\"Found {len(events)} events\")\n    for e in events[:5]:\n        print(e.get(\"created\"), e.get(\"technicalName\"), e.get(\"actor\", {}).get(\"name\"))\n```\n\n**Key points:**\n\n- **Index**: always pass `\"indices\": [\"events\"]` to scope to the audit log.\n- **Event type field**: `technicalName` is the stable machine-readable name (e.g. `ACCESS_REQUEST_APPROVED`, `ACCOUNT_CREATED`, `USER_LOGIN`). The human-readable display name is in `name`.\n- **Date filter**: ISC's search engine accepts Elasticsearch relative time strings (`now-24h`, `now-7d`, etc.) in the `filters.value` field. Use `relation: \"GTE\"` for \"after\".\n- **Pagination**: results cap at 10 000 with `offset`; for larger pulls use `searchAfter` on the `sort` field (shown above).\n- **Useful fields on each event**: `created`, `technicalName`, `actor.name`, `target.name`, `ipAddress`, `org`, `attributes`.\n\nTo discover what event types exist in your tenant, omit the `query` filter and collect the distinct `technicalName` values from a broad pull, or use the `aggregations` body field to get a terms bucket.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [sp:search:read]\nkey_parameters: [indices, query, filters, sort, limit, searchAfter]\n```"
+    }
+  ],
+  "raw_response": "The ISC search API (`POST /v3/search`) is the right entry point. It has an `events` index that covers audit/activity data. Here's a complete Python example:\n\n```python\nimport os\nimport requests\nfrom datetime import datetime, timezone, timedelta\n\nTENANT   = os.environ[\"ISC_TENANT\"]          # e.g. \"acme\"\nCLIENT_ID = os.environ[\"ISC_CLIENT_ID\"]\nCLIENT_SECRET = os.environ[\"ISC_CLIENT_SECRET\"]\nBASE_URL = f\"https://{TENANT}.api.identitynow.com\"\n\n\ndef get_token() -> str:\n    resp = requests.post(\n        f\"https://{TENANT}.identitynow.com/oauth/token\",\n        data={\n            \"grant_type\": \"client_credentials\",\n            \"client_id\": CLIENT_ID,\n            \"client_secret\": CLIENT_SECRET,\n        },\n    )\n    resp.raise_for_status()\n    return resp.json()[\"access_token\"]\n\n\ndef fetch_events(\n    token: str,\n    event_type: str,          # e.g. \"ACCESS_REQUEST_APPROVED\"\n    hours: int = 24,\n    page_size: int = 250,\n) -> list[dict]:\n    \"\"\"\n    Return all events of the given technicalName in the last `hours` hours,\n    paging via searchAfter until the index is exhausted.\n    \"\"\"\n    headers = {\n        \"Authorization\": f\"Bearer {token}\",\n        \"Content-Type\": \"application/json\",\n    }\n\n    # ISC's search accepts Elasticsearch-style \"now-Nh\" relative expressions.\n    body = {\n        \"indices\": [\"events\"],\n        \"query\": {\n            \"query\": f'technicalName:\"{event_type}\"'\n        },\n        \"filters\": {\n            \"type\": \"RANGE\",\n            \"field\": \"created\",\n            \"value\": f\"now-{hours}h\",\n            \"relation\": \"GTE\",\n        },\n        \"sort\": [\"created\"],        # required for stable searchAfter paging\n    }\n\n    results: list[dict] = []\n    search_after: list | None = None\n\n    while True:\n        if search_after:\n            body[\"searchAfter\"] = search_after\n\n        resp = requests.post(\n            f\"{BASE_URL}/v3/search\",\n            headers=headers,\n            json={**body, \"limit\": page_size, \"count\": True},\n        )\n        resp.raise_for_status()\n\n        page = resp.json()\n        if not page:\n            break\n\n        results.extend(page)\n\n        # searchAfter cursor: the sort value(s) of the last row\n        if len(page) < page_size:\n            break\n        search_after = [page[-1][\"created\"]]\n\n    return results\n\n\nif __name__ == \"__main__\":\n    token = get_token()\n    events = fetch_events(token, \"ACCESS_REQUEST_APPROVED\", hours=24)\n\n    print(f\"Found {len(events)} events\")\n    for e in events[:5]:\n        print(e.get(\"created\"), e.get(\"technicalName\"), e.get(\"actor\", {}).get(\"name\"))\n```\n\n**Key points:**\n\n- **Index**: always pass `\"indices\": [\"events\"]` to scope to the audit log.\n- **Event type field**: `technicalName` is the stable machine-readable name (e.g. `ACCESS_REQUEST_APPROVED`, `ACCOUNT_CREATED`, `USER_LOGIN`). The human-readable display name is in `name`.\n- **Date filter**: ISC's search engine accepts Elasticsearch relative time strings (`now-24h`, `now-7d`, etc.) in the `filters.value` field. Use `relation: \"GTE\"` for \"after\".\n- **Pagination**: results cap at 10 000 with `offset`; for larger pulls use `searchAfter` on the `sort` field (shown above).\n- **Useful fields on each event**: `created`, `technicalName`, `actor.name`, `target.name`, `ipAddress`, `org`, `attributes`.\n\nTo discover what event types exist in your tenant, omit the `query` filter and collect the distinct `technicalName` values from a broad pull, or use the `aggregations` body field to get a terms bucket.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [sp:search:read]\nkey_parameters: [indices, query, filters, sort, limit, searchAfter]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "only sailpoint tools (4 call(s))",
+    "attempts": 1
+  }
+}

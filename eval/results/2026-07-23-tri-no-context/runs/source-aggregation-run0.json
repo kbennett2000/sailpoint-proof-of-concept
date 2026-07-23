@@ -1,0 +1,83 @@
+{
+  "task_id": "source-aggregation",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 0.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/sources",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/sources",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/sources",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/sources/{}/load-accounts",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/sources/{}/load-accounts",
+      "answer_api_version": "beta"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/account-aggregations/{}/status",
+      "gt_api_version": "beta",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2364,
+  "cost_usd": 0.09373809999999999,
+  "duration_ms": 39262,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Here's the full walkthrough \u2014 four steps from token to aggregation result.\n\n---\n\n## Step 1: Get an OAuth token\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials\" \\\n  -d \"client_id=YOUR_CLIENT_ID\" \\\n  -d \"client_secret=YOUR_CLIENT_SECRET\"\n```\n\nResponse includes `access_token` \u2014 carry it as a Bearer token for every subsequent call.\n\n---\n\n## Step 2: Create a source\n\nThis creates a minimal Delimited File source (the simplest connector that doesn't require outbound network access from ISC's side):\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/v3/sources\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"my-demo-source\",\n    \"description\": \"Demo flat-file source\",\n    \"owner\": {\n      \"type\": \"IDENTITY\",\n      \"id\": \"2c91808575ef6d6a0175b1c8d19d01d2\"\n    },\n    \"connector\": \"Delimited File\",\n    \"connectorName\": \"Delimited File\",\n    \"connectorClass\": \"sailpoint.connector.DelimitedFileConnector\",\n    \"type\": \"DIRECT_CONNECT\",\n    \"features\": [\"ACCOUNT_ONLY_REQUEST\", \"PROVISIONING\"]\n  }'\n```\n\nSave the `id` from the response \u2014 you need it as `{sourceId}` below.\n\n**Notes:**\n- `owner.id` must be an identity that exists in your tenant (use your own identity's ID).\n- For connectors that reach external systems (Active Directory, Workday, etc.), you also need a `cluster` object pointing to a VA cluster \u2014 the Delimited File connector doesn't.\n- A full connector setup (connection parameters, schema definition) is normally done via the ISC UI after creation and before the first aggregation, or by PATCHing `/v3/sources/{id}`.\n\n---\n\n## Step 3: Trigger account aggregation\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/beta/sources/{sourceId}/load-accounts\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"disableOptimization\": false\n  }'\n```\n\nResponse body contains a `task` object with an `id` field \u2014 that's your `{taskResultId}`.\n\n`disableOptimization: true` forces a full aggregation even if ISC detects no file changes (useful for testing).\n\n---\n\n## Step 4: Poll for completion\n\n```bash\ncurl -s -X GET \\\n  \"https://{tenant}.api.identitynow.com/beta/task-results/{taskResultId}\" \\\n  -H \"Authorization: Bearer $TOKEN\"\n```\n\nWatch the `status` field:\n\n| Value | Meaning |\n|---|---|\n| `PENDING` | Queued, not yet started |\n| `RUNNING` | Aggregation in progress |\n| `SUCCESS` | Completed cleanly |\n| `ERROR` | Failed \u2014 check `messages[]` for details |\n\nPoll every 5\u201310 seconds; aggregations on small sources typically complete within 30\u201360 seconds.\n\n---\n\n## Scope requirements\n\nThe PAT/client-credentials you use needs at minimum:\n- `idn:sources:manage` \u2014 create the source and trigger aggregation\n- `idn:task-results:read` \u2014 read the task status\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: POST\n    path: /beta/sources/{sourceId}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /beta/task-results/{taskResultId}\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:sources:manage, idn:task-results:read]\nkey_parameters: [grant_type, client_id, client_secret, name, connector, connectorName, owner, type, disableOptimization, taskResultId]\n```"
+    }
+  ],
+  "raw_response": "Here's the full walkthrough \u2014 four steps from token to aggregation result.\n\n---\n\n## Step 1: Get an OAuth token\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials\" \\\n  -d \"client_id=YOUR_CLIENT_ID\" \\\n  -d \"client_secret=YOUR_CLIENT_SECRET\"\n```\n\nResponse includes `access_token` \u2014 carry it as a Bearer token for every subsequent call.\n\n---\n\n## Step 2: Create a source\n\nThis creates a minimal Delimited File source (the simplest connector that doesn't require outbound network access from ISC's side):\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/v3/sources\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"my-demo-source\",\n    \"description\": \"Demo flat-file source\",\n    \"owner\": {\n      \"type\": \"IDENTITY\",\n      \"id\": \"2c91808575ef6d6a0175b1c8d19d01d2\"\n    },\n    \"connector\": \"Delimited File\",\n    \"connectorName\": \"Delimited File\",\n    \"connectorClass\": \"sailpoint.connector.DelimitedFileConnector\",\n    \"type\": \"DIRECT_CONNECT\",\n    \"features\": [\"ACCOUNT_ONLY_REQUEST\", \"PROVISIONING\"]\n  }'\n```\n\nSave the `id` from the response \u2014 you need it as `{sourceId}` below.\n\n**Notes:**\n- `owner.id` must be an identity that exists in your tenant (use your own identity's ID).\n- For connectors that reach external systems (Active Directory, Workday, etc.), you also need a `cluster` object pointing to a VA cluster \u2014 the Delimited File connector doesn't.\n- A full connector setup (connection parameters, schema definition) is normally done via the ISC UI after creation and before the first aggregation, or by PATCHing `/v3/sources/{id}`.\n\n---\n\n## Step 3: Trigger account aggregation\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/beta/sources/{sourceId}/load-accounts\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"disableOptimization\": false\n  }'\n```\n\nResponse body contains a `task` object with an `id` field \u2014 that's your `{taskResultId}`.\n\n`disableOptimization: true` forces a full aggregation even if ISC detects no file changes (useful for testing).\n\n---\n\n## Step 4: Poll for completion\n\n```bash\ncurl -s -X GET \\\n  \"https://{tenant}.api.identitynow.com/beta/task-results/{taskResultId}\" \\\n  -H \"Authorization: Bearer $TOKEN\"\n```\n\nWatch the `status` field:\n\n| Value | Meaning |\n|---|---|\n| `PENDING` | Queued, not yet started |\n| `RUNNING` | Aggregation in progress |\n| `SUCCESS` | Completed cleanly |\n| `ERROR` | Failed \u2014 check `messages[]` for details |\n\nPoll every 5\u201310 seconds; aggregations on small sources typically complete within 30\u201360 seconds.\n\n---\n\n## Scope requirements\n\nThe PAT/client-credentials you use needs at minimum:\n- `idn:sources:manage` \u2014 create the source and trigger aggregation\n- `idn:task-results:read` \u2014 read the task status\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: POST\n    path: /beta/sources/{sourceId}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /beta/task-results/{taskResultId}\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:sources:manage, idn:task-results:read]\nkey_parameters: [grant_type, client_id, client_secret, name, connector, connectorName, owner, type, disableOptimization, taskResultId]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "task_id": "access-request",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/access-requests",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/access-requests",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 9,
+  "output_tokens": 1115,
+  "cost_usd": 0.1298857,
+  "duration_ms": 28873,
+  "tool_uses": [
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "sailpoint access request",
+        "max_results": 5
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "create access request submit"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "createAccessRequest"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_scopes",
+      "input": {
+        "operation": "createAccessRequest"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Let me look up the access request API via the MCP server."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_scopes"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "## Submitting an Access Request via the ISC API\n\n**Endpoint:** `POST /v3/access-requests`\n\nThis submits a request for one or more access items (access profile, role, or entitlement) for one or more identities, and it flows through whatever approval processes are configured in ISC.\n\n---\n\n### Required body fields\n\n| Field | Type | Description |\n|---|---|---|\n| `requestedFor` | `string[]` | Identity IDs to grant access to |\n| `requestedItems` | `object[]` | The access items being requested |\n\nEach object in `requestedItems` needs:\n- `type` \u2014 `ACCESS_PROFILE`, `ROLE`, or `ENTITLEMENT`\n- `id` \u2014 the ID of the access profile / role / entitlement\n- `comment` *(optional)* \u2014 justification visible to approvers\n\nOptional top-level fields: `requestType` (`GRANT_ACCESS` or `REVOKE_ACCESS`; defaults to `GRANT_ACCESS`) and `clientMetadata` (arbitrary key-value pairs passed through to triggers).\n\n---\n\n### Example\n\n```python\nimport requests\n\nBASE = \"https://{tenant}.api.identitynow.com\"\nTOKEN = \"<bearer_token>\"\n\npayload = {\n    \"requestedFor\": [\"2c91808568c529c60168cca6f90c1313\"],\n    \"requestedItems\": [\n        {\n            \"type\": \"ACCESS_PROFILE\",\n            \"id\": \"2c91808a77ff216301782f460de72027\",\n            \"comment\": \"Needed for Q3 project access\"\n        }\n    ]\n}\n\nresp = requests.post(\n    f\"{BASE}/v3/access-requests\",\n    headers={\n        \"Authorization\": f\"Bearer {TOKEN}\",\n        \"Content-Type\": \"application/json\"\n    },\n    json=payload\n)\nresp.raise_for_status()\n```\n\nFor a **role** or **entitlement**, just change the `type` field:\n\n```python\n# Role\n{\"type\": \"ROLE\",        \"id\": \"<role-id>\"}\n# Entitlement\n{\"type\": \"ENTITLEMENT\", \"id\": \"<entitlement-id>\"}\n```\n\n---\n\n### Scopes\n\nYour PAT needs **one** of:\n- `idn:access-request-self:manage` \u2014 sufficient if requesting for yourself\n- `idn:access-request:manage` \u2014 required if requesting on behalf of other identities\n\nA successful response is `202 Accepted` \u2014 the request is queued and will follow any configured approval workflow.\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:access-request-self:manage, idn:access-request:manage]\nkey_parameters: [requestedFor, requestedItems, type, id, comment, requestType, clientMetadata]\n```"
+    }
+  ],
+  "raw_response": "## Submitting an Access Request via the ISC API\n\n**Endpoint:** `POST /v3/access-requests`\n\nThis submits a request for one or more access items (access profile, role, or entitlement) for one or more identities, and it flows through whatever approval processes are configured in ISC.\n\n---\n\n### Required body fields\n\n| Field | Type | Description |\n|---|---|---|\n| `requestedFor` | `string[]` | Identity IDs to grant access to |\n| `requestedItems` | `object[]` | The access items being requested |\n\nEach object in `requestedItems` needs:\n- `type` \u2014 `ACCESS_PROFILE`, `ROLE`, or `ENTITLEMENT`\n- `id` \u2014 the ID of the access profile / role / entitlement\n- `comment` *(optional)* \u2014 justification visible to approvers\n\nOptional top-level fields: `requestType` (`GRANT_ACCESS` or `REVOKE_ACCESS`; defaults to `GRANT_ACCESS`) and `clientMetadata` (arbitrary key-value pairs passed through to triggers).\n\n---\n\n### Example\n\n```python\nimport requests\n\nBASE = \"https://{tenant}.api.identitynow.com\"\nTOKEN = \"<bearer_token>\"\n\npayload = {\n    \"requestedFor\": [\"2c91808568c529c60168cca6f90c1313\"],\n    \"requestedItems\": [\n        {\n            \"type\": \"ACCESS_PROFILE\",\n            \"id\": \"2c91808a77ff216301782f460de72027\",\n            \"comment\": \"Needed for Q3 project access\"\n        }\n    ]\n}\n\nresp = requests.post(\n    f\"{BASE}/v3/access-requests\",\n    headers={\n        \"Authorization\": f\"Bearer {TOKEN}\",\n        \"Content-Type\": \"application/json\"\n    },\n    json=payload\n)\nresp.raise_for_status()\n```\n\nFor a **role** or **entitlement**, just change the `type` field:\n\n```python\n# Role\n{\"type\": \"ROLE\",        \"id\": \"<role-id>\"}\n# Entitlement\n{\"type\": \"ENTITLEMENT\", \"id\": \"<entitlement-id>\"}\n```\n\n---\n\n### Scopes\n\nYour PAT needs **one** of:\n- `idn:access-request-self:manage` \u2014 sufficient if requesting for yourself\n- `idn:access-request:manage` \u2014 required if requesting on behalf of other identities\n\nA successful response is `202 Accepted` \u2014 the request is queued and will follow any configured approval workflow.\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:access-request-self:manage, idn:access-request:manage]\nkey_parameters: [requestedFor, requestedItems, type, id, comment, requestType, clientMetadata]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "only sailpoint tools (3 call(s))",
+    "attempts": 1
+  }
+}

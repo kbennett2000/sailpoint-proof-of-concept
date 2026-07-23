@@ -1,0 +1,50 @@
+{
+  "task_id": "identity-accounts",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/accounts",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/accounts",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 904,
+  "cost_usd": 0.15919309999999998,
+  "duration_ms": 17019,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "To list all accounts tied to a specific identity, use the **List Accounts** endpoint with an `identityId` filter.\n\n## Step 1 \u2014 Authenticate\n\nExchange your PAT's client credentials for a bearer token:\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  --data-urlencode \"grant_type=client_credentials\" \\\n  --data-urlencode \"client_id={clientId}\" \\\n  --data-urlencode \"client_secret={clientSecret}\"\n```\n\nExtract `access_token` from the response.\n\n## Step 2 \u2014 List accounts for the identity\n\n```bash\ncurl -X GET \\\n  \"https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId%20eq%20%22{identityId}%22\" \\\n  -H \"Authorization: Bearer {access_token}\"\n```\n\nThe `filters` parameter uses the ISC filter syntax: `identityId eq \"{identityId}\"` \u2014 URL-encoded as shown. This returns every account across all connected sources that ISC has correlated to that identity.\n\n### Optional: request the total count\n\nAppend `&count=true` to get the total in the `X-Total-Count` response header:\n\n```bash\ncurl -X GET \\\n  \"https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId%20eq%20%22{identityId}%22&count=true\" \\\n  -H \"Authorization: Bearer {access_token}\"\n```\n\n### Pagination\n\nThe default page size is 250. If an identity has more accounts than that (unusual but possible in large orgs), page through them:\n\n```bash\n# Page 1\nGET /v3/accounts?filters=identityId eq \"{id}\"&limit=250&offset=0\n\n# Page 2\nGET /v3/accounts?filters=identityId eq \"{id}\"&limit=250&offset=250\n```\n\nEach result object in the returned array represents one account on one source, including its attributes, status (Enabled/Disabled/Locked/Pending), and entitlements.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:accounts:read]\nkey_parameters: [filters, identityId, limit, offset, count]\n```"
+    }
+  ],
+  "raw_response": "To list all accounts tied to a specific identity, use the **List Accounts** endpoint with an `identityId` filter.\n\n## Step 1 \u2014 Authenticate\n\nExchange your PAT's client credentials for a bearer token:\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  --data-urlencode \"grant_type=client_credentials\" \\\n  --data-urlencode \"client_id={clientId}\" \\\n  --data-urlencode \"client_secret={clientSecret}\"\n```\n\nExtract `access_token` from the response.\n\n## Step 2 \u2014 List accounts for the identity\n\n```bash\ncurl -X GET \\\n  \"https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId%20eq%20%22{identityId}%22\" \\\n  -H \"Authorization: Bearer {access_token}\"\n```\n\nThe `filters` parameter uses the ISC filter syntax: `identityId eq \"{identityId}\"` \u2014 URL-encoded as shown. This returns every account across all connected sources that ISC has correlated to that identity.\n\n### Optional: request the total count\n\nAppend `&count=true` to get the total in the `X-Total-Count` response header:\n\n```bash\ncurl -X GET \\\n  \"https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId%20eq%20%22{identityId}%22&count=true\" \\\n  -H \"Authorization: Bearer {access_token}\"\n```\n\n### Pagination\n\nThe default page size is 250. If an identity has more accounts than that (unusual but possible in large orgs), page through them:\n\n```bash\n# Page 1\nGET /v3/accounts?filters=identityId eq \"{id}\"&limit=250&offset=0\n\n# Page 2\nGET /v3/accounts?filters=identityId eq \"{id}\"&limit=250&offset=250\n```\n\nEach result object in the returned array represents one account on one source, including its attributes, status (Enabled/Disabled/Locked/Pending), and entitlements.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:accounts:read]\nkey_parameters: [filters, identityId, limit, offset, count]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

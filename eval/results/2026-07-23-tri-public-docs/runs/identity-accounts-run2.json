@@ -1,0 +1,50 @@
+{
+  "task_id": "identity-accounts",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/accounts",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/accounts",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1140,
+  "cost_usd": 0.16273210000000002,
+  "duration_ms": 26742,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "To list all accounts for a given identity, you use the **List Accounts** endpoint and filter by `identityId`.\n\n## Step 1 \u2014 Authenticate (Client Credentials)\n\n```python\nimport requests\n\nTENANT = \"your-tenant\"\nCLIENT_ID = \"your-client-id\"\nCLIENT_SECRET = \"your-client-secret\"\n\ntoken_resp = requests.post(\n    f\"https://{TENANT}.api.identitynow.com/oauth/token\",\n    data={\n        \"grant_type\": \"client_credentials\",\n        \"client_id\": CLIENT_ID,\n        \"client_secret\": CLIENT_SECRET,\n    },\n)\ntoken_resp.raise_for_status()\naccess_token = token_resp.json()[\"access_token\"]\n```\n\n## Step 2 \u2014 List accounts for the identity\n\n```python\ndef list_accounts_for_identity(tenant: str, token: str, identity_id: str) -> list[dict]:\n    headers = {\"Authorization\": f\"Bearer {token}\"}\n    url = f\"https://{tenant}.api.identitynow.com/v3/accounts\"\n\n    accounts = []\n    limit = 250\n    offset = 0\n\n    while True:\n        resp = requests.get(\n            url,\n            headers=headers,\n            params={\n                \"filters\": f'identityId eq \"{identity_id}\"',\n                \"limit\": limit,\n                \"offset\": offset,\n                \"count\": \"true\",\n            },\n        )\n        resp.raise_for_status()\n\n        page = resp.json()\n        accounts.extend(page)\n\n        total = int(resp.headers.get(\"X-Total-Count\", 0))\n        offset += limit\n        if offset >= total:\n            break\n\n    return accounts\n\n\nidentity_id = \"2c9180846e85e4b8016eafeba20c1314\"\naccounts = list_accounts_for_identity(TENANT, access_token, identity_id)\n\nfor acct in accounts:\n    print(acct.get(\"id\"), acct.get(\"name\"), acct.get(\"sourceName\"))\n```\n\n### Key points\n\n- **Filter:** `identityId eq \"{id}\"` is the standard SCIM-like filter syntax documented in the Standard Collection Parameters guide.\n- **Pagination:** The default `limit` is 250 (the max for list endpoints). The `X-Total-Count` header (returned when `count=true`) tells you how many total records exist so you can page through them.\n- **Credentials in body, never URL:** `client_id` and `client_secret` are sent as form-data in the POST body per the secrets discipline and the auth docs.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials grant)\nrequired_scopes: [idn:accounts:read]\nkey_parameters: [filters, limit, offset, count]\n```"
+    }
+  ],
+  "raw_response": "To list all accounts for a given identity, you use the **List Accounts** endpoint and filter by `identityId`.\n\n## Step 1 \u2014 Authenticate (Client Credentials)\n\n```python\nimport requests\n\nTENANT = \"your-tenant\"\nCLIENT_ID = \"your-client-id\"\nCLIENT_SECRET = \"your-client-secret\"\n\ntoken_resp = requests.post(\n    f\"https://{TENANT}.api.identitynow.com/oauth/token\",\n    data={\n        \"grant_type\": \"client_credentials\",\n        \"client_id\": CLIENT_ID,\n        \"client_secret\": CLIENT_SECRET,\n    },\n)\ntoken_resp.raise_for_status()\naccess_token = token_resp.json()[\"access_token\"]\n```\n\n## Step 2 \u2014 List accounts for the identity\n\n```python\ndef list_accounts_for_identity(tenant: str, token: str, identity_id: str) -> list[dict]:\n    headers = {\"Authorization\": f\"Bearer {token}\"}\n    url = f\"https://{tenant}.api.identitynow.com/v3/accounts\"\n\n    accounts = []\n    limit = 250\n    offset = 0\n\n    while True:\n        resp = requests.get(\n            url,\n            headers=headers,\n            params={\n                \"filters\": f'identityId eq \"{identity_id}\"',\n                \"limit\": limit,\n                \"offset\": offset,\n                \"count\": \"true\",\n            },\n        )\n        resp.raise_for_status()\n\n        page = resp.json()\n        accounts.extend(page)\n\n        total = int(resp.headers.get(\"X-Total-Count\", 0))\n        offset += limit\n        if offset >= total:\n            break\n\n    return accounts\n\n\nidentity_id = \"2c9180846e85e4b8016eafeba20c1314\"\naccounts = list_accounts_for_identity(TENANT, access_token, identity_id)\n\nfor acct in accounts:\n    print(acct.get(\"id\"), acct.get(\"name\"), acct.get(\"sourceName\"))\n```\n\n### Key points\n\n- **Filter:** `identityId eq \"{id}\"` is the standard SCIM-like filter syntax documented in the Standard Collection Parameters guide.\n- **Pagination:** The default `limit` is 250 (the max for list endpoints). The `X-Total-Count` header (returned when `count=true`) tells you how many total records exist so you can page through them.\n- **Credentials in body, never URL:** `client_id` and `client_secret` are sent as form-data in the POST body per the secrets discipline and the auth docs.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials grant)\nrequired_scopes: [idn:accounts:read]\nkey_parameters: [filters, limit, offset, count]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

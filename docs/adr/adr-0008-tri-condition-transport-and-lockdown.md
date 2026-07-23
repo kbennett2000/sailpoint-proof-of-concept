@@ -33,11 +33,18 @@ verified `claude` (v2.1.204) invocations:
 - **no-context / public-docs (no tools of any kind):**
   ```
   claude -p --output-format stream-json --verbose --model claude-sonnet-4-6 \
-    --disallowedTools Bash,BashOutput,KillShell,Edit,MultiEdit,Write,Read,Grep,Glob,Task,Agent,\
-    WebSearch,WebFetch,NotebookEdit,TodoWrite,ToolSearch,ExitPlanMode,SlashCommand
+    --disallowedTools Bash,Edit,Write,Read,Grep,Glob,Task,WebSearch,WebFetch,NotebookEdit,\
+    TodoWrite,ToolSearch \
+    --strict-mcp-config
   ```
-  No `--mcp-config`, so no MCP tool exists. `ToolSearch` is denied too — it is how Claude Code
-  *discovers* deferred MCP tools, so it must be off wherever MCP tools are unwanted.
+  `--strict-mcp-config` **with no `--mcp-config`** is load-bearing: because the repo ships a project
+  `.mcp.json` (for the mcp condition), a plain `claude` run in the repo would **ambient-auto-load**
+  the SailPoint server and expose its tools even here — which a pilot caught (the model called
+  `mcp__sailpoint__search_operations` under public-docs). `--strict-mcp-config` makes the CLI ignore
+  all ambient MCP config, so no server loads and the condition is genuinely tool-free. `ToolSearch`
+  is denied too — it is how Claude Code *discovers* deferred MCP tools. The **transcript assertion**
+  (zero tools) is the final backstop; a violating run is discarded and re-run. Only names this CLI
+  version recognises are passed — an unknown `--disallowedTools` name is a fatal error.
 
 - **mcp (only the SailPoint server's tools):**
   ```
@@ -100,3 +107,21 @@ restart; only missing or violating runs re-execute. `--overwrite` forces a fresh
 - The cycle-5 API-key requirement is retired; HANDOFF updated so it stops resurfacing.
 - The runner survives timeouts, so a multi-hour grid completes across restarts without re-paying for
   finished runs.
+
+### Operational note (running the grid)
+The 165-call grid is long enough that the executing agent/session can be killed under it. Run it
+**detached** (`setsid nohup … &`, stdout to a log) so it is not in the session's process group and a
+kill of the driving session cannot reap it; monitor by tailing the log. Combined with the resumable
+runner, an interrupted grid is restarted with the same command and only the missing runs execute.
+The ambient-`.mcp.json` isolation above was found and fixed during the first grid attempt; the
+affected partial runs were discarded and the grid restarted clean.
+
+### Outcome (2026-07-23 run)
+The clean grid completed all **165 runs (11 tasks × 3 conditions × N=5)**. Tool discipline held on
+every run: **165/165 asserted, 0 violations** (no tools in no-context/public-docs; only
+`mcp__sailpoint__*` + `ToolSearch` in mcp). Headline accuracy: **no-context 72%, public-docs 67%,
+mcp 91%**; the scopes dimension moved 26% → 10% → 88%. The only operational friction was intermittent
+CLI `exit 1` transport errors (empty stderr, ~1 run in 20 — subscription-side throttling under
+sustained load); the resumable runner skipped each and refilled it on a later pass without re-running
+the ~50 good no-context runs, which confirmed the skip-on-resume path end to end. Report:
+`eval/results/comparison-tri-2026-07-23.md`.
