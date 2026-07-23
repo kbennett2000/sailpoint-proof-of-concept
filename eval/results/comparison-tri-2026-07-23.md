@@ -1,5 +1,8 @@
 # Condition comparison — no-context vs public-docs vs mcp
 
+> **⚠️ SUPERSEDED (contaminated-floor).** These cycle-6 results were produced by a harness that launched every `claude -p` from the repo root, so Claude Code auto-loaded this repo's `CLAUDE.md` into **all three conditions — `no-context` included** (base URL, the OAuth2 flow, rate limits, spec-repo pointer, and even these result numbers). The between-condition *delta* stays valid (all conditions were equally affected), but the `no-context` floor here is model-**plus-CLAUDE.md**, not a cold model. Discovered via the demo-kit dry runs; re-run sterile in **cycle 7** (`comparison-sterile-2026-07-23.md`, ADR-0009). Kept for the record — not deleted, not rewritten.
+
+
 > **Note:** Tri-condition headline run (ADR-0008). All three conditions: same model (claude-sonnet-4-6), same Claude Code CLI subscription transport, same answer-block contract and deterministic scorer, N=5 (fresh runs — no cycle-4 archive reused). The only variable is the context layer, enforced per run by CLI tool-permission lockdown and proven per run from the stream-json transcript (tool-discipline assertion; 0 violations across all 165 runs). CLI cannot pin temperature, so runs use default sampling; N=5 + archived transcripts expose variance. Ground truth reflects the cycle-6 answer-key correction to the transform identity-preview path (corrected from spec, re-scored from archives; disclosed in the cycle-4 comparison).
 
 ## Run metadata

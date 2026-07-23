@@ -64,6 +64,13 @@ tools appear as `mcp__sailpoint__<tool>`:
 }
 ```
 
+> **⚠️ Working-directory requirement.** The `--directory mcp-server` above is **relative**, so the
+> client must be launched **from the repo root** — otherwise the path points nowhere and the server
+> **fails to start silently** (it shows as `status: failed` in the CLI's init event and no tools load,
+> which looks identical to a model that just chose not to consult). If you launch your client from
+> anywhere else, use an **absolute** `--directory` (e.g. `/path/to/repo/mcp-server`). The eval's
+> cycle-7 sterile runs generate exactly such an absolute-path config for this reason (ADR-0009).
+
 For Claude Code specifically:
 
 ```bash
