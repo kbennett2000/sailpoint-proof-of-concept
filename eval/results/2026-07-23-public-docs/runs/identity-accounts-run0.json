@@ -1,0 +1,32 @@
+{
+  "task_id": "identity-accounts",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/accounts",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/accounts",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 885,
+  "cost_usd": 0.1562203,
+  "duration_ms": 17139,
+  "raw_response": "To list all accounts tied to a specific identity, use the **List Accounts** endpoint with a `filters` query parameter targeting `identityId`.\n\n## Step 1: Get an Access Token\n\n```bash\ncurl -X POST 'https://{tenant}.api.identitynow.com/oauth/token' \\\n  --form 'grant_type=\"client_credentials\"' \\\n  --form 'client_id=\"{clientId}\"' \\\n  --form 'client_secret=\"{clientSecret}\"'\n```\n\n## Step 2: List Accounts for the Identity\n\n```bash\ncurl -X GET \\\n  'https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId%20eq%20%22{identityId}%22' \\\n  -H 'Authorization: Bearer {access_token}'\n```\n\nOr with optional pagination parameters:\n\n```bash\ncurl -X GET \\\n  'https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId%20eq%20%22{identityId}%22&limit=250&offset=0&count=true' \\\n  -H 'Authorization: Bearer {access_token}'\n```\n\n## Explanation\n\n- **Filter syntax**: `identityId eq \"{identityId}\"` \u2014 this uses the `eq` operator from the standard collection filter syntax to match accounts correlated to the given identity.\n- **URL encoding**: spaces become `%20`, double quotes become `%22` (some tools handle this automatically).\n- **Pagination**: the default `limit` is 250 (the maximum per page for list endpoints). If an identity has more than 250 accounts, increment `offset` in steps of 250 until you receive fewer results than the limit. Use `count=true` to get the total in the `X-Total-Count` response header.\n- **Response**: each object in the returned array represents one source account correlated to that identity, including its source, attributes, entitlements, and status (Enabled, Disabled, Locked, or Pending).\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: []\nkey_parameters: [filters, identityId, limit, offset, count]\n```"
+}

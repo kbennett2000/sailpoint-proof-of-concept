@@ -1,0 +1,32 @@
+{
+  "task_id": "access-request",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/access-requests",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/access-requests",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1239,
+  "cost_usd": 0.0720383,
+  "duration_ms": 19790,
+  "raw_response": "## Submitting an Access Request in ISC\n\nUse the **Access Requests** API to programmatically grant a user an access profile, role, or entitlement.\n\n### 1. Get a Token\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": \"YOUR_CLIENT_ID\",\n    \"client_secret\": \"YOUR_CLIENT_SECRET\"\n  }'\n```\n\nSave the `access_token` from the response.\n\n---\n\n### 2. Submit the Access Request\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/access-requests\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"requestedFor\": [\"2c91808568c529c60168cca6f90c1313\"],\n    \"requestType\": \"GRANT_ACCESS\",\n    \"requestedItems\": [\n      {\n        \"type\": \"ACCESS_PROFILE\",\n        \"id\": \"2c9180835d2e5168015d32f890ca1581\",\n        \"comment\": \"Needed for onboarding project access\"\n      }\n    ]\n  }'\n```\n\n**Key body fields:**\n\n| Field | Values / Notes |\n|---|---|\n| `requestedFor` | Array of **identity IDs** (not usernames) to grant access to |\n| `requestType` | `GRANT_ACCESS` or `REVOKE_ACCESS` |\n| `requestedItems[].type` | `ACCESS_PROFILE`, `ROLE`, or `ENTITLEMENT` |\n| `requestedItems[].id` | The ID of the specific item being requested |\n| `requestedItems[].comment` | Optional justification string |\n| `requestedItems[].removeDate` | Optional ISO-8601 date for time-bounded access |\n\n---\n\n### 3. Check Request Status (optional)\n\n```bash\ncurl \"https://{tenant}.api.identitynow.com/v3/access-request-status?requestedFor={identity_id}\" \\\n  -H \"Authorization: Bearer {access_token}\"\n```\n\n---\n\n### Notes\n\n- You need the target identity's **ID** (a UUID-like string), not their display name. Use `GET /v3/identities?filters=name eq \"username\"` to look it up first if needed.\n- If the access profile has an approval workflow configured, the request will land in an approver's queue rather than being granted immediately.\n- The `requestedItems` array accepts mixed types in a single call (e.g., one role + one access profile together).\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\n  - method: GET\n    path: /v3/access-request-status\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:access-request:create, idn:access-request:read]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment, removeDate]\n```"
+}

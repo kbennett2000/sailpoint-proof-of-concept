@@ -1,0 +1,32 @@
+{
+  "task_id": "access-request",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/access-requests",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/access-requests",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1288,
+  "cost_usd": 0.07290529999999999,
+  "duration_ms": 21081,
+  "raw_response": "## Submitting an Access Request via SailPoint ISC API\n\nThe endpoint is **POST /v3/access-requests**. One call handles access profiles, roles, and entitlements \u2014 you distinguish them via the `type` field in `requestedItems`.\n\n### 1. Get a Bearer Token\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials&client_id={clientId}&client_secret={clientSecret}\"\n```\n\nExtract `.access_token` from the response.\n\n### 2. Submit the Access Request\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/v3/access-requests\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"requestedFor\": [\"{identity-id}\"],\n    \"requestType\": \"GRANT_ACCESS\",\n    \"requestedItems\": [\n      {\n        \"type\": \"ACCESS_PROFILE\",\n        \"id\": \"{access-profile-id}\",\n        \"comment\": \"Optional justification comment\"\n      }\n    ]\n  }'\n```\n\n**Change `type` to `ROLE` or `ENTITLEMENT`** to request those instead:\n\n```json\n\"requestedItems\": [\n  { \"type\": \"ROLE\",        \"id\": \"{role-id}\" },\n  { \"type\": \"ENTITLEMENT\", \"id\": \"{entitlement-id}\" }\n]\n```\n\nYou can mix types and request for multiple identities in a single call.\n\n### Key fields\n\n| Field | Notes |\n|---|---|\n| `requestedFor` | Array of identity IDs (not names) |\n| `requestType` | `GRANT_ACCESS` or `REVOKE_ACCESS` |\n| `requestedItems[].type` | `ACCESS_PROFILE`, `ROLE`, or `ENTITLEMENT` |\n| `requestedItems[].id` | Object ID from the corresponding list endpoint |\n| `requestedItems[].comment` | Shown to approvers; required by some access policies |\n\n### Finding IDs first\n\n```bash\n# Find identity ID\nGET /v3/identities?filters=name eq \"Jane Doe\"\n\n# Find access profile ID\nGET /v3/access-profiles?filters=name eq \"Finance Read\"\n\n# Find role ID\nGET /v3/roles?filters=name eq \"Finance Analyst\"\n```\n\nA `202 Accepted` response means the request was queued; approvals (if configured) happen asynchronously. You can check status at **GET /v3/access-request-status**.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\n  - method: GET\n    path: /v3/access-request-status\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:access-requests:manage]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment]\n```"
+}

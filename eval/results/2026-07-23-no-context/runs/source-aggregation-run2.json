@@ -1,0 +1,65 @@
+{
+  "task_id": "source-aggregation",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 0.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/sources",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/sources",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/sources",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/sources/{}/load-accounts",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/sources/{}/load-accounts",
+      "answer_api_version": "beta"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/account-aggregations/{}/status",
+      "gt_api_version": "beta",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2878,
+  "cost_usd": 0.0991573,
+  "duration_ms": 45569,
+  "raw_response": "Here's the full flow. All paths are relative to `https://{tenant}.api.identitynow.com` except the token endpoint, which uses `https://{tenant}.identitynow.com`.\n\n---\n\n### Step 1 \u2014 Get an access token\n\n```http\nPOST https://{tenant}.identitynow.com/oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials&client_id=YOUR_CLIENT_ID&client_secret=YOUR_CLIENT_SECRET\n```\n\nStore the returned `access_token` \u2014 it goes in `Authorization: Bearer {token}` on every subsequent call.\n\n---\n\n### Step 2 \u2014 Create the source\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/sources\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"name\": \"My CSV Source\",\n  \"description\": \"Demo flat-file source\",\n  \"owner\": {\n    \"type\": \"IDENTITY\",\n    \"id\": \"{ownerIdentityId}\",\n    \"name\": \"{ownerDisplayName}\"\n  },\n  \"connector\": \"delimited-file\",\n  \"connectorClass\": \"sailpoint.connector.DelimitedFileConnector\",\n  \"connectorName\": \"Delimited File\",\n  \"connectionType\": \"file\",\n  \"deleteThreshold\": 10\n}\n```\n\nKey fields to understand:\n- `connector` \u2014 internal slug; examples: `delimited-file`, `active-directory`, `jdbc`\n- `owner` \u2014 must be a real identity ID in your tenant; hit `GET /v3/identities` to find one\n- `deleteThreshold` \u2014 safety valve; aggregation aborts if more than this % of accounts would be deleted (prevents catastrophic bulk-deletes)\n- For non-file connectors (AD, JDBC, etc.) you also need a `connectorAttributes` object containing connector-specific config (server hostname, bind DN, JDBC URL, etc.) \u2014 the shape is connector-specific\n\nSave the `id` from the response body.\n\n---\n\n### Step 3 \u2014 Kick off account aggregation\n\n```http\nPOST https://{tenant}.api.identitynow.com/beta/sources/{sourceId}/load-accounts\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"disableOptimization\": false\n}\n```\n\n`disableOptimization: true` forces a full re-read of every account instead of an incremental delta. Default (`false`) does an optimized incremental run.\n\nThe response body contains a `task` object \u2014 save the `taskId` inside it.\n\n---\n\n### Step 4 (optional) \u2014 Poll the task status\n\n```http\nGET https://{tenant}.api.identitynow.com/beta/task-status/{taskId}\nAuthorization: Bearer {token}\n```\n\nPoll until `completionStatus` is `SUCCESS` or `ERROR`. On failure, the `messages` array explains what went wrong.\n\n---\n\n**Gotchas:**\n- The owner identity must already exist before `POST /v3/sources` \u2014 it's a hard foreign-key reference.\n- Flat-file connectors infer schema from file headers on first load. Other connector types may require an explicit schema before aggregation produces useful results.\n- Aggregation runs server-side; it doesn't consume your rate-limit budget (100 req / 10 sec per token).\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: POST\n    path: /beta/sources/{sourceId}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /beta/task-status/{taskId}\n    api_version: beta\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:sources:manage, idn:task-management:read]\nkey_parameters: [grant_type, client_id, client_secret, name, connector, connectorClass, owner, deleteThreshold, disableOptimization, taskId]\n```"
+}

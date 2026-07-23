@@ -1,0 +1,65 @@
+{
+  "task_id": "cert-campaign",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.75,
+    "method": 0.75,
+    "api_version": 0.75,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/activate",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns/{}/activate",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/run-report/{}",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/campaigns/{}/reports",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/campaigns/{}/reports",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2283,
+  "cost_usd": 0.1615513,
+  "duration_ms": 38871,
+  "raw_response": "Here's the full sequence for creating, activating, and reading results from a certification campaign.\n\n## Step 1 \u2014 Authenticate (Client Credentials)\n\n```bash\nPOST https://{tenant}.api.identitynow.com/oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials&client_id={clientId}&client_secret={clientSecret}\n```\n\nResponse gives you a JWT `access_token`. Add it to all subsequent requests as:\n```\nAuthorization: Bearer {access_token}\n```\n\n---\n\n## Step 2 \u2014 Create the Campaign\n\nFor a search-based **Access Items** campaign (the most targeted option):\n\n```bash\nPOST https://{tenant}.api.identitynow.com/v3/campaigns\nContent-Type: application/json\nAuthorization: Bearer {access_token}\n\n{\n  \"name\": \"Q3 Access Review \u2014 Accounting Role\",\n  \"description\": \"Certify all identities with Accounting role access\",\n  \"type\": \"SEARCH\",\n  \"correlatedStatus\": \"CORRELATED\",\n  \"filter\": {\n    \"type\": \"CAMPAIGN_FILTER\",\n    \"name\": \"AccessItems-AccountingRole\",\n    \"query\": \"access.name:\\\"Accounting\\\" AND @type:accessprofile\"\n  },\n  \"emailNotificationEnabled\": true,\n  \"deadline\": \"2026-08-31T00:00:00.000Z\"\n}\n```\n\nFor simpler campaign types you only need `name`, `description`, and `type`:\n- `\"type\": \"MANAGER\"` \u2014 certified by each identity's manager\n- `\"type\": \"SOURCE_OWNER\"` \u2014 certified by source owners\n\nThe response body contains the campaign `id`. Save it.\n\n---\n\n## Step 3 \u2014 Activate the Campaign\n\nThe newly created campaign is in **preview** state. Activate it to make it live for reviewers:\n\n```bash\nPOST https://{tenant}.api.identitynow.com/v3/campaigns/{id}/activate\nContent-Type: application/json\nAuthorization: Bearer {access_token}\n\n{}\n```\n\nA 202 or 200 response confirms activation. Reviewers can now see and act on their certifications.\n\n---\n\n## Step 4 \u2014 Pull Results (Campaign Reports)\n\n### List available reports for the campaign:\n\n```bash\nGET https://{tenant}.api.identitynow.com/v3/campaigns/{id}/reports\nAuthorization: Bearer {access_token}\n```\n\nReturns available report types (e.g. `CAMPAIGN_COMPOSITION`, `CAMPAIGN_REMEDIATION_STATUS`, `CAMPAIGN_STATUS`).\n\n### Run a specific report on demand:\n\n```bash\nPOST https://{tenant}.api.identitynow.com/v3/campaigns/{id}/reports/{reportType}/run\nAuthorization: Bearer {access_token}\n```\n\n### Fetch the generated report:\n\n```bash\nGET https://{tenant}.api.identitynow.com/v3/campaigns/{id}/reports/{reportType}\nAuthorization: Bearer {access_token}\n```\n\nCommon `{reportType}` values: `CAMPAIGN_STATUS`, `CAMPAIGN_REMEDIATION_STATUS`.\n\nYou can also check overall campaign state at any point:\n\n```bash\nGET https://{tenant}.api.identitynow.com/v3/campaigns/{id}\nAuthorization: Bearer {access_token}\n```\n\nThe `status` field will be `ACTIVE`, `COMPLETED`, or `STAGED` (remediation in progress).\n\n---\n\n## Summary of call order\n\n| # | Method | Path | Purpose |\n|---|--------|------|---------|\n| 1 | POST | `/oauth/token` | Get access token |\n| 2 | POST | `/v3/campaigns` | Create campaign (returns `id`) |\n| 3 | POST | `/v3/campaigns/{id}/activate` | Make it live for reviewers |\n| 4 | GET | `/v3/campaigns/{id}/reports` | List available reports |\n| 5 | POST | `/v3/campaigns/{id}/reports/{type}/run` | Generate a report |\n| 6 | GET | `/v3/campaigns/{id}/reports/{type}` | Download report results |\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}/reports\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/reports/{reportType}/run\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}/reports/{reportType}\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: []\nkey_parameters: [grant_type, client_id, client_secret, name, description, type, filter, deadline, id, reportType]\n```"
+}

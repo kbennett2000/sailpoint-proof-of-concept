@@ -1,0 +1,65 @@
+{
+  "task_id": "cert-campaign",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 0.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/activate",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns/{}/activate",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/run-report/{}",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/campaigns/{}/reports",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2113,
+  "cost_usd": 0.08556029999999999,
+  "duration_ms": 32893,
+  "raw_response": "Here is the full call sequence for the certification campaign lifecycle.\n\n---\n\n## Step 1 \u2014 Get an access token\n\n```http\nPOST /oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials\n&client_id=YOUR_CLIENT_ID\n&client_secret=YOUR_CLIENT_SECRET\n```\n\nAll subsequent calls use `Authorization: Bearer <access_token>`.\n\n---\n\n## Step 2 \u2014 Create the campaign\n\n```http\nPOST /v3/campaigns\nContent-Type: application/json\n\n{\n  \"name\": \"Q3 Entitlement Review\",\n  \"description\": \"Quarterly manager certification of direct-report access\",\n  \"deadline\": \"2026-08-31T23:59:59.999Z\",\n  \"type\": \"MANAGER\",\n  \"certifiers\": [\n    { \"type\": \"IDENTITY\", \"id\": \"<reviewer-identity-id>\" }\n  ],\n  \"mandatoryCommentRequirement\": \"NO_DECISIONS\"\n}\n```\n\nKey `type` values: `MANAGER`, `SOURCE_OWNER`, `SEARCH`, `ROLE_COMPOSITION`.\n\nSave the returned `id` \u2014 it is the campaign ID used in every subsequent call.\n\n---\n\n## Step 3 \u2014 Activate (start) the campaign\n\n```http\nPOST /v3/campaigns/{id}/activate\nContent-Type: application/json\n\n{}\n```\n\nThis transitions the campaign from `STAGED` \u2192 `ACTIVE` and sends notifications to reviewers. The body is typically empty or can carry an `activationParams` object if your tenant uses staged activation.\n\n---\n\n## Step 4 \u2014 Confirm campaign is active\n\n```http\nGET /v3/campaigns/{id}\n```\n\nLook for `\"status\": \"ACTIVE\"` in the response before pulling results.\n\n---\n\n## Step 5 \u2014 List certifications in the campaign\n\nEach reviewer gets one or more **certification** records (the reviewer's workload).\n\n```http\nGET /v3/certifications?campaignId={id}\n```\n\nUseful query params: `limit`, `offset`, `filters` (e.g. `reviewerId eq \"<id>\"`).\n\n---\n\n## Step 6 \u2014 Pull certification items (the actual decisions)\n\n```http\nGET /v3/certifications/{certificationId}/items\n```\n\nEach item represents one access decision (approve / revoke / reassign) for one identity + entitlement pair. Useful query params: `limit`, `offset`, `filters` (e.g. `decision eq \"REVOKE\"`).\n\n---\n\n## Summary table\n\n| # | Call | Purpose |\n|---|------|---------|\n| 1 | `POST /oauth/token` | Get bearer token |\n| 2 | `POST /v3/campaigns` | Create campaign |\n| 3 | `POST /v3/campaigns/{id}/activate` | Start campaign |\n| 4 | `GET /v3/campaigns/{id}` | Confirm status |\n| 5 | `GET /v3/certifications` | List reviewer workloads |\n| 6 | `GET /v3/certifications/{certificationId}/items` | Pull decisions/results |\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}\n    api_version: v3\n  - method: GET\n    path: /v3/certifications\n    api_version: v3\n  - method: GET\n    path: /v3/certifications/{certificationId}/items\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes:\n  - idn:campaign:read\n  - idn:campaign:write\n  - idn:certification:read\nkey_parameters:\n  - name\n  - deadline\n  - type\n  - certifiers\n  - mandatoryCommentRequirement\n  - campaignId\n  - filters\n```"
+}

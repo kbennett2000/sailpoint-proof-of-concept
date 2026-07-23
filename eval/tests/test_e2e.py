@@ -124,9 +124,10 @@ def test_cli_run_mock_over_real_tasks(tmp_path):
     assert md["mock"] is True
 
 
-def test_cli_run_blocked_without_key(tmp_path, monkeypatch):
-    # No API key and not --mock -> BLOCKED exit code, no crash.
+def test_api_provider_blocked_without_key(tmp_path, monkeypatch):
+    # --provider api with no API key -> BLOCKED exit code, no crash, no CLI call.
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.setattr("eval.harness.__main__.get_config", lambda: (None, "claude-sonnet-4-6"))
-    rc = main(["run", "--condition", "no-context", "--n", "1", "--out", str(tmp_path / "x")])
+    rc = main(["run", "--condition", "no-context", "--provider", "api", "--n", "1",
+               "--out", str(tmp_path / "x")])
     assert rc == 3

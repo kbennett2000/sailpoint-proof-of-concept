@@ -1,0 +1,32 @@
+{
+  "task_id": "identity-accounts",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/accounts",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/accounts",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 797,
+  "cost_usd": 0.0659283,
+  "duration_ms": 14583,
+  "raw_response": "To list all accounts tied to a specific identity, use `GET /v3/accounts` and filter by `identityId`.\n\n```python\nimport os\nimport requests\n\ndef get_accounts_for_identity(identity_id: str) -> list[dict]:\n    tenant = os.environ[\"ISC_TENANT\"]\n    token  = os.environ[\"ISC_ACCESS_TOKEN\"]   # obtain via client-credentials flow\n\n    base_url = f\"https://{tenant}.api.identitynow.com\"\n    headers  = {\"Authorization\": f\"Bearer {token}\", \"Accept\": \"application/json\"}\n\n    accounts = []\n    offset   = 0\n    limit    = 250  # ISC max page size\n\n    while True:\n        resp = requests.get(\n            f\"{base_url}/v3/accounts\",\n            headers=headers,\n            params={\n                \"filters\": f'identityId eq \"{identity_id}\"',\n                \"limit\":   limit,\n                \"offset\":  offset,\n                \"count\":   True,  # X-Total-Count header on first page\n            },\n            timeout=30,\n        )\n        resp.raise_for_status()\n        page = resp.json()\n        accounts.extend(page)\n\n        if len(page) < limit:\n            break\n        offset += limit\n\n    return accounts\n```\n\n**Key points:**\n\n- The filter `identityId eq \"{id}\"` is the exact field name ISC uses to associate an account record with its correlated identity.\n- The response returns account objects that include `sourceName`, `sourceId`, `nativeIdentity`, `attributes`, and `entitlementAttributes`, giving you the full picture across all connected sources.\n- Pagination is required for identities with many accounts \u2014 ISC caps each page at 250 rows and does not auto-paginate.\n- Acquire `ISC_ACCESS_TOKEN` via the client-credentials OAuth2 flow: `POST /oauth/token` with `grant_type=client_credentials` and your PAT's `client_id`/`client_secret` in the POST body.\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:accounts:read]\nkey_parameters: [filters, limit, offset, count]\n```"
+}

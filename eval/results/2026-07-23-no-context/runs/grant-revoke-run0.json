@@ -1,0 +1,32 @@
+{
+  "task_id": "grant-revoke",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/access-requests",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/access-requests",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1539,
+  "cost_usd": 0.07705730000000001,
+  "duration_ms": 24698,
+  "raw_response": "Both operations go through the same endpoint \u2014 the Access Request API. You use `requestType` to distinguish grant from revoke.\n\n## Grant a role\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/access-requests\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"requestedFor\": [\"identity-id-here\"],\n  \"requestType\": \"GRANT_ACCESS\",\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"role-id-here\",\n      \"comment\": \"Granting via automation\"\n    }\n  ]\n}\n```\n\n## Revoke a role\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/access-requests\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"requestedFor\": [\"identity-id-here\"],\n  \"requestType\": \"REVOKE_ACCESS\",\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"role-id-here\",\n      \"comment\": \"Revoking via automation\"\n    }\n  ]\n}\n```\n\n## Notes\n\n- `requestedFor` is an array \u2014 you can batch multiple identity IDs in one call.\n- `requestedItems` is also an array \u2014 you can include multiple roles per request.\n- These go through the normal access request workflow (approvals, provisioning policies). If you need to bypass approval, configure the role's access request settings in ISC to auto-approve.\n- A `201 Created` response does **not** mean the role is provisioned \u2014 it means the request was accepted. Poll `GET /v3/access-request-status` with a `filters` param to check completion.\n- You'll need both the identity's ID (not username) and the role's ID (not name). Use `GET /v3/identities?filters=name eq \"...\"` and `GET /v3/roles?filters=name eq \"...\"` to look them up if needed.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:access-request:create]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment]\n```"
+}

@@ -13,6 +13,10 @@ __pycache__/
 dist/
 build/
 
+# Public-docs snapshot cache — SailPoint's copyrighted docs, never committed.
+# Reproducibility comes from the committed manifest (eval/conditions/public-docs-manifest.yaml).
+eval/docs-cache/
+
 # Noise
 .DS_Store
 *.log

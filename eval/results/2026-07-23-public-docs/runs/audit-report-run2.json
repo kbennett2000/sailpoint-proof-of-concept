@@ -1,0 +1,32 @@
+{
+  "task_id": "audit-report",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/search",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2263,
+  "cost_usd": 0.15574629999999998,
+  "duration_ms": 43343,
+  "raw_response": "## Querying Audit/Activity Data from ISC\n\nYou have two complementary tools depending on what you need:\n\n---\n\n### Option 1: Search API (best for ad-hoc queries)\n\nThe Search API indexes **events** and **account activities** in Elasticsearch, making it the right choice for time-bounded, type-filtered queries. Note that there is an ingestion latency of seconds to a few minutes between when an event occurs and when it appears in search.\n\n**Step 1 \u2014 Get a token** using the client credentials grant flow with a PAT:\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  --form 'grant_type=\"client_credentials\"' \\\n  --form 'client_id=\"{your-client-id}\"' \\\n  --form 'client_secret=\"{your-client-secret}\"'\n# capture .access_token from the response\n```\n\n**Step 2 \u2014 Search for events** of a specific type in the last 24 hours:\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/v3/search\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"indices\": [\"events\"],\n    \"query\": {\n      \"query\": \"type:ACCESS_REQUEST AND created:[now-24h TO now]\"\n    },\n    \"sort\": [\"-created\"],\n    \"limit\": 250\n  }'\n```\n\nKey body fields:\n\n| Field | Purpose |\n|---|---|\n| `indices` | Which object types to search \u2014 `[\"events\"]` for audit events, `[\"accountActivities\"]` for account activity |\n| `query.query` | Elasticsearch query string \u2014 combine `type:` with a date range `created:[now-24h TO now]` |\n| `sort` | Sort by `created` descending so newest events come first |\n| `limit` | Max results per page (up to 250); use `searchAfter` for pagination |\n\nCommon event type values include `ACCESS_REQUEST`, `ACCESS_REQUEST_DECISION`, `CERT_CAMPAIGN`, `IDENTITY_CREATED`, etc. Check your tenant's event types by omitting the `type:` clause on a small query first.\n\n---\n\n### Option 2: Reports Data Extraction API (best for formal/recurring reports)\n\nIf you need a structured, downloadable report (e.g., for auditors), this API lets you kick off a report job and poll for its completion:\n\n```bash\n# 1. Run the report\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/v2/reports/{reportType}\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{ ... report parameters ... }'\n\n# 2. Poll until complete\ncurl -s \"https://{tenant}.api.identitynow.com/v2/reports/{reportType}/result\" \\\n  -H \"Authorization: Bearer {access_token}\"\n\n# 3. Download the report file\ncurl -s \"https://{tenant}.api.identitynow.com/v2/reports/{reportType}/file\" \\\n  -H \"Authorization: Bearer {access_token}\"\n```\n\nFor a rolling 24-hour event query, **the Search API is the right tool** \u2014 it's immediate, filterable, and doesn't require waiting for a report job. Use the Reports API when you need a pre-defined formatted output (CSV, PDF) for compliance hand-offs.\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/search\n    api_version: v3\n  - method: POST\n    path: /v2/reports/{reportType}\n    api_version: v2\n  - method: GET\n    path: /v2/reports/{reportType}/result\n    api_version: v2\n  - method: GET\n    path: /v2/reports/{reportType}/file\n    api_version: v2\nauth_flow: OAuth2 bearer token\nrequired_scopes: []\nkey_parameters: [indices, query, sort, limit, grant_type, client_id, client_secret]\n```"
+}

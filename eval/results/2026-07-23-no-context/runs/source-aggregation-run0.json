@@ -1,0 +1,65 @@
+{
+  "task_id": "source-aggregation",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 0.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/sources",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/sources",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/sources",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/sources/{}/load-accounts",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/sources/{}/load-accounts",
+      "answer_api_version": "beta"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/account-aggregations/{}/status",
+      "gt_api_version": "beta",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2065,
+  "cost_usd": 0.0854563,
+  "duration_ms": 32604,
+  "raw_response": "Here's the full API flow to create a source and trigger account aggregation in ISC.\n\n---\n\n## Step 1 \u2014 Get an Access Token\n\nAll subsequent calls need a bearer token from your Personal Access Token credentials.\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": \"YOUR_CLIENT_ID\",\n    \"client_secret\": \"YOUR_CLIENT_SECRET\"\n  }'\n```\n\nGrab `access_token` from the response. It expires in 3600 seconds.\n\n---\n\n## Step 2 \u2014 Create a Source\n\n`POST /v3/sources` creates the source. The example below uses a **Delimited File** connector \u2014 the easiest to stand up without live infrastructure. Swap `connectorId` and `connectorAttributes` for your actual connector type.\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/sources\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"My Test Source\",\n    \"description\": \"Proof-of-concept aggregation target\",\n    \"owner\": {\n      \"type\": \"IDENTITY\",\n      \"id\": \"{owner_identity_id}\",\n      \"name\": \"{owner_display_name}\"\n    },\n    \"connectorId\": \"delimited-file\",\n    \"connectorClass\": \"sailpoint.connector.DelimitedFileConnector\",\n    \"type\": \"DelimitedFile\",\n    \"connectorAttributes\": {\n      \"file\": \"/path/to/accounts.csv\",\n      \"delimiter\": \",\"\n    }\n  }'\n```\n\nSave the `id` from the response \u2014 that's your `sourceId`.\n\n**Owner identity ID** \u2014 if you don't have it handy, look it up first:\n\n```bash\ncurl \"https://{tenant}.api.identitynow.com/v3/identities?filters=alias+eq+%22{your_username}%22\" \\\n  -H \"Authorization: Bearer {access_token}\"\n```\n\n---\n\n## Step 3 \u2014 Trigger Account Aggregation\n\n`POST /beta/sources/{sourceId}/load-accounts` kicks off the aggregation job.\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/beta/sources/{sourceId}/load-accounts\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"disableOptimization\": false\n  }'\n```\n\n- `disableOptimization: false` \u2014 ISC will only process accounts that changed since the last run (faster). Set to `true` to force a full re-sync.\n- The response returns a **task object** with a `taskId`. Aggregation runs asynchronously.\n\n---\n\n## Step 4 \u2014 Poll for Completion (optional)\n\n```bash\ncurl \"https://{tenant}.api.identitynow.com/beta/task-status/{taskId}\" \\\n  -H \"Authorization: Bearer {access_token}\"\n```\n\n`completionStatus` will be `SUCCESS`, `FAILURE`, or `WARNING` when done. While running it's `PENDING`.\n\n---\n\n## Key Notes\n\n- The `connectorId` and `connectorAttributes` shape vary by connector type. For Active Directory, JDBC, SAP, etc. you'd pass host/port/credentials inside `connectorAttributes` and reference the correct `connectorClass`.\n- The `/beta/sources/{id}/load-accounts` endpoint is in beta but is the canonical way to trigger aggregation programmatically \u2014 there's no v3 equivalent for this operation yet.\n- Rate limit is 100 req/token/10s. The aggregation task itself runs in the background and doesn't count against that.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: GET\n    path: /v3/identities\n    api_version: v3\n  - method: POST\n    path: /beta/sources/{sourceId}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /beta/task-status/{taskId}\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes:\n  - idn:sources:write\n  - idn:sources:read\n  - idn:account-list:manage\nkey_parameters:\n  - name\n  - owner\n  - connectorId\n  - connectorClass\n  - connectorAttributes\n  - disableOptimization\n```"
+}

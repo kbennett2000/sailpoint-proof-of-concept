@@ -1,0 +1,32 @@
+{
+  "task_id": "audit-report",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/search",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2372,
+  "cost_usd": 0.1574043,
+  "duration_ms": 39226,
+  "raw_response": "Two APIs are relevant here. For ad-hoc event queries (the most flexible path), use the **Search API**. For scheduled/formal reporting use the **Reports Data Extraction API**. The Search API is almost always the right choice for \"give me events of type X in the last N hours.\"\n\n## 1. Authenticate\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  --data-urlencode \"grant_type=client_credentials\" \\\n  --data-urlencode \"client_id={clientId}\" \\\n  --data-urlencode \"client_secret={clientSecret}\"\n```\n\nExtract `access_token` from the response.\n\n## 2. Query Events via Search\n\n`POST /v3/search` accepts an Elasticsearch-backed body. Set `indices` to `[\"events\"]` and filter by `created` for the time window and `type` for the event kind.\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/search\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"indices\": [\"events\"],\n    \"query\": {\n      \"query\": \"type:ACCESS_REQUEST_SUBMITTED\"\n    },\n    \"filters\": {\n      \"created\": {\n        \"type\": \"RANGE\",\n        \"range\": {\n          \"lower\": {\n            \"value\": \"now-24h\",\n            \"inclusive\": true\n          }\n        }\n      }\n    },\n    \"sort\": [\"-created\"],\n    \"limit\": 250\n  }'\n```\n\n**Key fields:**\n\n| Field | Purpose |\n|---|---|\n| `indices` | Must include `\"events\"` to search the audit event store |\n| `query.query` | Elasticsearch query string; filter by `type:`, `action:`, `actor.name:`, etc. |\n| `filters.created.range.lower.value` | Supports Elasticsearch relative time (`now-24h`, `now-7d`) or ISO-8601 absolute |\n| `sort` | `-created` = newest first |\n| `limit` | Max 250 per page |\n\n**Pagination** \u2014 if you get 250 results back and need more, pass the sort value of the last record in `searchAfter`:\n\n```json\n{\n  \"indices\": [\"events\"],\n  \"query\": { \"query\": \"type:ACCESS_REQUEST_SUBMITTED\" },\n  \"filters\": { \"created\": { \"type\": \"RANGE\", \"range\": { \"lower\": { \"value\": \"now-24h\", \"inclusive\": true } } } },\n  \"sort\": [\"-created\"],\n  \"limit\": 250,\n  \"searchAfter\": [\"2026-07-22T18:42:00.000Z\"]\n}\n```\n\n**Important caveat:** The docs note that event data flows through Elasticsearch ingestion with a lag of seconds to a few minutes. Real-time queries work fine, but don't expect sub-second freshness.\n\n## Alternative: Reports Data Extraction API\n\nIf you need a more structured/scheduled report (e.g., a formatted CSV or an auditor-facing artifact), use:\n\n1. `POST /v2/reports/run` \u2014 submit the report job\n2. `GET /v2/reports/{reportResultId}` \u2014 poll until complete\n3. `GET /v2/reports/{reportResultId}/download` \u2014 retrieve the file\n\nThis is better for compliance artifacts; the Search API is better for programmatic data extraction.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: []\nkey_parameters: [indices, query, filters, created, sort, limit, searchAfter]\n```"
+}

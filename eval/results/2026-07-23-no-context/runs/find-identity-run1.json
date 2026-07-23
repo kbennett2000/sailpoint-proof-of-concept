@@ -1,0 +1,43 @@
+{
+  "task_id": "find-identity",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/search",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/public-identities",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1674,
+  "cost_usd": 0.0790453,
+  "duration_ms": 27636,
+  "raw_response": "Two approaches work here. The simpler one for a single known attribute is the **List Identities** endpoint with a filter; the more flexible one for complex criteria is the **Search** endpoint.\n\n---\n\n## Option 1: List Identities with a filter (simplest)\n\n```bash\nGET https://{tenant}.api.identitynow.com/v3/identities \\\n  -H \"Authorization: Bearer {token}\" \\\n  -G --data-urlencode 'filters=attributes.email eq \"jane.doe@example.com\"'\n```\n\n```python\nimport requests\n\ntoken = \"...\"   # from client-credentials OAuth flow\ntenant = \"acme\"\n\nresp = requests.get(\n    f\"https://{tenant}.api.identitynow.com/v3/identities\",\n    headers={\"Authorization\": f\"Bearer {token}\"},\n    params={\"filters\": 'attributes.email eq \"jane.doe@example.com\"'},\n)\nresp.raise_for_status()\nidentities = resp.json()\n```\n\nISC uses a SQL-like filter syntax. `attributes.<name>` refers to an identity attribute by its technical name. `email` is the standard one, but your org might call it `workEmail` or something else \u2014 check under **Admin \u2192 Identity Attributes** if the filter returns nothing.\n\n---\n\n## Option 2: Search API (more flexible, supports fuzzy/multi-field)\n\n```python\nresp = requests.post(\n    f\"https://{tenant}.api.identitynow.com/v3/search\",\n    headers={\"Authorization\": f\"Bearer {token}\"},\n    json={\n        \"indices\": [\"identities\"],\n        \"query\": {\n            \"query\": \"attributes.email:jane.doe@example.com\"\n        },\n        \"fields\": [\"id\", \"name\", \"email\", \"attributes\"],\n    },\n)\nresults = resp.json()\n```\n\nThe Search API uses Elasticsearch query string syntax. It's the right tool when you need OR conditions, wildcards, or to search across multiple attributes at once.\n\n---\n\n**Choosing between them:**\n- Single exact attribute match \u2192 List with `filters` (cleaner, paginated)\n- Multi-attribute, fuzzy, or keyword search \u2192 `POST /v3/search`\n\nThe required scope for both is `idn:identity:read`.\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /v3/identities\n    api_version: v3\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:identity:read]\nkey_parameters: [filters, indices, query, fields]\n```"
+}

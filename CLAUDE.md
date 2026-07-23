@@ -67,15 +67,19 @@ message, or code comment. Before every push, verify with
 - Cycle 2 (eval task definitions + ground truth): complete. 11 tasks in
   `eval/tasks/` with spec-traceable ground truth pinned to `sailpoint-oss/api-specs`;
   Python validator (`eval/validate.py`); methodology in ADR-0002, stack in ADR-0003.
-- Cycle 3 (eval harness + baseline): complete. `eval/harness/` runs a model
-  (Anthropic API, `EVAL_MODEL`, temp 0, N=3) against the tasks, parses a structured
-  `answer-summary` block, and scores it deterministically against ground truth
-  (no LLM judge); `format_failure` is a distinct outcome. One command
-  (`python -m eval.harness run --condition no-context`); pluggable conditions
-  (`no-context` shipped = the floor, not the headline; `public-docs`/`mcp` planned);
-  tests in `eval/tests/` (`python -m pytest eval/tests`); design in ADR-0004. The
-  live `no-context` baseline is BLOCKED pending `ANTHROPIC_API_KEY` — everything
-  else is done and proven on the mock runner.
-- Next: `public-docs` condition + MCP server groundwork (the headline comparison).
+- Cycle 3 (eval harness + baseline): complete. `eval/harness/` runs a model against
+  the tasks, parses a structured `answer-summary` block, and scores it deterministically
+  against ground truth (no LLM judge); `format_failure` is a distinct outcome. Pluggable
+  conditions; tests in `eval/tests/`; design in ADR-0004.
+- Cycle 4 (live baseline + public-docs condition): complete. Model driven via the Claude
+  subscription through the Claude Code CLI (`--provider cli`, no API key/SDK; ADR-0006,
+  temperature caveat noted). Live `no-context` and `public-docs` baselines run and committed
+  under `eval/results/` with a side-by-side `compare` report. `public-docs` injects a cached
+  snapshot of SailPoint's own docs; page list + hashes committed in
+  `eval/conditions/public-docs-manifest.yaml`, page text gitignored under `eval/docs-cache/`
+  (ADR-0005). Spec-stuffing infeasibility measured (`spec-size`: idn/ spec ~5M tokens).
+  New commands: `ping`, `fetch-docs`, `compare`, `invented`, `spec-size`.
+- Next: MCP server (the fix) + the `mcp` condition that measures it — the "after" side of the
+  headline `public-docs` vs `mcp` comparison.
 
 Update this section at the end of every cycle.

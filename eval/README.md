@@ -20,6 +20,8 @@ eval/
   tasks/*.yaml       # one task per file (11 tasks)
   validate.py        # schema/anchoring quality gate
   harness/           # the scoring harness (ADR-0004): run a model, score it deterministically
+  conditions/        # public-docs-manifest.yaml — committed page list + hashes (ADR-0005)
+  docs-cache/        # GITIGNORED public-docs snapshot text (never committed)
   tests/             # pytest suite for the parser + scorer (the auditable core)
   results/           # committed run output (summary.md, scores.json, raw responses)
   requirements.txt   # PyYAML + jsonschema + anthropic + pytest (ADR-0003, ADR-0004)
@@ -61,15 +63,26 @@ against each task, extracts a structured `answer-summary` block from the respons
 deterministically against ground truth — **no LLM judges another LLM**, so a skeptic can hand-audit
 every score from the archived raw response.
 
+**Transport (ADR-0006).** The model under test is driven either through the **Claude subscription
+via the Claude Code CLI** (`--provider cli`, the default — no API key or SDK needed) or the
+**Anthropic API** (`--provider api`, needs `ANTHROPIC_API_KEY`). Tools are disallowed on the CLI
+path so a completion cannot retrieve external context (which would contaminate `no-context`). The
+CLI exposes no temperature control, so those runs use default sampling (recorded in metadata);
+N=3 still captures variance.
+
 ```bash
-pip install -r eval/requirements.txt
-cp .env.example .env        # set ANTHROPIC_API_KEY (and optionally EVAL_MODEL)
-python -m eval.harness run --condition no-context        # N=3, all 11 tasks, temperature 0
+python -m eval.harness ping                              # confirm the subscription transport works
+python -m eval.harness run --condition no-context        # N=3, all 11 tasks (default --provider cli)
+python -m eval.harness fetch-docs                         # cache the public-docs snapshot (network)
+python -m eval.harness run --condition public-docs        # run the docs condition
+python -m eval.harness compare eval/results/<A> eval/results/<B> --out eval/results/comparison.md
+python -m eval.harness invented eval/results/<dir>        # list proposed endpoints that aren't real
+python -m eval.harness spec-size                          # spec-stuffing infeasibility numbers
 ```
 
 Output lands in `eval/results/<date>-<condition>/` (`summary.md`, `scores.json`, and per-run raw
-responses under `runs/`). Without a key it prints a BLOCKED message and exits without fabricating
-results; `--mock` smoke-tests the whole pipeline offline. Tests run with `python -m pytest eval/tests`.
+responses under `runs/`). `--mock` smoke-tests the whole pipeline offline. Tests run with
+`python -m pytest eval/tests`.
 
 Unparseable answer blocks are recorded as **`format_failure`** — their own category, reported
 separately and never silently scored zero or passed.
@@ -82,11 +95,22 @@ pluggable so conditions are added without touching the runner or scorer.
 - **`no-context`** *(shipped)* — the model gets the task prompt and nothing else. This is the
   **floor reference**: what a developer gets typing a cold question into an AI tool. **It is not
   the headline number.**
-- **`public-docs`** *(planned)* — the model pointed at SailPoint's docs as they exist today.
-- **`mcp`** *(planned)* — the model given this project's context layer.
+- **`public-docs`** *(shipped)* — the model given SailPoint's own documentation as it exists today,
+  injected as a cached snapshot (see below).
+- **`mcp`** *(planned)* — the model given this project's context layer. This is the "after."
 
-The product claim this project is building toward is the **`public-docs` vs. `mcp`** delta. The
-floor exists to calibrate that comparison, not to stand in for it.
+The product claim this project is building toward is the **`public-docs` vs. `mcp`** delta.
+`no-context` calibrates the floor; `public-docs` is "today, best effort with their docs."
+
+### The `public-docs` condition (ADR-0005)
+
+For each task the harness injects a cached snapshot of the SailPoint documentation pages that
+**their own navigation points a developer at** (getting-started/auth + topic guide + API-reference
+page(s)). The page list, fetch dates, and content hashes are committed in
+[`conditions/public-docs-manifest.yaml`](conditions/public-docs-manifest.yaml); the **page text
+itself is never committed** (`eval/docs-cache/` is gitignored) because SailPoint's docs are their
+copyrighted content — the manifest gives reproducibility (re-fetch and compare hashes) without
+republishing their pages. Run `fetch-docs` to populate the cache before running the condition.
 
 ## Version note
 

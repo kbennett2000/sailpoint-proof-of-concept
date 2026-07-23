@@ -1,0 +1,32 @@
+{
+  "task_id": "search-filter",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.0,
+    "method": 0.0,
+    "api_version": 0.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1205,
+  "cost_usd": 0.1602033,
+  "duration_ms": 21751,
+  "raw_response": "## Search for Identities in the Engineering Department\n\nBased on the docs, you use the **Search API** with a POST request. The query uses Elasticsearch-style field syntax \u2014 the same pattern shown in the docs (`attributes.location:austin`) applies here for department.\n\n### Step 1 \u2014 Get an access token (Client Credentials)\n\n```bash\ncurl --location 'https://{tenant}.api.identitynow.com/oauth/token' \\\n  --form 'grant_type=\"client_credentials\"' \\\n  --form 'client_id=\"{clientId}\"' \\\n  --form 'client_secret=\"{clientSecret}\"'\n```\n\n### Step 2 \u2014 Search for Engineering identities\n\n```bash\ncurl --location --request POST \\\n  'https://{tenant}.api.identitynow.com/search/v1' \\\n  --header 'Authorization: Bearer {access_token}' \\\n  --header 'Content-Type: application/json' \\\n  --data '{\n    \"indices\": [\"identities\"],\n    \"query\": {\n      \"query\": \"attributes.department:Engineering\"\n    }\n  }'\n```\n\n**Key points:**\n- `indices` must be `[\"identities\"]` \u2014 that's the searchable object type for this use case.\n- The query string follows Elasticsearch field:value syntax. `attributes.department` is the standard identity attribute path for department.\n- Default `limit` for the search endpoint is **10,000** (not 250 like list endpoints). Add `?limit=N` as a query parameter to override.\n- If the department has more than 10,000 members, use `searchAfter` with `\"sort\": [\"id\"]` to page past the limit.\n- Search results have **indexing latency** \u2014 newly created identities may take seconds to minutes to appear.\n\n### Optional: paginate large result sets\n\n```bash\ncurl --location --request POST \\\n  'https://{tenant}.api.identitynow.com/search/v1?limit=100&count=true' \\\n  --header 'Authorization: Bearer {access_token}' \\\n  --header 'Content-Type: application/json' \\\n  --data '{\n    \"indices\": [\"identities\"],\n    \"query\": {\n      \"query\": \"attributes.department:Engineering\"\n    },\n    \"sort\": [\"id\"],\n    \"searchAfter\": [\"<last_id_from_previous_page>\"]\n  }'\n```\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /search/v1\n    api_version: search/v1\nauth_flow: OAuth2 bearer token (client credentials grant)\nrequired_scopes: []\nkey_parameters: [indices, query, sort, searchAfter, limit, count]\n```"
+}

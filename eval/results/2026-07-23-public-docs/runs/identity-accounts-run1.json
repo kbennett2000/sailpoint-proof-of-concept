@@ -1,0 +1,32 @@
+{
+  "task_id": "identity-accounts",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/accounts",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/accounts",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1036,
+  "cost_usd": 0.1584913,
+  "duration_ms": 20442,
+  "raw_response": "## List accounts for an identity\n\nUse the **List Accounts** endpoint with a filter on `identityId`.\n\n### 1. Get an access token (client credentials)\n\n```bash\ncurl -X POST \\\n  'https://{tenant}.api.identitynow.com/oauth/token' \\\n  --form 'grant_type=\"client_credentials\"' \\\n  --form 'client_id=\"{clientId}\"' \\\n  --form 'client_secret=\"{clientSecret}\"'\n```\n\n### 2. List accounts filtered by identity ID\n\n```bash\ncurl -X GET \\\n  'https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId%20eq%20%22{identityId}%22' \\\n  -H 'Authorization: Bearer {access_token}'\n```\n\nOr more readably (before URL encoding):\n\n```\nGET /v3/accounts?filters=identityId eq \"{identityId}\"\n```\n\n**Notes:**\n- Spaces in the filter must be encoded as `%20`; double quotes may need to be encoded as `%22` depending on your client.\n- The response is an array of account objects, each representing one account on one source correlated to that identity.\n- By default you get up to 250 results per page. Paginate with `limit` and `offset` if the identity has many accounts:\n\n```bash\nGET /v3/accounts?filters=identityId%20eq%20%22{identityId}%22&limit=250&offset=0\n```\n\n- To get the total count, add `count=true` \u2014 ISC will return it in the `X-Total-Count` response header.\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: []\nkey_parameters: [filters, identityId, limit, offset, count]\n```"
+}

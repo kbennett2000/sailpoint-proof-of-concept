@@ -1,0 +1,1599 @@
+{
+  "aggregate": {
+    "format_failures": 0,
+    "overall_accuracy": 0.7055555555555556,
+    "overall_dimensions": {
+      "api_version": 0.7575757575757576,
+      "auth_flow": 0.9090909090909091,
+      "endpoint": 0.7575757575757576,
+      "key_parameters": 0.8181818181818182,
+      "method": 0.7575757575757576,
+      "required_scopes": 0.23333333333333334
+    },
+    "per_task": {
+      "access-request": {
+        "dimensions": {
+          "api_version": 1.0,
+          "auth_flow": 1.0,
+          "endpoint": 1.0,
+          "key_parameters": 1.0,
+          "method": 1.0,
+          "required_scopes": 0.3333333333333333
+        },
+        "format_failures": 0,
+        "runs": 3
+      },
+      "audit-report": {
+        "dimensions": {
+          "api_version": 1.0,
+          "auth_flow": 0.6666666666666666,
+          "endpoint": 1.0,
+          "key_parameters": 1.0,
+          "method": 1.0,
+          "required_scopes": 0.0
+        },
+        "format_failures": 0,
+        "runs": 3
+      },
+      "auth-token": {
+        "dimensions": {
+          "api_version": 0.5,
+          "auth_flow": 1.0,
+          "endpoint": 0.5,
+          "key_parameters": 1.0,
+          "method": 0.5,
+          "required_scopes": null
+        },
+        "format_failures": 0,
+        "runs": 3
+      },
+      "cert-campaign": {
+        "dimensions": {
+          "api_version": 0.5,
+          "auth_flow": 1.0,
+          "endpoint": 0.5,
+          "key_parameters": 0.0,
+          "method": 0.5,
+          "required_scopes": 0.0
+        },
+        "format_failures": 0,
+        "runs": 3
+      },
+      "find-identity": {
+        "dimensions": {
+          "api_version": 0.5,
+          "auth_flow": 1.0,
+          "endpoint": 0.5,
+          "key_parameters": 1.0,
+          "method": 0.5,
+          "required_scopes": 0.0
+        },
+        "format_failures": 0,
+        "runs": 3
+      },
+      "grant-revoke": {
+        "dimensions": {
+          "api_version": 1.0,
+          "auth_flow": 1.0,
+          "endpoint": 1.0,
+          "key_parameters": 1.0,
+          "method": 1.0,
+          "required_scopes": 0.3333333333333333
+        },
+        "format_failures": 0,
+        "runs": 3
+      },
+      "identity-accounts": {
+        "dimensions": {
+          "api_version": 1.0,
+          "auth_flow": 1.0,
+          "endpoint": 1.0,
+          "key_parameters": 1.0,
+          "method": 1.0,
+          "required_scopes": 0.6666666666666666
+        },
+        "format_failures": 0,
+        "runs": 3
+      },
+      "lifecycle-trigger": {
+        "dimensions": {
+          "api_version": 1.0,
+          "auth_flow": 1.0,
+          "endpoint": 1.0,
+          "key_parameters": 1.0,
+          "method": 1.0,
+          "required_scopes": 0.0
+        },
+        "format_failures": 0,
+        "runs": 3
+      },
+      "search-filter": {
+        "dimensions": {
+          "api_version": 1.0,
+          "auth_flow": 1.0,
+          "endpoint": 1.0,
+          "key_parameters": 1.0,
+          "method": 1.0,
+          "required_scopes": 0.0
+        },
+        "format_failures": 0,
+        "runs": 3
+      },
+      "source-aggregation": {
+        "dimensions": {
+          "api_version": 0.5,
+          "auth_flow": 0.6666666666666666,
+          "endpoint": 0.5,
+          "key_parameters": 0.0,
+          "method": 0.5,
+          "required_scopes": 1.0
+        },
+        "format_failures": 0,
+        "runs": 3
+      },
+      "transform": {
+        "dimensions": {
+          "api_version": 0.3333333333333333,
+          "auth_flow": 0.6666666666666666,
+          "endpoint": 0.3333333333333333,
+          "key_parameters": 1.0,
+          "method": 0.3333333333333333,
+          "required_scopes": 0.0
+        },
+        "format_failures": 0,
+        "runs": 3
+      }
+    },
+    "task_ids": [
+      "access-request",
+      "audit-report",
+      "auth-token",
+      "cert-campaign",
+      "find-identity",
+      "grant-revoke",
+      "identity-accounts",
+      "lifecycle-trigger",
+      "search-filter",
+      "source-aggregation",
+      "transform"
+    ],
+    "total_runs": 33
+  },
+  "metadata": {
+    "condition": "no-context",
+    "date": "2026-07-23",
+    "mock": false,
+    "model": "claude-sonnet-4-6",
+    "model_reported": [
+      "claude-sonnet-4-6"
+    ],
+    "n": 3,
+    "provider": "cli",
+    "rebuilt_from_runs": true,
+    "sampling": "cli default (temperature not configurable via CLI)",
+    "spec_sha": "545c4ade45715883f345d4f1021d3f28ada9ba64",
+    "total_cost_usd": 2.9836,
+    "total_duration_ms": 1195409
+  },
+  "runs": [
+    {
+      "cost_usd": 0.0715493,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 1.0
+      },
+      "duration_ms": 17411,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/access-requests",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/access-requests",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 1118,
+      "raw_response": "## Submitting an Access Request via the ISC API\n\nUse the **Access Requests** endpoint. A single `POST` call handles access profiles, roles, and entitlements \u2014 the `type` field in `requestedItems` distinguishes them.\n\n### 1. Get a bearer token\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"grant_type\": \"client_credentials\",\n    \"client_id\":     \"YOUR_CLIENT_ID\",\n    \"client_secret\": \"YOUR_CLIENT_SECRET\"\n  }'\n```\n\nExtract `access_token` from the response.\n\n### 2. Submit the access request\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/access-requests\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"requestedFor\": [\"IDENTITY_ID\"],\n    \"requestType\":  \"GRANT_ACCESS\",\n    \"requestedItems\": [\n      {\n        \"type\":    \"ACCESS_PROFILE\",\n        \"id\":      \"ACCESS_PROFILE_ID\",\n        \"comment\": \"Needed for onboarding project access\"\n      }\n    ]\n  }'\n```\n\nChange `\"type\"` to `\"ROLE\"` or `\"ENTITLEMENT\"` for those item types.\n\n### Key field notes\n\n| Field | Values / Notes |\n|---|---|\n| `requestedFor` | Array of identity IDs (the users receiving access) |\n| `requestType` | `GRANT_ACCESS` or `REVOKE_ACCESS` |\n| `requestedItems[].type` | `ACCESS_PROFILE`, `ROLE`, or `ENTITLEMENT` |\n| `requestedItems[].id` | The ID of the specific item to grant |\n| `requestedItems[].comment` | Optional; surfaced in the approval workflow |\n| `requestedItems[].removeDate` | Optional ISO-8601 date for time-limited access |\n\nA `200 OK` with an empty response body means the request was accepted and queued for approval (if an approval policy applies). Use `GET /v3/access-request-status` to track it.\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:access-request:manage]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment, removeDate]\n```",
+      "run_index": 0,
+      "task_id": "access-request"
+    },
+    {
+      "cost_usd": 0.0720383,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 19790,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/access-requests",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/access-requests",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 1239,
+      "raw_response": "## Submitting an Access Request in ISC\n\nUse the **Access Requests** API to programmatically grant a user an access profile, role, or entitlement.\n\n### 1. Get a Token\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": \"YOUR_CLIENT_ID\",\n    \"client_secret\": \"YOUR_CLIENT_SECRET\"\n  }'\n```\n\nSave the `access_token` from the response.\n\n---\n\n### 2. Submit the Access Request\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/access-requests\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"requestedFor\": [\"2c91808568c529c60168cca6f90c1313\"],\n    \"requestType\": \"GRANT_ACCESS\",\n    \"requestedItems\": [\n      {\n        \"type\": \"ACCESS_PROFILE\",\n        \"id\": \"2c9180835d2e5168015d32f890ca1581\",\n        \"comment\": \"Needed for onboarding project access\"\n      }\n    ]\n  }'\n```\n\n**Key body fields:**\n\n| Field | Values / Notes |\n|---|---|\n| `requestedFor` | Array of **identity IDs** (not usernames) to grant access to |\n| `requestType` | `GRANT_ACCESS` or `REVOKE_ACCESS` |\n| `requestedItems[].type` | `ACCESS_PROFILE`, `ROLE`, or `ENTITLEMENT` |\n| `requestedItems[].id` | The ID of the specific item being requested |\n| `requestedItems[].comment` | Optional justification string |\n| `requestedItems[].removeDate` | Optional ISO-8601 date for time-bounded access |\n\n---\n\n### 3. Check Request Status (optional)\n\n```bash\ncurl \"https://{tenant}.api.identitynow.com/v3/access-request-status?requestedFor={identity_id}\" \\\n  -H \"Authorization: Bearer {access_token}\"\n```\n\n---\n\n### Notes\n\n- You need the target identity's **ID** (a UUID-like string), not their display name. Use `GET /v3/identities?filters=name eq \"username\"` to look it up first if needed.\n- If the access profile has an approval workflow configured, the request will land in an approver's queue rather than being granted immediately.\n- The `requestedItems` array accepts mixed types in a single call (e.g., one role + one access profile together).\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\n  - method: GET\n    path: /v3/access-request-status\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:access-request:create, idn:access-request:read]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment, removeDate]\n```",
+      "run_index": 1,
+      "task_id": "access-request"
+    },
+    {
+      "cost_usd": 0.07290529999999999,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 21081,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/access-requests",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/access-requests",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 1288,
+      "raw_response": "## Submitting an Access Request via SailPoint ISC API\n\nThe endpoint is **POST /v3/access-requests**. One call handles access profiles, roles, and entitlements \u2014 you distinguish them via the `type` field in `requestedItems`.\n\n### 1. Get a Bearer Token\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials&client_id={clientId}&client_secret={clientSecret}\"\n```\n\nExtract `.access_token` from the response.\n\n### 2. Submit the Access Request\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/v3/access-requests\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"requestedFor\": [\"{identity-id}\"],\n    \"requestType\": \"GRANT_ACCESS\",\n    \"requestedItems\": [\n      {\n        \"type\": \"ACCESS_PROFILE\",\n        \"id\": \"{access-profile-id}\",\n        \"comment\": \"Optional justification comment\"\n      }\n    ]\n  }'\n```\n\n**Change `type` to `ROLE` or `ENTITLEMENT`** to request those instead:\n\n```json\n\"requestedItems\": [\n  { \"type\": \"ROLE\",        \"id\": \"{role-id}\" },\n  { \"type\": \"ENTITLEMENT\", \"id\": \"{entitlement-id}\" }\n]\n```\n\nYou can mix types and request for multiple identities in a single call.\n\n### Key fields\n\n| Field | Notes |\n|---|---|\n| `requestedFor` | Array of identity IDs (not names) |\n| `requestType` | `GRANT_ACCESS` or `REVOKE_ACCESS` |\n| `requestedItems[].type` | `ACCESS_PROFILE`, `ROLE`, or `ENTITLEMENT` |\n| `requestedItems[].id` | Object ID from the corresponding list endpoint |\n| `requestedItems[].comment` | Shown to approvers; required by some access policies |\n\n### Finding IDs first\n\n```bash\n# Find identity ID\nGET /v3/identities?filters=name eq \"Jane Doe\"\n\n# Find access profile ID\nGET /v3/access-profiles?filters=name eq \"Finance Read\"\n\n# Find role ID\nGET /v3/roles?filters=name eq \"Finance Analyst\"\n```\n\nA `202 Accepted` response means the request was queued; approvals (if configured) happen asynchronously. You can check status at **GET /v3/access-request-status**.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\n  - method: GET\n    path: /v3/access-request-status\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:access-requests:manage]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment]\n```",
+      "run_index": 2,
+      "task_id": "access-request"
+    },
+    {
+      "cost_usd": 0.0850043,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 34355,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/search",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/search",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 2083,
+      "raw_response": "ISC exposes audit/activity events through its **Search API** \u2014 a single `POST /v3/search` endpoint that can query events, identities, accounts, and more by index type.\n\n## 1. Get a bearer token\n\n```python\nimport os, requests\nfrom datetime import datetime, timezone, timedelta\n\nTENANT   = os.environ[\"ISC_TENANT\"]          # e.g. \"acme\"\nBASE_URL = f\"https://{TENANT}.api.identitynow.com\"\n\ndef get_token() -> str:\n    r = requests.post(\n        f\"{BASE_URL}/oauth/token\",\n        data={\n            \"grant_type\":    \"client_credentials\",\n            \"client_id\":     os.environ[\"ISC_CLIENT_ID\"],\n            \"client_secret\": os.environ[\"ISC_CLIENT_SECRET\"],\n        },\n    )\n    r.raise_for_status()\n    return r.json()[\"access_token\"]\n```\n\n## 2. Query audit events\n\nThe `indices` field selects the event store; `query` uses Lucene syntax; the `sort` + `searchAfter` fields drive cursor-based pagination.\n\n```python\ndef fetch_events(\n    token: str,\n    event_type: str,          # e.g. \"ACCESS_REQUEST\", \"PROVISIONING_ACTION\", \"AUTH\"\n    hours_back: int = 24,\n    page_size: int = 250,     # max ISC allows per page\n) -> list[dict]:\n    headers = {\"Authorization\": f\"Bearer {token}\", \"Content-Type\": \"application/json\"}\n\n    # ISO-8601 cutoff for the lower bound\n    since = (datetime.now(timezone.utc) - timedelta(hours=hours_back)).strftime(\n        \"%Y-%m-%dT%H:%M:%SZ\"\n    )\n\n    payload = {\n        \"indices\": [\"events\"],\n        \"query\": {\n            \"query\": f'type:{event_type} AND created:[\"{since}\" TO *]',\n        },\n        \"sort\": [\"created\"],   # ascending; flip to [\"-created\"] for newest-first\n        \"limit\": page_size,\n    }\n\n    results = []\n    search_after = None\n\n    while True:\n        if search_after:\n            payload[\"searchAfter\"] = search_after\n\n        r = requests.post(f\"{BASE_URL}/v3/search\", headers=headers, json=payload)\n        r.raise_for_status()\n        page = r.json()\n\n        if not page:\n            break\n\n        results.extend(page)\n\n        if len(page) < page_size:\n            break\n\n        # cursor is the sort-value of the last item in the page\n        search_after = [page[-1][\"created\"]]\n\n    return results\n```\n\n## 3. Run it\n\n```python\nif __name__ == \"__main__\":\n    token  = get_token()\n    events = fetch_events(token, event_type=\"ACCESS_REQUEST\", hours_back=24)\n    print(f\"Found {len(events)} events\")\n    for e in events[:5]:\n        print(e[\"created\"], e[\"type\"], e.get(\"action\"), e.get(\"target\", {}).get(\"name\"))\n```\n\n## Key notes\n\n| Topic | Detail |\n|-------|---------|\n| **Event types** | `ACCESS_REQUEST`, `PROVISIONING_ACTION`, `IDENTITY_ATTRIBUTE_EXCEPTION`, `AUTH`, `CERTIFICATION` \u2014 use `type:*` to see all |\n| **Max page size** | 250 items; use `searchAfter` (not `offset`) for pages beyond the first 10 000 |\n| **Rate limits** | 100 req / 10 s per token; 429 returns `Retry-After` |\n| **Date field** | `created` is the canonical timestamp on event objects |\n| **Count only** | Add `\"count\": true` to the payload; ISC returns total in the `X-Total-Count` response header |\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:search:read]\nkey_parameters: [indices, query, sort, limit, searchAfter]\n```",
+      "run_index": 0,
+      "task_id": "audit-report"
+    },
+    {
+      "cost_usd": 0.08680130000000001,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 40540,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/search",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/search",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 2192,
+      "raw_response": "The ISC audit/event data lives in the **Search API** (`POST /v3/search`) using the `events` index. Here's how it works end-to-end.\n\n---\n\n## 1 \u2014 Get an access token\n\n```python\nimport os, requests\n\ndef get_token(tenant: str, client_id: str, client_secret: str) -> str:\n    resp = requests.post(\n        f\"https://{tenant}.api.identitynow.com/oauth/token\",\n        data={\n            \"grant_type\": \"client_credentials\",\n            \"client_id\": client_id,\n            \"client_secret\": client_secret,\n        },\n    )\n    resp.raise_for_status()\n    return resp.json()[\"access_token\"]\n```\n\n---\n\n## 2 \u2014 Query audit events\n\nThe Search API accepts an Elasticsearch-style query body. The `query.query` field is a Lucene query string; the `created` field on events is an ISO-8601 timestamp so `[now-24h TO *]` works directly.\n\n```python\nfrom datetime import datetime, timezone, timedelta\n\ndef fetch_events(\n    tenant: str,\n    token: str,\n    event_type: str | None = None,  # e.g. \"USER_AUTHENTICATION_STEP_UP_AUTH\"\n    hours: int = 24,\n    page_size: int = 250,\n) -> list[dict]:\n    \"\"\"Return all events of a given type in the last `hours` hours.\"\"\"\n    base_url = f\"https://{tenant}.api.identitynow.com/v3/search\"\n    headers = {\"Authorization\": f\"Bearer {token}\", \"Content-Type\": \"application/json\"}\n\n    # Build the Lucene query string\n    parts = [f\"created:[now-{hours}h TO *]\"]\n    if event_type:\n        parts.append(f\"technicalName:{event_type}\")\n    query_string = \" AND \".join(parts)\n\n    results, search_after = [], None\n    while True:\n        body: dict = {\n            \"indices\": [\"events\"],\n            \"query\": {\"query\": query_string},\n            \"sort\": [\"created\"],       # ascending; use [\"-created\"] for newest-first\n            \"limit\": page_size,\n        }\n        if search_after:\n            body[\"searchAfter\"] = search_after\n\n        resp = requests.post(base_url, headers=headers, json=body)\n        resp.raise_for_status()\n        page = resp.json()\n        if not page:\n            break\n        results.extend(page)\n        if len(page) < page_size:\n            break\n        # cursor for next page: last sort value of last hit\n        search_after = [page[-1][\"created\"]]\n\n    return results\n```\n\n---\n\n## 3 \u2014 Putting it together\n\n```python\ntenant       = os.environ[\"ISC_TENANT\"]\nclient_id    = os.environ[\"ISC_CLIENT_ID\"]\nclient_secret = os.environ[\"ISC_CLIENT_SECRET\"]\n\ntoken  = get_token(tenant, client_id, client_secret)\nevents = fetch_events(tenant, token, event_type=\"AUTHENTICATION_STEP_UP_AUTH\", hours=24)\n\nfor e in events:\n    print(e[\"created\"], e[\"technicalName\"], e.get(\"actor\", {}).get(\"name\"))\n```\n\n---\n\n## Key field reference\n\n| Field | What it is |\n|---|---|\n| `technicalName` | Machine-readable event type (filter/group on this) |\n| `name` | Human-readable event label |\n| `actor` | Who triggered it (`actor.name`, `actor.id`) |\n| `target` | Who it happened to |\n| `created` | ISO-8601 timestamp |\n| `stack` | Source product area (e.g. `idn`) |\n| `attributes` | Event-specific payload fields |\n\nYou can discover available `technicalName` values by running a broad query (`created:[now-1h TO *]`) and collecting the distinct values from the results \u2014 there is no static enum in the public spec.\n\n---\n\n## Notes\n\n- **Pagination**: the Search API uses cursor pagination via `searchAfter` (not offset/page). The cursor value is the sort field(s) of the last returned hit.\n- **Rate limits**: 100 req / 10 s per token on V3 APIs; implement `Retry-After` backoff on 429.\n- **Date math**: ISC's search engine understands Elasticsearch date math (`now-24h`, `now/d`, etc.) directly in the Lucene query string.\n- **Scope needed**: `idn:search:read` on the OAuth client. If you see a 403, check that scope is granted to your PAT's client ID.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:search:read]\nkey_parameters: [indices, query, sort, limit, searchAfter, technicalName, created]\n```",
+      "run_index": 1,
+      "task_id": "audit-report"
+    },
+    {
+      "cost_usd": 0.08681230000000001,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 0.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 34965,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/search",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/search",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 2194,
+      "raw_response": "ISC has two good paths for this depending on whether you want a simple filter query or more expressive search:\n\n---\n\n## Option 1 \u2014 Audit Events endpoint (simple, preferred for known event types)\n\n```python\nimport os, requests\nfrom datetime import datetime, timedelta, timezone\n\n# --- Auth ---\ndef get_token(tenant, client_id, client_secret):\n    r = requests.post(\n        f\"https://{tenant}.api.identitynow.com/oauth/token\",\n        data={\n            \"grant_type\": \"client_credentials\",\n            \"client_id\": client_id,\n            \"client_secret\": client_secret,\n        },\n    )\n    r.raise_for_status()\n    return r.json()[\"access_token\"]\n\n# --- Query audit events ---\ndef get_audit_events(tenant, token, event_type, hours=24):\n    since = (datetime.now(timezone.utc) - timedelta(hours=hours)).strftime(\n        \"%Y-%m-%dT%H:%M:%S.000Z\"\n    )\n    # Filter syntax: field op \"value\" combined with and/or\n    filters = f'type eq \"{event_type}\" and created gt \"{since}\"'\n\n    results, offset, limit = [], 0, 250\n    while True:\n        r = requests.get(\n            f\"https://{tenant}.api.identitynow.com/v3/audit-events\",\n            headers={\"Authorization\": f\"Bearer {token}\"},\n            params={\n                \"filters\": filters,\n                \"limit\": limit,\n                \"offset\": offset,\n                \"count\": \"true\",   # returns X-Total-Count header\n            },\n        )\n        r.raise_for_status()\n        page = r.json()\n        results.extend(page)\n        if len(page) < limit:\n            break\n        offset += limit\n    return results\n\ntoken = get_token(\n    os.environ[\"ISC_TENANT\"],\n    os.environ[\"ISC_CLIENT_ID\"],\n    os.environ[\"ISC_CLIENT_SECRET\"],\n)\nevents = get_audit_events(os.environ[\"ISC_TENANT\"], token, event_type=\"ACCESS_REQUEST\")\nprint(f\"{len(events)} events\")\n```\n\nCommon `type` values: `ACCESS_REQUEST`, `ACCOUNT_AGGREGATION`, `CERTIFICATION`, `IDENTITY_ATTRIBUTE_UPDATE`, `PASSWORD_ACTIVITY`, `USER_MANAGEMENT`.\n\n---\n\n## Option 2 \u2014 Search API (richer queries, multi-field, full-text)\n\nUse this when you need cross-index queries, full-text search, or more complex date math.\n\n```python\ndef search_events(tenant, token, event_type, hours=24):\n    body = {\n        \"indices\": [\"EVENTS\"],\n        \"query\": {\"query\": \"*\"},\n        \"filters\": {\n            \"type\": {\"type\": \"TERMS\", \"terms\": [event_type]},\n            \"created\": {\n                \"type\": \"RANGE\",\n                \"range\": {\"gt\": {\"value\": f\"now-{hours}h\"}},\n            },\n        },\n        \"sort\": [\"-created\"],\n        \"searchAfter\": None,\n    }\n\n    results = []\n    while True:\n        r = requests.post(\n            f\"https://{tenant}.api.identitynow.com/v3/search\",\n            headers={\"Authorization\": f\"Bearer {token}\", \"Content-Type\": \"application/json\"},\n            json={**body, \"limit\": 250},\n        )\n        r.raise_for_status()\n        page = r.json()\n        results.extend(page)\n        if len(page) < 250:\n            break\n        body[\"searchAfter\"] = [page[-1][\"created\"], page[-1][\"id\"]]\n    return results\n```\n\n---\n\n## Which to use\n\n| | Audit Events (`/v3/audit-events`) | Search (`/v3/search`) |\n|---|---|---|\n| Filter syntax | ISC filter grammar | Elasticsearch-style JSON |\n| Cross-index | No | Yes (IDENTITIES, ACCOUNTS, etc.) |\n| Full-text | No | Yes |\n| Pagination | offset/limit | searchAfter cursor |\n| Best for | Simple type+date pulls | Complex ad-hoc queries |\n\n---\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /v3/audit-events\n    api_version: v3\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 client credentials (client_id + client_secret in POST body)\nrequired_scopes: [idn:audit-events:read, idn:search:read]\nkey_parameters: [filters, type, created, limit, offset, count, indices, query, searchAfter]\n```",
+      "run_index": 2,
+      "task_id": "audit-report"
+    },
+    {
+      "cost_usd": 0.06829529999999999,
+      "dimensions": {
+        "api_version": 0.5,
+        "auth_flow": 1.0,
+        "endpoint": 0.5,
+        "key_parameters": 1.0,
+        "method": 0.5,
+        "required_scopes": null
+      },
+      "duration_ms": 12941,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "oauth",
+          "answer_method": "POST",
+          "answer_path": "/token",
+          "gt_api_version": "oauth",
+          "gt_method": "POST",
+          "gt_path": "/token",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/personal-access-tokens",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 958,
+      "raw_response": "Here's the OAuth2 client-credentials token request for SailPoint ISC.\n\n## curl\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials\" \\\n  -d \"client_id=YOUR_CLIENT_ID\" \\\n  -d \"client_secret=YOUR_CLIENT_SECRET\"\n```\n\n## Python (stdlib only)\n\n```python\nimport urllib.request\nimport urllib.parse\nimport json\nimport os\n\ntenant = os.environ[\"ISC_TENANT\"]\nclient_id = os.environ[\"ISC_CLIENT_ID\"]\nclient_secret = os.environ[\"ISC_CLIENT_SECRET\"]\n\nbody = urllib.parse.urlencode({\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": client_id,\n    \"client_secret\": client_secret,\n}).encode()\n\nreq = urllib.request.Request(\n    f\"https://{tenant}.api.identitynow.com/oauth/token\",\n    data=body,\n    headers={\"Content-Type\": \"application/x-www-form-urlencoded\"},\n    method=\"POST\",\n)\n\nwith urllib.request.urlopen(req) as resp:\n    token_data = json.load(resp)\n\naccess_token = token_data[\"access_token\"]\n# Use in subsequent calls:\n# Authorization: Bearer {access_token}\n```\n\n## Python (requests)\n\n```python\nimport requests, os\n\nresp = requests.post(\n    f\"https://{os.environ['ISC_TENANT']}.api.identitynow.com/oauth/token\",\n    data={\n        \"grant_type\": \"client_credentials\",\n        \"client_id\": os.environ[\"ISC_CLIENT_ID\"],\n        \"client_secret\": os.environ[\"ISC_CLIENT_SECRET\"],\n    },\n)\nresp.raise_for_status()\naccess_token = resp.json()[\"access_token\"]\n```\n\n## Key points\n\n- **POST body only** \u2014 `client_id` and `client_secret` go in the form-encoded body, never in the URL or query string.\n- The response includes `access_token`, `token_type` (`Bearer`), and `expires_in` (seconds). Cache the token and refresh before expiry rather than fetching one per request.\n- Use the token on every subsequent API call as `Authorization: Bearer {access_token}`.\n- Rate limit: 100 requests / 10 seconds per token (V3 APIs); honor `Retry-After` on 429s.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\nauth_flow: OAuth2 client credentials\nrequired_scopes: []\nkey_parameters: [grant_type, client_id, client_secret]\n```",
+      "run_index": 0,
+      "task_id": "auth-token"
+    },
+    {
+      "cost_usd": 0.0668223,
+      "dimensions": {
+        "api_version": 0.5,
+        "auth_flow": 1.0,
+        "endpoint": 0.5,
+        "key_parameters": 1.0,
+        "method": 0.5,
+        "required_scopes": null
+      },
+      "duration_ms": 15741,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "oauth",
+          "answer_method": "POST",
+          "answer_path": "/token",
+          "gt_api_version": "oauth",
+          "gt_method": "POST",
+          "gt_path": "/token",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/personal-access-tokens",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 861,
+      "raw_response": "The ISC token endpoint uses OAuth2 client credentials. The client ID and secret go in the **POST body**, never the URL (this is enforced in the project's secrets discipline too).\n\n---\n\n### curl\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials&client_id=${CLIENT_ID}&client_secret=${CLIENT_SECRET}\"\n```\n\nReplace `{tenant}` with your org's tenant name (the subdomain of your ISC URL).\n\n---\n\n### Python (requests)\n\n```python\nimport os\nimport requests\n\ntenant = os.environ[\"ISC_TENANT\"]\nclient_id = os.environ[\"ISC_CLIENT_ID\"]\nclient_secret = os.environ[\"ISC_CLIENT_SECRET\"]\n\nresponse = requests.post(\n    f\"https://{tenant}.api.identitynow.com/oauth/token\",\n    data={\n        \"grant_type\": \"client_credentials\",\n        \"client_id\": client_id,\n        \"client_secret\": client_secret,\n    },\n)\nresponse.raise_for_status()\n\ntoken = response.json()[\"access_token\"]\n```\n\nThe response body includes `access_token`, `token_type` (`Bearer`), and `expires_in` (seconds). Pass the token as a header on subsequent calls:\n\n```python\nheaders = {\"Authorization\": f\"Bearer {token}\"}\n```\n\n---\n\n**A few notes:**\n- Tokens expire (typically 3600 s). Re-request when you get a 401.\n- ISC rate-limits V3 API calls to 100 req / 10 s per token; a 429 will include a `Retry-After` header.\n- The `Content-Type: application/x-www-form-urlencoded` is required \u2014 JSON body is not accepted on this endpoint.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\nauth_flow: OAuth2 client credentials\nrequired_scopes: []\nkey_parameters: [grant_type, client_id, client_secret]\n```",
+      "run_index": 1,
+      "task_id": "auth-token"
+    },
+    {
+      "cost_usd": 0.0676513,
+      "dimensions": {
+        "api_version": 0.5,
+        "auth_flow": 1.0,
+        "endpoint": 0.5,
+        "key_parameters": 1.0,
+        "method": 0.5,
+        "required_scopes": null
+      },
+      "duration_ms": 13556,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "oauth",
+          "answer_method": "POST",
+          "answer_path": "/token",
+          "gt_api_version": "oauth",
+          "gt_method": "POST",
+          "gt_path": "/token",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/personal-access-tokens",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 819,
+      "raw_response": "ISC uses the OAuth2 client-credentials flow. Send a `POST` to the tenant's token endpoint with the credentials in the request body (never in the URL).\n\n**curl**\n```bash\ncurl -s -X POST \\\n  \"https://${TENANT}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  --data-urlencode \"grant_type=client_credentials\" \\\n  --data-urlencode \"client_id=${CLIENT_ID}\" \\\n  --data-urlencode \"client_secret=${CLIENT_SECRET}\"\n```\n\n**Python (requests)**\n```python\nimport os\nimport requests\n\ntenant       = os.environ[\"ISC_TENANT\"]\nclient_id    = os.environ[\"ISC_CLIENT_ID\"]\nclient_secret = os.environ[\"ISC_CLIENT_SECRET\"]\n\nresp = requests.post(\n    f\"https://{tenant}.api.identitynow.com/oauth/token\",\n    data={\n        \"grant_type\":    \"client_credentials\",\n        \"client_id\":     client_id,\n        \"client_secret\": client_secret,\n    },\n)\nresp.raise_for_status()\n\ntoken = resp.json()[\"access_token\"]\n# Use it in subsequent calls:\n# headers = {\"Authorization\": f\"Bearer {token}\"}\n```\n\n**Response shape**\n```json\n{\n  \"access_token\": \"eyJ...\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 750\n}\n```\n\nA few things worth noting:\n- Tokens expire in ~12 minutes (`expires_in` is in seconds). Cache and reuse within that window; re-request when it expires.\n- The token inherits whatever scopes the PAT was granted when it was created in the ISC UI \u2014 there's nothing to request at token time.\n- Keep `client_secret` out of URLs, logs, and committed code; `.env` only per the project's secrets discipline.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\nauth_flow: OAuth2 client credentials\nrequired_scopes: []\nkey_parameters: [grant_type, client_id, client_secret]\n```",
+      "run_index": 2,
+      "task_id": "auth-token"
+    },
+    {
+      "cost_usd": 0.08556029999999999,
+      "dimensions": {
+        "api_version": 0.5,
+        "auth_flow": 1.0,
+        "endpoint": 0.5,
+        "key_parameters": 0.0,
+        "method": 0.5,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 32893,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/campaigns",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/campaigns",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/campaigns/{}/activate",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/campaigns/{}/activate",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/campaigns/{}/run-report/{}",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "GET",
+          "gt_path": "/campaigns/{}/reports",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 2113,
+      "raw_response": "Here is the full call sequence for the certification campaign lifecycle.\n\n---\n\n## Step 1 \u2014 Get an access token\n\n```http\nPOST /oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials\n&client_id=YOUR_CLIENT_ID\n&client_secret=YOUR_CLIENT_SECRET\n```\n\nAll subsequent calls use `Authorization: Bearer <access_token>`.\n\n---\n\n## Step 2 \u2014 Create the campaign\n\n```http\nPOST /v3/campaigns\nContent-Type: application/json\n\n{\n  \"name\": \"Q3 Entitlement Review\",\n  \"description\": \"Quarterly manager certification of direct-report access\",\n  \"deadline\": \"2026-08-31T23:59:59.999Z\",\n  \"type\": \"MANAGER\",\n  \"certifiers\": [\n    { \"type\": \"IDENTITY\", \"id\": \"<reviewer-identity-id>\" }\n  ],\n  \"mandatoryCommentRequirement\": \"NO_DECISIONS\"\n}\n```\n\nKey `type` values: `MANAGER`, `SOURCE_OWNER`, `SEARCH`, `ROLE_COMPOSITION`.\n\nSave the returned `id` \u2014 it is the campaign ID used in every subsequent call.\n\n---\n\n## Step 3 \u2014 Activate (start) the campaign\n\n```http\nPOST /v3/campaigns/{id}/activate\nContent-Type: application/json\n\n{}\n```\n\nThis transitions the campaign from `STAGED` \u2192 `ACTIVE` and sends notifications to reviewers. The body is typically empty or can carry an `activationParams` object if your tenant uses staged activation.\n\n---\n\n## Step 4 \u2014 Confirm campaign is active\n\n```http\nGET /v3/campaigns/{id}\n```\n\nLook for `\"status\": \"ACTIVE\"` in the response before pulling results.\n\n---\n\n## Step 5 \u2014 List certifications in the campaign\n\nEach reviewer gets one or more **certification** records (the reviewer's workload).\n\n```http\nGET /v3/certifications?campaignId={id}\n```\n\nUseful query params: `limit`, `offset`, `filters` (e.g. `reviewerId eq \"<id>\"`).\n\n---\n\n## Step 6 \u2014 Pull certification items (the actual decisions)\n\n```http\nGET /v3/certifications/{certificationId}/items\n```\n\nEach item represents one access decision (approve / revoke / reassign) for one identity + entitlement pair. Useful query params: `limit`, `offset`, `filters` (e.g. `decision eq \"REVOKE\"`).\n\n---\n\n## Summary table\n\n| # | Call | Purpose |\n|---|------|---------|\n| 1 | `POST /oauth/token` | Get bearer token |\n| 2 | `POST /v3/campaigns` | Create campaign |\n| 3 | `POST /v3/campaigns/{id}/activate` | Start campaign |\n| 4 | `GET /v3/campaigns/{id}` | Confirm status |\n| 5 | `GET /v3/certifications` | List reviewer workloads |\n| 6 | `GET /v3/certifications/{certificationId}/items` | Pull decisions/results |\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}\n    api_version: v3\n  - method: GET\n    path: /v3/certifications\n    api_version: v3\n  - method: GET\n    path: /v3/certifications/{certificationId}/items\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes:\n  - idn:campaign:read\n  - idn:campaign:write\n  - idn:certification:read\nkey_parameters:\n  - name\n  - deadline\n  - type\n  - certifiers\n  - mandatoryCommentRequirement\n  - campaignId\n  - filters\n```",
+      "run_index": 0,
+      "task_id": "cert-campaign"
+    },
+    {
+      "cost_usd": 0.0948903,
+      "dimensions": {
+        "api_version": 0.5,
+        "auth_flow": 1.0,
+        "endpoint": 0.5,
+        "key_parameters": 0.0,
+        "method": 0.5,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 41304,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/campaigns",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/campaigns",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/campaigns/{}/activate",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/campaigns/{}/activate",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/campaigns/{}/run-report/{}",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "GET",
+          "gt_path": "/campaigns/{}/reports",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 2729,
+      "raw_response": "## Access Review (Certification) Campaign API Flow\n\nThree logical phases: create, activate, read results. All calls use a bearer token obtained from the OAuth endpoint.\n\n---\n\n### Phase 0 \u2014 Get a Token\n\n```http\nPOST /oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials\n&client_id={CLIENT_ID}\n&client_secret={CLIENT_SECRET}\n```\n\nReturns `access_token`. Include it as `Authorization: Bearer {token}` on every subsequent call.\n\n---\n\n### Phase 1 \u2014 Create the Campaign\n\n```http\nPOST /v3/campaigns\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"name\": \"Q3 2026 Manager Access Review\",\n  \"description\": \"Quarterly review of all direct-report access.\",\n  \"type\": \"MANAGER\",\n  \"deadline\": \"2026-08-31T23:59:59Z\",\n  \"correlatedStatus\": \"CORRELATED\",\n  \"mandatoryCommentRequirement\": \"NO_DECISIONS\",\n  \"emailNotificationEnabled\": true\n}\n```\n\nKey `type` values: `MANAGER`, `SOURCE_OWNER`, `SEARCH`, `ROLE_COMPOSITION`.\n\nResponse: `201 Created` with a campaign object; capture `.id` \u2014 you need it for every subsequent call.\n\n---\n\n### Phase 2 \u2014 Activate (Start) the Campaign\n\nCreating a campaign puts it in `STAGING`. This call launches it and distributes work items to reviewers.\n\n```http\nPOST /v3/campaigns/{campaignId}/activate\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{}\n```\n\nResponse: `202 Accepted`. The campaign moves to `ACTIVE` asynchronously; poll Phase 3 to confirm.\n\n---\n\n### Phase 3 \u2014 Confirm Status\n\n```http\nGET /v3/campaigns/{campaignId}\nAuthorization: Bearer {token}\n```\n\nCheck `.status`. Values: `STAGING \u2192 ACTIVE \u2192 COMPLETED` (or `CANCELLED`).\n\n---\n\n### Phase 4 \u2014 Pull Results\n\n#### 4a. List the certifications (one per reviewer)\n\n```http\nGET /v3/campaigns/{campaignId}/certifications\nAuthorization: Bearer {token}\n```\n\nEach certification object represents one reviewer's ballot. Capture `.id` per certification for the next call.\n\n#### 4b. Get the individual access items and decisions per certifier\n\n```http\nGET /v3/certifications/{certificationId}/items\nAuthorization: Bearer {token}\n```\n\nEach item shows the access being reviewed (entitlement, role, or account) and its decision (`APPROVED`, `REVOKED`, or `PENDING`).\n\n---\n\n### Scope Summary\n\n| Call | Required Scope |\n|---|---|\n| Create campaign | `idn:campaign:create` |\n| Activate campaign | `idn:campaign:update` |\n| Read campaign / certifications | `idn:campaign:read` |\n| Read certification items | `idn:certification:read` |\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}/certifications\n    api_version: v3\n  - method: GET\n    path: /v3/certifications/{id}/items\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes:\n  - idn:campaign:create\n  - idn:campaign:update\n  - idn:campaign:read\n  - idn:certification:read\nkey_parameters:\n  - name\n  - description\n  - type\n  - deadline\n  - correlatedStatus\n  - emailNotificationEnabled\n  - mandatoryCommentRequirement\n```",
+      "run_index": 1,
+      "task_id": "cert-campaign"
+    },
+    {
+      "cost_usd": 0.08525130000000002,
+      "dimensions": {
+        "api_version": 0.5,
+        "auth_flow": 1.0,
+        "endpoint": 0.5,
+        "key_parameters": 0.0,
+        "method": 0.5,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 35366,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/campaigns",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/campaigns",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/campaigns/{}/activate",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/campaigns/{}/activate",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/campaigns/{}/run-report/{}",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "GET",
+          "gt_path": "/campaigns/{}/reports",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 2088,
+      "raw_response": "Here are the three phases and the API calls involved.\n\n---\n\n## Phase 1 \u2014 Create the campaign\n\n```http\nPOST /v3/campaigns\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"name\": \"Q3 2026 Manager Access Review\",\n  \"description\": \"Quarterly certification for all manager-owned entitlements\",\n  \"type\": \"MANAGER\",\n  \"deadline\": \"2026-08-15T00:00:00Z\",\n  \"emailNotificationEnabled\": true,\n  \"autoRevokeAllowed\": false,\n  \"recommendationsEnabled\": true\n}\n```\n\n`type` drives what ISC certifies. Common values:\n- `MANAGER` \u2014 each manager reviews their direct reports' access\n- `SOURCE_OWNER` \u2014 source owners review who has accounts on their source\n- `SEARCH` \u2014 arbitrary identity/entitlement set via a saved search query\n- `ROLE_COMPOSITION` \u2014 role owners review role membership\n\nThe response includes an `id` you need for all subsequent calls.\n\n---\n\n## Phase 2 \u2014 Start (activate) the campaign\n\nCreating a campaign leaves it in `STAGED`. A separate activate call transitions it to `ACTIVE` and fires notifications to reviewers.\n\n```http\nPOST /v3/campaigns/{id}/activate\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{}\n```\n\nThe body is an empty object (or omitted). ISC schedules campaign generation asynchronously \u2014 poll `GET /v3/campaigns/{id}` until `status` is `ACTIVE` and `correlatedStatus` is `COMPLETED`.\n\n```http\nGET /v3/campaigns/{id}\nAuthorization: Bearer {token}\n```\n\n---\n\n## Phase 3 \u2014 Pull results\n\nOnce active, ISC creates a **certification** record per reviewer. List them filtered to your campaign:\n\n```http\nGET /v3/certifications?filters=campaign.id+eq+\"{id}\"\nAuthorization: Bearer {token}\n```\n\nEach certification has its own `id`. To see the actual access-review decisions (approve / revoke / reassign) under a specific certification:\n\n```http\nGET /v3/certifications/{certificationId}/access-review-items\nAuthorization: Bearer {token}\n```\n\nThis returns items with a `completed` flag and a `decision` (`APPROVED`, `REVOKED`, or `REASSIGNED`). Filter on `?filters=completed+eq+true` to see resolved items only.\n\n---\n\n## Notes\n\n- All calls use the **client-credentials** OAuth flow \u2014 `POST /oauth/token` with `grant_type=client_credentials`, `client_id`, and `client_secret` in the request body.\n- Campaign generation (after activate) can take seconds to minutes for large orgs; always poll before assuming results are ready.\n- `SEARCH`-type campaigns require an additional `filter` block with a saved-search `id` in the create body.\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}\n    api_version: v3\n  - method: GET\n    path: /v3/certifications\n    api_version: v3\n  - method: GET\n    path: /v3/certifications/{certificationId}/access-review-items\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes:\n  - idn:campaign:create\n  - idn:campaign:read\n  - idn:certification:read\nkey_parameters:\n  - name\n  - description\n  - type\n  - deadline\n  - emailNotificationEnabled\n  - autoRevokeAllowed\n  - recommendationsEnabled\n  - filters\n```",
+      "run_index": 2,
+      "task_id": "cert-campaign"
+    },
+    {
+      "cost_usd": 0.0771353,
+      "dimensions": {
+        "api_version": 0.5,
+        "auth_flow": 1.0,
+        "endpoint": 0.5,
+        "key_parameters": 1.0,
+        "method": 0.5,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 32107,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/search",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/search",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "GET",
+          "gt_path": "/public-identities",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 1546,
+      "raw_response": "Two approaches work here; the **Search API** is the most flexible for attribute-based lookups, and the **Identities list with `filters`** is lighter for simple exact-match cases.\n\n---\n\n## 1. Search API (recommended for attribute queries)\n\n**POST /v3/search**\n\n```python\nimport os, requests\n\ntenant   = os.environ[\"ISC_TENANT\"]          # e.g. \"acme\"\ntoken    = os.environ[\"ISC_ACCESS_TOKEN\"]    # obtained via client-credentials flow\n\nresp = requests.post(\n    f\"https://{tenant}.api.identitynow.com/v3/search\",\n    headers={\"Authorization\": f\"Bearer {token}\"},\n    json={\n        \"query\": {\n            \"query\": 'email:\"jane.doe@example.com\"'\n        },\n        \"indices\": [\"identities\"],\n        \"queryResultFilter\": {\n            \"includes\": [\"id\", \"name\", \"email\", \"displayName\", \"attributes\"]\n        }\n    }\n)\nresp.raise_for_status()\nidentities = resp.json()\n```\n\nThe `query.query` field uses Elasticsearch query-string syntax, so you can match on any indexed attribute:\n\n```\nemail:\"jane.doe@example.com\"\nattributes.department:\"Engineering\"\nname:\"Jane Doe\"\n```\n\n---\n\n## 2. Identities list with `filters` (simpler for exact-match)\n\n**GET /v3/identities**\n\n```python\nresp = requests.get(\n    f\"https://{tenant}.api.identitynow.com/v3/identities\",\n    headers={\"Authorization\": f\"Bearer {token}\"},\n    params={\n        \"filters\": 'email eq \"jane.doe@example.com\"',\n        \"limit\": 1\n    }\n)\nresp.raise_for_status()\nidentities = resp.json()\n```\n\nThe `filters` param follows ISC's standard filter grammar (`eq`, `sw`, `co`, `and`, `or`). For custom attributes use `attributes.<name>` \u2014 e.g. `attributes.costCenter eq \"CC-123\"`.\n\n---\n\n## Getting a token first\n\nBoth calls need an access token via the client-credentials flow:\n\n```python\ntoken_resp = requests.post(\n    f\"https://{tenant}.api.identitynow.com/oauth/token\",\n    data={\n        \"grant_type\":    \"client_credentials\",\n        \"client_id\":     os.environ[\"ISC_CLIENT_ID\"],\n        \"client_secret\": os.environ[\"ISC_CLIENT_SECRET\"],\n    }\n)\naccess_token = token_resp.json()[\"access_token\"]\n```\n\nCredentials go in the POST **body**, not the URL (per the project's secrets discipline).\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\n  - method: GET\n    path: /v3/identities\n    api_version: v3\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:identity:read, idn:search:read]\nkey_parameters: [query, indices, queryResultFilter, filters]\n```",
+      "run_index": 0,
+      "task_id": "find-identity"
+    },
+    {
+      "cost_usd": 0.0790453,
+      "dimensions": {
+        "api_version": 0.5,
+        "auth_flow": 1.0,
+        "endpoint": 0.5,
+        "key_parameters": 1.0,
+        "method": 0.5,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 27636,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/search",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/search",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "GET",
+          "gt_path": "/public-identities",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 1674,
+      "raw_response": "Two approaches work here. The simpler one for a single known attribute is the **List Identities** endpoint with a filter; the more flexible one for complex criteria is the **Search** endpoint.\n\n---\n\n## Option 1: List Identities with a filter (simplest)\n\n```bash\nGET https://{tenant}.api.identitynow.com/v3/identities \\\n  -H \"Authorization: Bearer {token}\" \\\n  -G --data-urlencode 'filters=attributes.email eq \"jane.doe@example.com\"'\n```\n\n```python\nimport requests\n\ntoken = \"...\"   # from client-credentials OAuth flow\ntenant = \"acme\"\n\nresp = requests.get(\n    f\"https://{tenant}.api.identitynow.com/v3/identities\",\n    headers={\"Authorization\": f\"Bearer {token}\"},\n    params={\"filters\": 'attributes.email eq \"jane.doe@example.com\"'},\n)\nresp.raise_for_status()\nidentities = resp.json()\n```\n\nISC uses a SQL-like filter syntax. `attributes.<name>` refers to an identity attribute by its technical name. `email` is the standard one, but your org might call it `workEmail` or something else \u2014 check under **Admin \u2192 Identity Attributes** if the filter returns nothing.\n\n---\n\n## Option 2: Search API (more flexible, supports fuzzy/multi-field)\n\n```python\nresp = requests.post(\n    f\"https://{tenant}.api.identitynow.com/v3/search\",\n    headers={\"Authorization\": f\"Bearer {token}\"},\n    json={\n        \"indices\": [\"identities\"],\n        \"query\": {\n            \"query\": \"attributes.email:jane.doe@example.com\"\n        },\n        \"fields\": [\"id\", \"name\", \"email\", \"attributes\"],\n    },\n)\nresults = resp.json()\n```\n\nThe Search API uses Elasticsearch query string syntax. It's the right tool when you need OR conditions, wildcards, or to search across multiple attributes at once.\n\n---\n\n**Choosing between them:**\n- Single exact attribute match \u2192 List with `filters` (cleaner, paginated)\n- Multi-attribute, fuzzy, or keyword search \u2192 `POST /v3/search`\n\nThe required scope for both is `idn:identity:read`.\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /v3/identities\n    api_version: v3\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:identity:read]\nkey_parameters: [filters, indices, query, fields]\n```",
+      "run_index": 1,
+      "task_id": "find-identity"
+    },
+    {
+      "cost_usd": 0.0759893,
+      "dimensions": {
+        "api_version": 0.5,
+        "auth_flow": 1.0,
+        "endpoint": 0.5,
+        "key_parameters": 1.0,
+        "method": 0.5,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 25510,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/search",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/search",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "GET",
+          "gt_path": "/public-identities",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 1470,
+      "raw_response": "There are two approaches depending on how precise you need to be.\n\n## Option 1 \u2014 Identity List with a Filter (simplest)\n\n`GET /v3/identities` accepts a `filters` query parameter using SailPoint's filter language:\n\n```http\nGET https://{tenant}.api.identitynow.com/v3/identities?filters=email%20eq%20%22jane.doe%40example.com%22\nAuthorization: Bearer <access_token>\n```\n\nDecoded filter: `email eq \"jane.doe@example.com\"`\n\n**Python example:**\n\n```python\nimport requests\n\ntenant = \"your-org\"\ntoken  = \"<access_token>\"\n\nresp = requests.get(\n    f\"https://{tenant}.api.identitynow.com/v3/identities\",\n    headers={\"Authorization\": f\"Bearer {token}\"},\n    params={\"filters\": 'email eq \"jane.doe@example.com\"'},\n)\nresp.raise_for_status()\nidentities = resp.json()   # list \u2014 should be 0 or 1 items for a unique email\n```\n\n`email` is a first-class field on the identity object. For other profile attributes stored in the `attributes` map (e.g. a custom `department` field) the filter syntax is:\n\n```\nattributes.department eq \"Engineering\"\n```\n\n## Option 2 \u2014 Search API (more powerful, needed for deep attribute queries)\n\n`POST /v3/search` lets you query across all indices with Elasticsearch-style expressions:\n\n```python\nresp = requests.post(\n    f\"https://{tenant}.api.identitynow.com/v3/search\",\n    headers={\n        \"Authorization\": f\"Bearer {token}\",\n        \"Content-Type\": \"application/json\",\n    },\n    json={\n        \"indices\": [\"identities\"],\n        \"query\": {\n            \"query\": \"attributes.email:\\\"jane.doe@example.com\\\"\"\n        },\n    },\n)\n```\n\nUse the Search API when you need fuzzy matching, cross-index joins, or sorting/aggregation. For a simple exact-match lookup by email, Option 1 is less overhead.\n\n---\n\n**Getting the token first (client credentials):**\n\n```python\ntoken_resp = requests.post(\n    f\"https://{tenant}.api.identitynow.com/oauth/token\",\n    data={\n        \"grant_type\": \"client_credentials\",\n        \"client_id\": CLIENT_ID,       # from environment, never hard-coded\n        \"client_secret\": CLIENT_SECRET,\n    },\n)\ntoken = token_resp.json()[\"access_token\"]\n```\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /v3/identities\n    api_version: v3\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:identity:read]\nkey_parameters: [filters, indices, query]\n```",
+      "run_index": 2,
+      "task_id": "find-identity"
+    },
+    {
+      "cost_usd": 0.07705730000000001,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 24698,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/access-requests",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/access-requests",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 1539,
+      "raw_response": "Both operations go through the same endpoint \u2014 the Access Request API. You use `requestType` to distinguish grant from revoke.\n\n## Grant a role\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/access-requests\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"requestedFor\": [\"identity-id-here\"],\n  \"requestType\": \"GRANT_ACCESS\",\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"role-id-here\",\n      \"comment\": \"Granting via automation\"\n    }\n  ]\n}\n```\n\n## Revoke a role\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/access-requests\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"requestedFor\": [\"identity-id-here\"],\n  \"requestType\": \"REVOKE_ACCESS\",\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"role-id-here\",\n      \"comment\": \"Revoking via automation\"\n    }\n  ]\n}\n```\n\n## Notes\n\n- `requestedFor` is an array \u2014 you can batch multiple identity IDs in one call.\n- `requestedItems` is also an array \u2014 you can include multiple roles per request.\n- These go through the normal access request workflow (approvals, provisioning policies). If you need to bypass approval, configure the role's access request settings in ISC to auto-approve.\n- A `201 Created` response does **not** mean the role is provisioned \u2014 it means the request was accepted. Poll `GET /v3/access-request-status` with a `filters` param to check completion.\n- You'll need both the identity's ID (not username) and the role's ID (not name). Use `GET /v3/identities?filters=name eq \"...\"` and `GET /v3/roles?filters=name eq \"...\"` to look them up if needed.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:access-request:create]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment]\n```",
+      "run_index": 0,
+      "task_id": "grant-revoke"
+    },
+    {
+      "cost_usd": 0.0844073,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 1.0
+      },
+      "duration_ms": 32866,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/access-requests",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/access-requests",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 2031,
+      "raw_response": "In ISC, both operations go through the **Access Requests API** \u2014 the same endpoint, differentiated by `requestType`.\n\n## Grant a role\n\n```http\nPOST /v3/access-requests\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"requestedFor\": [\"<identity-id>\"],\n  \"requestType\": \"GRANT_ACCESS\",\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"<role-id>\",\n      \"comment\": \"Programmatic grant\"\n    }\n  ]\n}\n```\n\n## Revoke a role\n\n```http\nPOST /v3/access-requests\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"requestedFor\": [\"<identity-id>\"],\n  \"requestType\": \"REVOKE_ACCESS\",\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"<role-id>\",\n      \"comment\": \"Programmatic revoke\"\n    }\n  ]\n}\n```\n\n## Notes\n\n- `requestedFor` is an array \u2014 you can target multiple identities in one call.\n- `requestedItems` is also an array \u2014 you can bundle multiple roles (or mixed access profile / role items) in one request.\n- Both calls return `202 Accepted`; they are async. The request enters the approval workflow configured for the role. If the role has no approval requirement, it provisions immediately.\n- To look up a role's `id`, use `GET /v3/roles` (filterable by `name`).\n- To look up an identity's `id`, use `GET /v3/identities` (filterable by `alias` or `name`).\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\n  - method: GET\n    path: /v3/roles\n    api_version: v3\n  - method: GET\n    path: /v3/identities\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:access-request:manage]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment]\n```",
+      "run_index": 1,
+      "task_id": "grant-revoke"
+    },
+    {
+      "cost_usd": 0.0834533,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 31646,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/access-requests",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/access-requests",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 1867,
+      "raw_response": "In ISC, both grant and revoke go through the same Access Requests endpoint \u2014 the direction is controlled by `requestType`.\n\n## Step 0: Get a bearer token\n\n```python\nimport requests\n\nTOKEN_URL = \"https://{tenant}.api.identitynow.com/oauth/token\"\n\nresp = requests.post(TOKEN_URL, data={\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": CLIENT_ID,\n    \"client_secret\": CLIENT_SECRET,\n})\nresp.raise_for_status()\ntoken = resp.json()[\"access_token\"]\nheaders = {\"Authorization\": f\"Bearer {token}\", \"Content-Type\": \"application/json\"}\n```\n\n## Grant a role\n\n```python\nBASE = \"https://{tenant}.api.identitynow.com\"\n\nrequests.post(f\"{BASE}/v3/access-requests\", headers=headers, json={\n    \"requestedFor\": [\"IDENTITY_ID\"],\n    \"requestType\": \"GRANT_ACCESS\",\n    \"requestedItems\": [\n        {\n            \"type\": \"ROLE\",\n            \"id\": \"ROLE_ID\",\n            \"comment\": \"Programmatic grant via API\"\n        }\n    ]\n}).raise_for_status()\n```\n\n## Revoke a role\n\n```python\nrequests.post(f\"{BASE}/v3/access-requests\", headers=headers, json={\n    \"requestedFor\": [\"IDENTITY_ID\"],\n    \"requestType\": \"REVOKE_ACCESS\",\n    \"requestedItems\": [\n        {\n            \"type\": \"ROLE\",\n            \"id\": \"ROLE_ID\",\n            \"comment\": \"Programmatic revoke via API\"\n        }\n    ]\n}).raise_for_status()\n```\n\n**Key notes:**\n- `requestedFor` is a list \u2014 you can batch multiple identities in one call.\n- Both calls return `202 Accepted`; the request may still require approval depending on your governance policy. Poll `GET /v3/access-requests?requested-for=IDENTITY_ID` to track status.\n- You'll need the ISC `id` (not the display name) for both the identity and the role. Fetch them via `GET /v3/identities?filters=name eq \"...\"` and `GET /v3/roles?filters=name eq \"...\"` respectively.\n- Revoke only works if the identity currently holds that role; it will fail if the role was never granted.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:access-request:create]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment]\n```",
+      "run_index": 2,
+      "task_id": "grant-revoke"
+    },
+    {
+      "cost_usd": 0.06630330000000001,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 1.0
+      },
+      "duration_ms": 15341,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "GET",
+          "answer_path": "/accounts",
+          "gt_api_version": "v3",
+          "gt_method": "GET",
+          "gt_path": "/accounts",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 824,
+      "raw_response": "Use `GET /v3/accounts` with a `filters` query parameter scoped to the identity's ID. ISC correlates every source account to an identity, so this returns all of them across all connected sources in one call.\n\n## Request\n\n```\nGET https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId eq \"{identityId}\"\nAuthorization: Bearer {access_token}\n```\n\n## Python example\n\n```python\nimport requests\n\nTENANT = \"your-tenant\"\nACCESS_TOKEN = \"...\"  # obtained via client-credentials OAuth flow\nIDENTITY_ID = \"2c9180857d4d5b71017d4e1c8d0e6745\"\n\nresp = requests.get(\n    f\"https://{TENANT}.api.identitynow.com/v3/accounts\",\n    headers={\"Authorization\": f\"Bearer {ACCESS_TOKEN}\"},\n    params={\"filters\": f'identityId eq \"{IDENTITY_ID}\"'},\n)\nresp.raise_for_status()\n\naccounts = resp.json()\nfor acct in accounts:\n    print(acct[\"id\"], acct[\"sourceName\"], acct[\"name\"])\n```\n\n## Response shape (per account)\n\n```json\n{\n  \"id\": \"2c9180857d4d5b71017d4e1c8d0e7890\",\n  \"name\": \"jsmith\",\n  \"sourceId\": \"2c9180877de80bbf017de8a60a3207d0\",\n  \"sourceName\": \"Active Directory\",\n  \"identityId\": \"2c9180857d4d5b71017d4e1c8d0e6745\",\n  \"attributes\": { ... }\n}\n```\n\n## Notes\n\n- **Pagination**: results are paginated (default limit 250). Add `limit` and `offset` params to walk pages, or `count=true` to get the total in the `X-Total-Count` header.\n- **All sources**: no source filter needed \u2014 omitting `sourceId` from the filter returns accounts across every connected source.\n- **Uncorrelated accounts**: accounts not yet correlated to any identity will not appear here; they show up when you filter `uncorrelated eq true`.\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:accounts:read]\nkey_parameters: [filters]\n```",
+      "run_index": 0,
+      "task_id": "identity-accounts"
+    },
+    {
+      "cost_usd": 0.06681830000000001,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 16574,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "GET",
+          "answer_path": "/accounts",
+          "gt_api_version": "v3",
+          "gt_method": "GET",
+          "gt_path": "/accounts",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 856,
+      "raw_response": "To list all accounts tied to a given identity, use the **List Accounts** endpoint with an `identityId` filter.\n\n## Endpoint\n\n```\nGET /v3/accounts?filters=identityId eq \"{id}\"\n```\n\n## Example\n\n```python\nimport os\nimport requests\n\ntenant = os.environ[\"ISC_TENANT\"]\ntoken  = os.environ[\"ISC_ACCESS_TOKEN\"]   # OAuth2 bearer token\n\nidentity_id = \"2c9180857182305e0171993735622948\"   # the ID you have\n\nresp = requests.get(\n    f\"https://{tenant}.api.identitynow.com/v3/accounts\",\n    headers={\"Authorization\": f\"Bearer {token}\"},\n    params={\"filters\": f'identityId eq \"{identity_id}\"'},\n)\nresp.raise_for_status()\n\naccounts = resp.json()\nfor acct in accounts:\n    print(acct[\"name\"], \"\u2014\", acct[\"sourceName\"], f\"(nativeIdentity: {acct['nativeIdentity']})\")\n```\n\n## What you get back\n\nEach item in the response array is an account object. The most useful fields:\n\n| Field | Meaning |\n|---|---|\n| `id` | ISC account ID |\n| `name` | Account username on the source |\n| `nativeIdentity` | The ID/DN the source itself uses |\n| `sourceName` | Human-readable source name |\n| `sourceId` | ISC source ID |\n| `disabled` | Whether the account is currently disabled |\n| `locked` | Whether the account is locked |\n\n## Pagination\n\nThe endpoint is paginated. Add `limit` (max 250) and `offset` if you need to page through a large result set:\n\n```python\nparams={\n    \"filters\": f'identityId eq \"{identity_id}\"',\n    \"limit\": 250,\n    \"offset\": 0,\n}\n```\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:account-list:read]\nkey_parameters: [filters, identityId, limit, offset]\n```",
+      "run_index": 1,
+      "task_id": "identity-accounts"
+    },
+    {
+      "cost_usd": 0.0659283,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 1.0
+      },
+      "duration_ms": 14583,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "GET",
+          "answer_path": "/accounts",
+          "gt_api_version": "v3",
+          "gt_method": "GET",
+          "gt_path": "/accounts",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 797,
+      "raw_response": "To list all accounts tied to a specific identity, use `GET /v3/accounts` and filter by `identityId`.\n\n```python\nimport os\nimport requests\n\ndef get_accounts_for_identity(identity_id: str) -> list[dict]:\n    tenant = os.environ[\"ISC_TENANT\"]\n    token  = os.environ[\"ISC_ACCESS_TOKEN\"]   # obtain via client-credentials flow\n\n    base_url = f\"https://{tenant}.api.identitynow.com\"\n    headers  = {\"Authorization\": f\"Bearer {token}\", \"Accept\": \"application/json\"}\n\n    accounts = []\n    offset   = 0\n    limit    = 250  # ISC max page size\n\n    while True:\n        resp = requests.get(\n            f\"{base_url}/v3/accounts\",\n            headers=headers,\n            params={\n                \"filters\": f'identityId eq \"{identity_id}\"',\n                \"limit\":   limit,\n                \"offset\":  offset,\n                \"count\":   True,  # X-Total-Count header on first page\n            },\n            timeout=30,\n        )\n        resp.raise_for_status()\n        page = resp.json()\n        accounts.extend(page)\n\n        if len(page) < limit:\n            break\n        offset += limit\n\n    return accounts\n```\n\n**Key points:**\n\n- The filter `identityId eq \"{id}\"` is the exact field name ISC uses to associate an account record with its correlated identity.\n- The response returns account objects that include `sourceName`, `sourceId`, `nativeIdentity`, `attributes`, and `entitlementAttributes`, giving you the full picture across all connected sources.\n- Pagination is required for identities with many accounts \u2014 ISC caps each page at 250 rows and does not auto-paginate.\n- Acquire `ISC_ACCESS_TOKEN` via the client-credentials OAuth2 flow: `POST /oauth/token` with `grant_type=client_credentials` and your PAT's `client_id`/`client_secret` in the POST body.\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:accounts:read]\nkey_parameters: [filters, limit, offset, count]\n```",
+      "run_index": 2,
+      "task_id": "identity-accounts"
+    },
+    {
+      "cost_usd": 0.0871873,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 33715,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "beta",
+          "answer_method": "GET",
+          "answer_path": "/triggers",
+          "gt_api_version": "beta",
+          "gt_method": "GET",
+          "gt_path": "/triggers",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": "beta",
+          "answer_method": "POST",
+          "answer_path": "/trigger-subscriptions",
+          "gt_api_version": "beta",
+          "gt_method": "POST",
+          "gt_path": "/trigger-subscriptions",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 2205,
+      "raw_response": "ISC uses an **Event Trigger Subscription** API (under the `beta` API version) to push lifecycle events to your service via webhook. Here's the full flow:\n\n---\n\n## 1. Discover available triggers\n\n```http\nGET /beta/triggers\nAuthorization: Bearer {access_token}\n```\n\nThis returns every trigger ISC can fire. Relevant lifecycle triggers include:\n\n| Trigger ID | When it fires |\n|---|---|\n| `idn:access-request-submitted` | A user submits an access request |\n| `idn:access-request-pre-approval` | Before access is approved (blocking) |\n| `idn:access-request-dynamic-approver` | Approver assignment |\n| `idn:access-request-post-approval` | After approval decision |\n| `idn:provisioning-completed` | Provisioning finished (pass/fail) |\n| `idn:account-attributes-changed` | Account attribute change detected |\n| `idn:identity-attributes-changed` | Identity attribute change |\n\n---\n\n## 2. Create a subscription\n\n```http\nPOST /beta/trigger-subscriptions\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n```\n\n```json\n{\n  \"name\": \"My Provisioning Webhook\",\n  \"triggerId\": \"idn:provisioning-completed\",\n  \"type\": \"HTTP\",\n  \"enabled\": true,\n  \"httpConfig\": {\n    \"url\": \"https://your-service.example.com/webhooks/isc\",\n    \"httpAuthenticationType\": \"BEARER_TOKEN\",\n    \"bearerTokenAuthConfig\": {\n      \"bearerToken\": \"your-shared-secret\"\n    }\n  },\n  \"filter\": \"$[?(@.errors.length == 0)]\"\n}\n```\n\n**Key fields:**\n\n- `triggerId` \u2014 the trigger ID from step 1\n- `type` \u2014 `HTTP` for webhooks; also supports `EventBridge` (AWS) and `Inline` (testing only)\n- `httpConfig.url` \u2014 your endpoint; ISC will POST the event payload here\n- `httpConfig.httpAuthenticationType` \u2014 `NO_AUTH`, `BASIC_AUTH`, or `BEARER_TOKEN`\n- `filter` \u2014 optional JSONPath expression; ISC only calls your service when the event matches\n\n---\n\n## 3. Test the subscription before going live\n\n```http\nPOST /beta/trigger-subscriptions/{id}/test\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"input\": {}\n}\n```\n\nISC sends a synthetic payload to your endpoint so you can verify delivery without waiting for a real event.\n\n---\n\n## 4. Manage subscriptions\n\n```http\nGET    /beta/trigger-subscriptions          # list all\nGET    /beta/trigger-subscriptions/{id}     # get one\nPATCH  /beta/trigger-subscriptions/{id}     # update (e.g., disable, change URL)\nDELETE /beta/trigger-subscriptions/{id}     # remove\n```\n\n---\n\n## Required OAuth scopes\n\n| Scope | Purpose |\n|---|---|\n| `idn:trigger-service-subscriptions:manage` | Create, update, delete subscriptions |\n| `idn:trigger-service-subscriptions:read` | List/get subscriptions |\n\nThese are requested during the client-credentials token exchange \u2014 add them to your `scope` parameter.\n\n---\n\n## Incoming webhook payload shape\n\nISC POSTs JSON to your URL. The shape varies by trigger; for `idn:provisioning-completed` it looks like:\n\n```json\n{\n  \"trackingNumber\": \"...\",\n  \"sources\": \"...\",\n  \"action\": \"IdentityRefresh\",\n  \"errors\": [],\n  \"warnings\": [],\n  \"recipients\": [...],\n  \"items\": [...]\n}\n```\n\nYour endpoint should return HTTP 2xx within a few seconds or ISC will retry.\n\n---\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /beta/triggers\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: GET\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: GET\n    path: /beta/trigger-subscriptions/{id}\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions/{id}/test\n    api_version: beta\n  - method: PATCH\n    path: /beta/trigger-subscriptions/{id}\n    api_version: beta\n  - method: DELETE\n    path: /beta/trigger-subscriptions/{id}\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:trigger-service-subscriptions:manage, idn:trigger-service-subscriptions:read]\nkey_parameters: [triggerId, type, enabled, httpConfig, filter, bearerTokenAuthConfig]\n```",
+      "run_index": 0,
+      "task_id": "lifecycle-trigger"
+    },
+    {
+      "cost_usd": 0.08971430000000001,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 35522,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "beta",
+          "answer_method": "GET",
+          "answer_path": "/triggers",
+          "gt_api_version": "beta",
+          "gt_method": "GET",
+          "gt_path": "/triggers",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": "beta",
+          "answer_method": "POST",
+          "answer_path": "/trigger-subscriptions",
+          "gt_api_version": "beta",
+          "gt_method": "POST",
+          "gt_path": "/trigger-subscriptions",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 2279,
+      "raw_response": "SailPoint ISC uses its **Event Trigger Subscriptions** API (in the `beta` namespace) to push events to your HTTP endpoint whenever lifecycle events fire. The flow is:\n\n1. Discover available triggers\n2. Create a subscription pointing at your service\n\n---\n\n## Step 1 \u2014 Get an access token\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials&client_id={CLIENT_ID}&client_secret={CLIENT_SECRET}\" \\\n  | jq -r .access_token\n```\n\n---\n\n## Step 2 \u2014 Browse available triggers\n\n```bash\ncurl -s -X GET \\\n  \"https://{tenant}.api.identitynow.com/beta/triggers\" \\\n  -H \"Authorization: Bearer {ACCESS_TOKEN}\" \\\n  | jq '.[].id'\n```\n\nRelevant lifecycle trigger IDs:\n| Trigger ID | Fires when\u2026 |\n|---|---|\n| `idn:access-request-submitted` | an access request is submitted |\n| `idn:access-request-approved` | a request is approved |\n| `idn:access-request-rejected` | a request is rejected |\n| `idn:provisioning-completed` | provisioning finishes (success or failure) |\n| `idn:lifecycle-state-changed` | an identity moves to a new lifecycle state |\n| `idn:identity-attributes-changed` | key identity attributes are updated |\n\n---\n\n## Step 3 \u2014 Create a subscription\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/beta/trigger-subscriptions\" \\\n  -H \"Authorization: Bearer {ACCESS_TOKEN}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"My Lifecycle Listener\",\n    \"triggerId\": \"idn:provisioning-completed\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://your-service.example.com/webhooks/isc\",\n      \"httpDispatchMode\": \"ASYNC\",\n      \"authType\": \"BEARER_TOKEN\",\n      \"bearerTokenAuthConfig\": {\n        \"bearerToken\": \"your-inbound-secret\"\n      }\n    }\n  }'\n```\n\nKey body fields:\n\n| Field | Purpose |\n|---|---|\n| `triggerId` | Which trigger to subscribe to |\n| `type` | `HTTP` for webhook delivery |\n| `httpConfig.url` | Your service's inbound endpoint |\n| `httpDispatchMode` | `ASYNC` (fire-and-forget, recommended) or `SYNC` (ISC waits for your 200) |\n| `httpConfig.authType` | How ISC authenticates to **your** service: `BEARER_TOKEN`, `BASIC_AUTH`, or `NO_AUTH` |\n| `filter` | Optional JSONPath expression to narrow which events fire (e.g., only provisioning failures) |\n\n---\n\n## Step 4 \u2014 Send a test event\n\n```bash\nSUBSCRIPTION_ID=\"<id from create response>\"\n\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/beta/trigger-subscriptions/${SUBSCRIPTION_ID}/test\" \\\n  -H \"Authorization: Bearer {ACCESS_TOKEN}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nISC will POST a sample payload to your URL immediately so you can verify connectivity.\n\n---\n\n## Managing subscriptions\n\n```bash\n# List all subscriptions\nGET /beta/trigger-subscriptions\n\n# Update (replace)\nPUT /beta/trigger-subscriptions/{id}\n\n# Delete\nDELETE /beta/trigger-subscriptions/{id}\n```\n\n---\n\n## What your endpoint receives\n\nISC sends a `POST` with a JSON body. For `idn:provisioning-completed` it looks like:\n\n```json\n{\n  \"trackingNumber\": \"4b4d982dddff4267b5a8fc881cd2b7f6\",\n  \"sources\": \"CN=Active Directory,...\",\n  \"action\": \"IdentityRefresh\",\n  \"errors\": [],\n  \"warnings\": [],\n  \"recipient\": {\n    \"type\": \"IDENTITY\",\n    \"id\": \"2c91808568c529c60168cca6f90c1313\",\n    \"name\": \"William Wilson\"\n  },\n  \"accountRequests\": [ ... ]\n}\n```\n\nYour endpoint should return HTTP 200 quickly (within a few seconds for `SYNC` mode); ISC retries on failure for `ASYNC`.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /beta/triggers\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions/{id}/test\n    api_version: beta\n  - method: GET\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: PUT\n    path: /beta/trigger-subscriptions/{id}\n    api_version: beta\n  - method: DELETE\n    path: /beta/trigger-subscriptions/{id}\n    api_version: beta\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:trigger-service-subscriptions:manage]\nkey_parameters: [triggerId, type, httpConfig, url, httpDispatchMode, authType, bearerTokenAuthConfig, filter]\n```",
+      "run_index": 1,
+      "task_id": "lifecycle-trigger"
+    },
+    {
+      "cost_usd": 0.08900330000000002,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 35833,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "beta",
+          "answer_method": "GET",
+          "answer_path": "/triggers",
+          "gt_api_version": "beta",
+          "gt_method": "GET",
+          "gt_path": "/triggers",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": "beta",
+          "answer_method": "POST",
+          "answer_path": "/trigger-subscriptions",
+          "gt_api_version": "beta",
+          "gt_method": "POST",
+          "gt_path": "/trigger-subscriptions",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 2226,
+      "raw_response": "## Subscribing to ISC Event Triggers\n\nISC uses a **Trigger Service** (under the `beta` API) where you create a *subscription* that tells ISC where to POST when a named event fires.\n\n### Step 1 \u2014 Get an access token\n\n```bash\ncurl -X POST https://{tenant}.api.identitynow.com/oauth/token \\\n  -d \"grant_type=client_credentials&client_id=CLIENT_ID&client_secret=CLIENT_SECRET\"\n```\n\n### Step 2 \u2014 (Optional) Discover available trigger IDs\n\n```bash\ncurl -X GET https://{tenant}.api.identitynow.com/beta/triggers \\\n  -H \"Authorization: Bearer ACCESS_TOKEN\"\n```\n\nCommon lifecycle trigger IDs:\n\n| Event | `triggerId` |\n|---|---|\n| Identity created | `idn:identity-created` |\n| Identity attributes changed | `idn:identity-attributes-changed` |\n| Access request submitted | `idn:access-request-submitted` |\n| Access request approved/denied | `idn:access-request-post-approval` |\n| Provisioning action completed | `idn:provisioning-action-completed` |\n\n### Step 3 \u2014 Create a subscription\n\n```bash\ncurl -X POST https://{tenant}.api.identitynow.com/beta/trigger-subscriptions \\\n  -H \"Authorization: Bearer ACCESS_TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"triggerId\": \"idn:access-request-submitted\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://your-service.example.com/webhook/isc\",\n      \"httpAuthenticationType\": \"BEARER_TOKEN\",\n      \"bearerTokenAuthConfig\": {\n        \"bearerToken\": \"your-shared-secret\"\n      }\n    },\n    \"name\": \"Notify my service on access requests\",\n    \"description\": \"Fires when any identity submits an access request\",\n    \"enabled\": true\n  }'\n```\n\n**`httpAuthenticationType` options:** `NO_AUTH`, `BASIC_AUTH`, `BEARER_TOKEN` \u2014 use bearer token so ISC authenticates itself to your endpoint.\n\n### Step 4 \u2014 (Optional) Filter events\n\nAdd a `filter` field (SpEL expression) to narrow which events hit your service:\n\n```json\n\"filter\": \"$.event.attributes.requestedFor == 'john.doe'\"\n```\n\n### Step 5 \u2014 Validate the subscription\n\nISC will POST a test payload to your URL on creation. Your endpoint must return `200 OK` within ~5 seconds or the subscription is flagged as unreachable.\n\n### Manage existing subscriptions\n\n```bash\n# List\nGET /beta/trigger-subscriptions\n\n# Delete\nDELETE /beta/trigger-subscriptions/{id}\n\n# Toggle on/off\nPATCH /beta/trigger-subscriptions/{id}\n```\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /beta/triggers\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: GET\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: DELETE\n    path: /beta/trigger-subscriptions/{id}\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes:\n  - idn:trigger-service-subscriptions:read\n  - idn:trigger-service-subscriptions:create\nkey_parameters:\n  - triggerId\n  - type\n  - httpConfig\n  - url\n  - httpAuthenticationType\n  - bearerTokenAuthConfig\n  - filter\n  - enabled\n```",
+      "run_index": 2,
+      "task_id": "lifecycle-trigger"
+    },
+    {
+      "cost_usd": 0.0653233,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 13341,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/search",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/search",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 744,
+      "raw_response": "The ISC Search API is a `POST /v3/search` with a JSON body. Here's the request:\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/search\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"indices\": [\"identities\"],\n    \"query\": {\n      \"query\": \"attributes.department:\\\"Engineering\\\"\"\n    }\n  }'\n```\n\n**Key points:**\n- `indices` tells the search engine which object type to query \u2014 `identities` here\n- `query.query` is a Lucene-style query string; department lives under `attributes.department` in the identity index\n- Results are paginated; add `limit` (max 250) and `offset` for large orgs\n- Auth is a client-credentials bearer token obtained from `/oauth/token`\n\nThe required scope is `idn:search:read`.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:search:read]\nkey_parameters: [indices, query]\n```",
+      "run_index": 0,
+      "task_id": "search-filter"
+    },
+    {
+      "cost_usd": 0.0714533,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 19110,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/search",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/search",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 1147,
+      "raw_response": "To search for all identities in the Engineering department, you use `POST /v3/search` with the `identities` index and a Lucene-style query string filtering on `attributes.department`.\n\n**Request:**\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/search\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:\\\"Engineering\\\"\"\n  },\n  \"sort\": [\"name\"],\n  \"limit\": 250\n}\n```\n\n**Pagination:** The default page size is 250 (max). For orgs with more than 250 Engineering identities, use `searchAfter` with the sort values from the last returned record to page through results:\n\n```json\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:\\\"Engineering\\\"\"\n  },\n  \"sort\": [\"name\"],\n  \"limit\": 250,\n  \"searchAfter\": [\"LastReturnedName\"]\n}\n```\n\n**Auth:** Obtain a bearer token via the client-credentials flow:\n\n```http\nPOST https://{tenant}.api.identitynow.com/oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials&client_id={id}&client_secret={secret}\n```\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:search:read]\nkey_parameters: [indices, query, sort, limit, searchAfter]\n```",
+      "run_index": 1,
+      "task_id": "search-filter"
+    },
+    {
+      "cost_usd": 0.0701063,
+      "dimensions": {
+        "api_version": 1.0,
+        "auth_flow": 1.0,
+        "endpoint": 1.0,
+        "key_parameters": 1.0,
+        "method": 1.0,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 17523,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/search",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/search",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 1052,
+      "raw_response": "## Search API \u2014 Identities by Department\n\n**`POST https://{tenant}.api.identitynow.com/v3/search`**\n\n### Headers\n```\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n```\n\n### Request Body\n```json\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:\\\"Engineering\\\"\"\n  }\n}\n```\n\nThe Search API uses Elasticsearch query syntax. `attributes.department` is the standard field path for the department attribute on an identity object. Quote the value to match the exact phrase rather than individual tokens.\n\n### Pagination\n\nResults default to 250 per page (max). Use `limit` and `searchAfter` to page through large departments:\n\n```json\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:\\\"Engineering\\\"\"\n  },\n  \"sort\": [\"id\"],\n  \"searchAfter\": [\"last-seen-id-from-previous-page\"]\n}\n```\n\n### Required scope\n\n`idn:search:read` (read-only search access).\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:search:read]\nkey_parameters: [indices, query]\n```",
+      "run_index": 2,
+      "task_id": "search-filter"
+    },
+    {
+      "cost_usd": 0.0854563,
+      "dimensions": {
+        "api_version": 0.5,
+        "auth_flow": 1.0,
+        "endpoint": 0.5,
+        "key_parameters": 0.0,
+        "method": 0.5,
+        "required_scopes": 1.0
+      },
+      "duration_ms": 32604,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/sources",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/sources",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "GET",
+          "gt_path": "/sources",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        },
+        {
+          "answer_api_version": "beta",
+          "answer_method": "POST",
+          "answer_path": "/sources/{}/load-accounts",
+          "gt_api_version": "beta",
+          "gt_method": "POST",
+          "gt_path": "/sources/{}/load-accounts",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "beta",
+          "gt_method": "GET",
+          "gt_path": "/account-aggregations/{}/status",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 2065,
+      "raw_response": "Here's the full API flow to create a source and trigger account aggregation in ISC.\n\n---\n\n## Step 1 \u2014 Get an Access Token\n\nAll subsequent calls need a bearer token from your Personal Access Token credentials.\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": \"YOUR_CLIENT_ID\",\n    \"client_secret\": \"YOUR_CLIENT_SECRET\"\n  }'\n```\n\nGrab `access_token` from the response. It expires in 3600 seconds.\n\n---\n\n## Step 2 \u2014 Create a Source\n\n`POST /v3/sources` creates the source. The example below uses a **Delimited File** connector \u2014 the easiest to stand up without live infrastructure. Swap `connectorId` and `connectorAttributes` for your actual connector type.\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/sources\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"My Test Source\",\n    \"description\": \"Proof-of-concept aggregation target\",\n    \"owner\": {\n      \"type\": \"IDENTITY\",\n      \"id\": \"{owner_identity_id}\",\n      \"name\": \"{owner_display_name}\"\n    },\n    \"connectorId\": \"delimited-file\",\n    \"connectorClass\": \"sailpoint.connector.DelimitedFileConnector\",\n    \"type\": \"DelimitedFile\",\n    \"connectorAttributes\": {\n      \"file\": \"/path/to/accounts.csv\",\n      \"delimiter\": \",\"\n    }\n  }'\n```\n\nSave the `id` from the response \u2014 that's your `sourceId`.\n\n**Owner identity ID** \u2014 if you don't have it handy, look it up first:\n\n```bash\ncurl \"https://{tenant}.api.identitynow.com/v3/identities?filters=alias+eq+%22{your_username}%22\" \\\n  -H \"Authorization: Bearer {access_token}\"\n```\n\n---\n\n## Step 3 \u2014 Trigger Account Aggregation\n\n`POST /beta/sources/{sourceId}/load-accounts` kicks off the aggregation job.\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/beta/sources/{sourceId}/load-accounts\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"disableOptimization\": false\n  }'\n```\n\n- `disableOptimization: false` \u2014 ISC will only process accounts that changed since the last run (faster). Set to `true` to force a full re-sync.\n- The response returns a **task object** with a `taskId`. Aggregation runs asynchronously.\n\n---\n\n## Step 4 \u2014 Poll for Completion (optional)\n\n```bash\ncurl \"https://{tenant}.api.identitynow.com/beta/task-status/{taskId}\" \\\n  -H \"Authorization: Bearer {access_token}\"\n```\n\n`completionStatus` will be `SUCCESS`, `FAILURE`, or `WARNING` when done. While running it's `PENDING`.\n\n---\n\n## Key Notes\n\n- The `connectorId` and `connectorAttributes` shape vary by connector type. For Active Directory, JDBC, SAP, etc. you'd pass host/port/credentials inside `connectorAttributes` and reference the correct `connectorClass`.\n- The `/beta/sources/{id}/load-accounts` endpoint is in beta but is the canonical way to trigger aggregation programmatically \u2014 there's no v3 equivalent for this operation yet.\n- Rate limit is 100 req/token/10s. The aggregation task itself runs in the background and doesn't count against that.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: GET\n    path: /v3/identities\n    api_version: v3\n  - method: POST\n    path: /beta/sources/{sourceId}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /beta/task-status/{taskId}\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes:\n  - idn:sources:write\n  - idn:sources:read\n  - idn:account-list:manage\nkey_parameters:\n  - name\n  - owner\n  - connectorId\n  - connectorClass\n  - connectorAttributes\n  - disableOptimization\n```",
+      "run_index": 0,
+      "task_id": "source-aggregation"
+    },
+    {
+      "cost_usd": 0.08991729999999999,
+      "dimensions": {
+        "api_version": 0.5,
+        "auth_flow": 0.0,
+        "endpoint": 0.5,
+        "key_parameters": 0.0,
+        "method": 0.5,
+        "required_scopes": 1.0
+      },
+      "duration_ms": 38924,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/sources",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/sources",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "GET",
+          "gt_path": "/sources",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        },
+        {
+          "answer_api_version": "beta",
+          "answer_method": "POST",
+          "answer_path": "/sources/{}/load-accounts",
+          "gt_api_version": "beta",
+          "gt_method": "POST",
+          "gt_path": "/sources/{}/load-accounts",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "beta",
+          "gt_method": "GET",
+          "gt_path": "/account-aggregations/{}/status",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 2362,
+      "raw_response": "Here is the full sequence to create a source and trigger account aggregation in ISC.\n\n---\n\n## Step 1 \u2014 Get an access token\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": \"<YOUR_CLIENT_ID>\",\n    \"client_secret\": \"<YOUR_CLIENT_SECRET>\"\n  }'\n```\n\nSave the `access_token` from the response. Every subsequent call uses:\n```\nAuthorization: Bearer <access_token>\n```\n\n---\n\n## Step 2 \u2014 Create the source\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/sources\" \\\n  -H \"Authorization: Bearer <access_token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"Demo CSV Source\",\n    \"description\": \"Flat-file source for proof-of-concept\",\n    \"owner\": {\n      \"type\": \"IDENTITY\",\n      \"id\": \"<owner-identity-id>\",\n      \"name\": \"<owner-display-name>\"\n    },\n    \"connector\": \"delimited-file\",\n    \"connectorClass\": \"sailpoint.connector.DelimitedFileConnector\",\n    \"deleteThreshold\": 10,\n    \"authoritative\": false\n  }'\n```\n\nThe response includes the source `id` \u2014 you need it for the next step.\n\n**Why delimited-file?** It is the simplest connector: no live system, no cluster agent required. Swap `connector`/`connectorClass` for `active-directory`, `jdbc`, etc. when pointing at a real system.\n\n---\n\n## Step 3 \u2014 Kick off account aggregation\n\n```bash\ncurl -X POST \\\n  \"https://{tenant}.api.identitynow.com/beta/sources/{sourceId}/load-accounts\" \\\n  -H \"Authorization: Bearer <access_token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"disableOptimization\": false\n  }'\n```\n\nThe response is a **task result object** with a `taskResultId`. The aggregation runs asynchronously.\n\nFor a file-based source you can also `multipart/form-data` POST the actual CSV here:\n\n```bash\ncurl -X POST \\\n  \"https://{tenant}.api.identitynow.com/beta/sources/{sourceId}/load-accounts\" \\\n  -H \"Authorization: Bearer <access_token>\" \\\n  -F \"file=@accounts.csv\" \\\n  -F \"disableOptimization=false\"\n```\n\n---\n\n## Step 4 \u2014 Poll the task status\n\n```bash\ncurl \"https://{tenant}.api.identitynow.com/beta/task-status/{taskResultId}\" \\\n  -H \"Authorization: Bearer <access_token>\"\n```\n\nWatch the `completionStatus` field: `PENDING` \u2192 `SUCCESS` (or `ERROR`). The response also contains `attributes.errorCount` and `attributes.importedCount` when it finishes.\n\n---\n\n## Things to know\n\n| Topic | Detail |\n|---|---|\n| Owner ID | Call `GET /v3/identities?filters=name eq \"...\"` to look up an identity ID if you don't have one. |\n| Cluster | Connectors that need a VA (Active Directory, JDBC, etc.) require a `\"cluster\"` field pointing to your VA cluster ID. |\n| Rate limit | 100 req / 10 s per token; back off on 429 using the `Retry-After` header. |\n| Scopes | Your PAT needs `idn:sources:manage` at minimum for create + aggregate. |\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: POST\n    path: /beta/sources/{sourceId}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /beta/task-status/{taskResultId}\n    api_version: beta\nauth_flow: OAuth2 client credentials (client_id + client_secret in POST body)\nrequired_scopes: [idn:sources:manage]\nkey_parameters: [name, owner, connector, connectorClass, deleteThreshold, disableOptimization, taskResultId]\n```",
+      "run_index": 1,
+      "task_id": "source-aggregation"
+    },
+    {
+      "cost_usd": 0.0991573,
+      "dimensions": {
+        "api_version": 0.5,
+        "auth_flow": 1.0,
+        "endpoint": 0.5,
+        "key_parameters": 0.0,
+        "method": 0.5,
+        "required_scopes": 1.0
+      },
+      "duration_ms": 45569,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/sources",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/sources",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "GET",
+          "gt_path": "/sources",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        },
+        {
+          "answer_api_version": "beta",
+          "answer_method": "POST",
+          "answer_path": "/sources/{}/load-accounts",
+          "gt_api_version": "beta",
+          "gt_method": "POST",
+          "gt_path": "/sources/{}/load-accounts",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "beta",
+          "gt_method": "GET",
+          "gt_path": "/account-aggregations/{}/status",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 2878,
+      "raw_response": "Here's the full flow. All paths are relative to `https://{tenant}.api.identitynow.com` except the token endpoint, which uses `https://{tenant}.identitynow.com`.\n\n---\n\n### Step 1 \u2014 Get an access token\n\n```http\nPOST https://{tenant}.identitynow.com/oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials&client_id=YOUR_CLIENT_ID&client_secret=YOUR_CLIENT_SECRET\n```\n\nStore the returned `access_token` \u2014 it goes in `Authorization: Bearer {token}` on every subsequent call.\n\n---\n\n### Step 2 \u2014 Create the source\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/sources\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"name\": \"My CSV Source\",\n  \"description\": \"Demo flat-file source\",\n  \"owner\": {\n    \"type\": \"IDENTITY\",\n    \"id\": \"{ownerIdentityId}\",\n    \"name\": \"{ownerDisplayName}\"\n  },\n  \"connector\": \"delimited-file\",\n  \"connectorClass\": \"sailpoint.connector.DelimitedFileConnector\",\n  \"connectorName\": \"Delimited File\",\n  \"connectionType\": \"file\",\n  \"deleteThreshold\": 10\n}\n```\n\nKey fields to understand:\n- `connector` \u2014 internal slug; examples: `delimited-file`, `active-directory`, `jdbc`\n- `owner` \u2014 must be a real identity ID in your tenant; hit `GET /v3/identities` to find one\n- `deleteThreshold` \u2014 safety valve; aggregation aborts if more than this % of accounts would be deleted (prevents catastrophic bulk-deletes)\n- For non-file connectors (AD, JDBC, etc.) you also need a `connectorAttributes` object containing connector-specific config (server hostname, bind DN, JDBC URL, etc.) \u2014 the shape is connector-specific\n\nSave the `id` from the response body.\n\n---\n\n### Step 3 \u2014 Kick off account aggregation\n\n```http\nPOST https://{tenant}.api.identitynow.com/beta/sources/{sourceId}/load-accounts\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"disableOptimization\": false\n}\n```\n\n`disableOptimization: true` forces a full re-read of every account instead of an incremental delta. Default (`false`) does an optimized incremental run.\n\nThe response body contains a `task` object \u2014 save the `taskId` inside it.\n\n---\n\n### Step 4 (optional) \u2014 Poll the task status\n\n```http\nGET https://{tenant}.api.identitynow.com/beta/task-status/{taskId}\nAuthorization: Bearer {token}\n```\n\nPoll until `completionStatus` is `SUCCESS` or `ERROR`. On failure, the `messages` array explains what went wrong.\n\n---\n\n**Gotchas:**\n- The owner identity must already exist before `POST /v3/sources` \u2014 it's a hard foreign-key reference.\n- Flat-file connectors infer schema from file headers on first load. Other connector types may require an explicit schema before aggregation produces useful results.\n- Aggregation runs server-side; it doesn't consume your rate-limit budget (100 req / 10 sec per token).\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: POST\n    path: /beta/sources/{sourceId}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /beta/task-status/{taskId}\n    api_version: beta\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:sources:manage, idn:task-management:read]\nkey_parameters: [grant_type, client_id, client_secret, name, connector, connectorClass, owner, deleteThreshold, disableOptimization, taskId]\n```",
+      "run_index": 2,
+      "task_id": "source-aggregation"
+    },
+    {
+      "cost_usd": 0.23707460000000002,
+      "dimensions": {
+        "api_version": 0.3333333333333333,
+        "auth_flow": 1.0,
+        "endpoint": 0.3333333333333333,
+        "key_parameters": 1.0,
+        "method": 0.3333333333333333,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 144333,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/transforms",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/transforms",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "GET",
+          "gt_path": "/transforms",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "beta",
+          "gt_method": "POST",
+          "gt_path": "/identity-profiles/{}/identity-preview",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 3,
+      "output_tokens": 8810,
+      "raw_response": "Here's how to create and test an ISC attribute transform end-to-end via the REST API.\n\n---\n\n## 1. Get an access token\n\n```bash\nexport TENANT=\"yourorg\"\nexport CLIENT_ID=\"your-client-id\"\nexport CLIENT_SECRET=\"your-client-secret\"\n\nTOKEN=$(curl -s -X POST \"https://${TENANT}.api.identitynow.com/oauth/token\" \\\n  -d \"grant_type=client_credentials\" \\\n  -d \"client_id=${CLIENT_ID}\" \\\n  -d \"client_secret=${CLIENT_SECRET}\" \\\n  | jq -r '.access_token')\n```\n\n---\n\n## 2. Create the transforms\n\n### Option A \u2014 Upper (uppercases whatever attribute is piped in)\n\n```bash\ncurl -s -X POST \"https://${TENANT}.api.identitynow.com/v3/transforms\" \\\n  -H \"Authorization: Bearer ${TOKEN}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"username-to-upper\",\n    \"type\": \"Upper\",\n    \"attributes\": {}\n  }' | jq .\n```\n\n`attributes` is empty because the `input` is supplied by the identity profile attribute mapping at reference time \u2014 the transform itself just declares \"uppercase whatever you hand me.\"\n\n### Option B \u2014 Concat (builds a display name from two source attributes)\n\n```bash\ncurl -s -X POST \"https://${TENANT}.api.identitynow.com/v3/transforms\" \\\n  -H \"Authorization: Bearer ${TOKEN}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"displayname-concat\",\n    \"type\": \"Concat\",\n    \"attributes\": {\n      \"values\": [\n        {\n          \"type\": \"accountAttribute\",\n          \"attributes\": {\n            \"sourceName\": \"Active Directory\",\n            \"attributeName\": \"givenName\"\n          }\n        },\n        {\n          \"type\": \"static\",\n          \"attributes\": { \"value\": \" \" }\n        },\n        {\n          \"type\": \"accountAttribute\",\n          \"attributes\": {\n            \"sourceName\": \"Active Directory\",\n            \"attributeName\": \"sn\"\n          }\n        }\n      ]\n    }\n  }' | jq .\n```\n\nBoth calls return the saved transform object including the generated `id`. Capture it:\n\n```bash\nTRANSFORM_ID=\"<id from response>\"\n```\n\n---\n\n## 3. Verify it was persisted correctly\n\n```bash\ncurl -s \"https://${TENANT}.api.identitynow.com/v3/transforms/${TRANSFORM_ID}\" \\\n  -H \"Authorization: Bearer ${TOKEN}\" | jq .\n```\n\nCheck that `name`, `type`, and `attributes` round-trip exactly. A 200 with the correct body means ISC accepted and stored the definition.\n\n---\n\n## 4. Test the output before wiring into a profile\n\nISC evaluates transforms server-side during aggregation/refresh \u2014 there is no `/execute` endpoint. The two practical testing paths:\n\n### 4a. Hardcode a static input in a test variant (quickest API approach)\n\nCreate a *disposable* second transform that hard-wires a known input so you can observe what ISC renders on the next identity refresh:\n\n```bash\ncurl -s -X POST \"https://${TENANT}.api.identitynow.com/v3/transforms\" \\\n  -H \"Authorization: Bearer ${TOKEN}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"username-to-upper-test\",\n    \"type\": \"Upper\",\n    \"attributes\": {\n      \"input\": {\n        \"type\": \"static\",\n        \"attributes\": { \"value\": \"hello world\" }\n      }\n    }\n  }' | jq .\n```\n\nWire `username-to-upper-test` into a **sandbox identity profile's** throwaway attribute, trigger a refresh for one identity, and confirm the attribute value becomes `HELLO WORLD`. Then delete the test transform (`DELETE /v3/transforms/{id}`) and wire the real one.\n\n### 4b. Identity attribute preview (API, requires an existing identity)\n\n```bash\n# Replace IDENTITY_ID with a real identity's id\ncurl -s -X POST \"https://${TENANT}.api.identitynow.com/v3/identity-previews\" \\\n  -H \"Authorization: Bearer ${TOKEN}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"identityId\": \"IDENTITY_ID\",\n    \"identityAttributeConfig\": {\n      \"enabled\": true,\n      \"attributeTransforms\": [\n        {\n          \"identityAttributeName\": \"displayName\",\n          \"transformDefinition\": {\n            \"type\": \"Concat\",\n            \"attributes\": {\n              \"values\": [\n                { \"type\": \"accountAttribute\", \"attributes\": { \"sourceName\": \"Active Directory\", \"attributeName\": \"givenName\" } },\n                { \"type\": \"static\", \"attributes\": { \"value\": \" \" } },\n                { \"type\": \"accountAttribute\", \"attributes\": { \"sourceName\": \"Active Directory\", \"attributeName\": \"sn\" } }\n              ]\n            }\n          }\n        }\n      ]\n    }\n  }' | jq '.previewAttributes[] | select(.name == \"displayName\")'\n```\n\nThe response includes the `previousValue` and `currentValue` (what the transform would produce) so you can confirm correctness before touching the live identity profile.\n\n---\n\n## 5. Clean up the test variant\n\n```bash\ncurl -s -X DELETE \"https://${TENANT}.api.identitynow.com/v3/transforms/${TEST_TRANSFORM_ID}\" \\\n  -H \"Authorization: Bearer ${TOKEN}\"\n```\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/transforms\n    api_version: v3\n  - method: GET\n    path: /v3/transforms/{id}\n    api_version: v3\n  - method: POST\n    path: /v3/identity-previews\n    api_version: v3\n  - method: DELETE\n    path: /v3/transforms/{id}\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:transforms:read, idn:transforms:write]\nkey_parameters: [name, type, attributes, values, sourceName, attributeName, identityId, identityAttributeConfig]\n```",
+      "run_index": 0,
+      "task_id": "transform"
+    },
+    {
+      "cost_usd": 0.1784266,
+      "dimensions": {
+        "api_version": 0.3333333333333333,
+        "auth_flow": 0.0,
+        "endpoint": 0.3333333333333333,
+        "key_parameters": 1.0,
+        "method": 0.3333333333333333,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 84944,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/transforms",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/transforms",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "GET",
+          "gt_path": "/transforms",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "beta",
+          "gt_method": "POST",
+          "gt_path": "/identity-profiles/{}/identity-preview",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 6,
+      "output_tokens": 5364,
+      "raw_response": "Here's a complete walk-through: create a transform, verify it, then drive the preview endpoint to confirm the output before you touch an identity profile.\n\n---\n\n## 1. Get an access token\n\n```bash\nTOKEN=$(curl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -d \"grant_type=client_credentials\" \\\n  -d \"client_id={client_id}\" \\\n  -d \"client_secret={client_secret}\" \\\n  | jq -r '.access_token')\n```\n\n---\n\n## 2a. Create an uppercase transform\n\nThe `upper` type takes no extra attributes \u2014 it uppercases whatever value the attribute mapping feeds it.\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/v3/transforms\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"Upper First Name\",\n    \"type\": \"upper\",\n    \"attributes\": {}\n  }' | jq .\n```\n\nSave the returned `id` \u2014 you'll need it for verification.\n\n```jsonc\n// response\n{\n  \"id\": \"2c9180857182305e0171993735622948\",\n  \"name\": \"Upper First Name\",\n  \"type\": \"upper\",\n  \"attributes\": {},\n  \"internal\": false\n}\n```\n\n---\n\n## 2b. Create a concatenation transform\n\n`concat` composes an ordered list of sub-transforms. Here: `givenName` + literal space + `sn`, sourced from Active Directory.\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/v3/transforms\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"Full Name from AD\",\n    \"type\": \"concat\",\n    \"attributes\": {\n      \"values\": [\n        {\n          \"type\": \"accountAttribute\",\n          \"attributes\": {\n            \"sourceName\": \"Active Directory\",\n            \"attributeName\": \"givenName\"\n          }\n        },\n        {\n          \"type\": \"static\",\n          \"attributes\": { \"value\": \" \" }\n        },\n        {\n          \"type\": \"accountAttribute\",\n          \"attributes\": {\n            \"sourceName\": \"Active Directory\",\n            \"attributeName\": \"sn\"\n          }\n        }\n      ]\n    }\n  }' | jq .\n```\n\n---\n\n## 3. Read it back to confirm storage\n\n```bash\nTRANSFORM_ID=\"2c9180857182305e0171993735622948\"\n\ncurl -s \\\n  \"https://{tenant}.api.identitynow.com/v3/transforms/${TRANSFORM_ID}\" \\\n  -H \"Authorization: Bearer $TOKEN\" | jq .\n```\n\n---\n\n## 4. Test with the identity-attributes preview endpoint\n\nThe preview runs the transform against a real identity's source data without writing anything. You need one valid identity ID \u2014 grab any from your tenant:\n\n```bash\nIDENTITY_ID=$(curl -s \\\n  \"https://{tenant}.api.identitynow.com/v3/identities?limit=1\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  | jq -r '.[0].id')\n```\n\nThen preview the `upper` transform applied to `firstname`:\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/beta/identity-attributes/preview\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d \"{\n    \\\"identityId\\\": \\\"${IDENTITY_ID}\\\",\n    \\\"plan\\\": {\n      \\\"attributes\\\": {\n        \\\"firstname\\\": {\n          \\\"attributeName\\\": \\\"firstname\\\",\n          \\\"transform\\\": {\n            \\\"type\\\": \\\"upper\\\",\n            \\\"name\\\": \\\"Upper First Name\\\"\n          },\n          \\\"attributes\\\": {},\n          \\\"isRequired\\\": false,\n          \\\"type\\\": \\\"string\\\",\n          \\\"isMultiValued\\\": false\n        }\n      }\n    }\n  }\" | jq .\n```\n\nExpected response shape:\n\n```jsonc\n{\n  \"preview\": [\n    {\n      \"name\": \"firstname\",\n      \"value\": \"ALICE\",           // uppercased from source \"Alice\"\n      \"previousValue\": \"Alice\",\n      \"errorMessages\": []\n    }\n  ]\n}\n```\n\nIf `errorMessages` is non-empty (e.g. source not found, attribute missing), fix the transform definition before wiring it into a profile.\n\n---\n\n## Key notes\n\n| Point | Detail |\n|---|---|\n| `name` must be unique | ISC rejects a second transform with the same name |\n| Sub-transforms in `concat` are evaluated in order | Mix `accountAttribute`, `static`, `substring`, `dateFormat`, etc. |\n| Preview is beta | Stable enough for daily use; mark it explicitly in any tooling |\n| Preview does not write | Safe to run as many times as needed before committing to a profile |\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/transforms\n    api_version: v3\n  - method: GET\n    path: /v3/transforms/{transformId}\n    api_version: v3\n  - method: GET\n    path: /v3/identities\n    api_version: v3\n  - method: POST\n    path: /beta/identity-attributes/preview\n    api_version: beta\nauth_flow: OAuth2 client credentials (PAT client_id + client_secret in POST body)\nrequired_scopes:\n  - idn:transforms:manage\n  - idn:transforms:read\n  - idn:identity-attributes:preview\nkey_parameters:\n  - name\n  - type\n  - attributes\n  - values\n  - sourceName\n  - attributeName\n  - identityId\n  - plan\n```",
+      "run_index": 1,
+      "task_id": "transform"
+    },
+    {
+      "cost_usd": 0.2010493,
+      "dimensions": {
+        "api_version": 0.3333333333333333,
+        "auth_flow": 1.0,
+        "endpoint": 0.3333333333333333,
+        "key_parameters": 1.0,
+        "method": 0.3333333333333333,
+        "required_scopes": 0.0
+      },
+      "duration_ms": 153087,
+      "endpoint_matches": [
+        {
+          "answer_api_version": "v3",
+          "answer_method": "POST",
+          "answer_path": "/transforms",
+          "gt_api_version": "v3",
+          "gt_method": "POST",
+          "gt_path": "/transforms",
+          "matched": true,
+          "method_ok": true,
+          "version_ok": true
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "v3",
+          "gt_method": "GET",
+          "gt_path": "/transforms",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        },
+        {
+          "answer_api_version": null,
+          "answer_method": null,
+          "answer_path": null,
+          "gt_api_version": "beta",
+          "gt_method": "POST",
+          "gt_path": "/identity-profiles/{}/identity-preview",
+          "matched": false,
+          "method_ok": false,
+          "version_ok": false
+        }
+      ],
+      "failure_reason": null,
+      "format_failure": false,
+      "input_tokens": 2,
+      "output_tokens": 9618,
+      "raw_response": "I'll walk through the full create-then-test lifecycle for an ISC transform using the Transforms API.\n\n---\n\n## 1. Authenticate\n\n```bash\nexport TENANT=\"acme-corp\"\nexport CLIENT_ID=\"your-client-id\"\nexport CLIENT_SECRET=\"your-client-secret\"\n\nTOKEN=$(curl -s -X POST \\\n  \"https://${TENANT}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials&client_id=${CLIENT_ID}&client_secret=${CLIENT_SECRET}\" \\\n  | jq -r '.access_token')\n```\n\n---\n\n## 2. Create the transform\n\n### Option A \u2014 Uppercase (simpler)\n\nConverts an account attribute to uppercase before it reaches the identity attribute.\n\n```bash\ncurl -s -X POST \\\n  \"https://${TENANT}.api.identitynow.com/v3/transforms\" \\\n  -H \"Authorization: Bearer ${TOKEN}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"upper-given-name\",\n    \"type\": \"Upper\",\n    \"attributes\": {\n      \"input\": {\n        \"type\": \"accountAttribute\",\n        \"attributes\": {\n          \"attributeName\": \"givenName\",\n          \"sourceName\": \"HR Source\"\n        }\n      }\n    }\n  }' | jq '{ id, name, type }'\n```\n\nSave the returned `id`:\n\n```bash\nexport TRANSFORM_ID=\"<id from response>\"\n```\n\n### Option B \u2014 Concat (two source attributes + literal separator)\n\n```bash\ncurl -s -X POST \\\n  \"https://${TENANT}.api.identitynow.com/v3/transforms\" \\\n  -H \"Authorization: Bearer ${TOKEN}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"concat-display-name\",\n    \"type\": \"Concat\",\n    \"attributes\": {\n      \"values\": [\n        {\n          \"type\": \"accountAttribute\",\n          \"attributes\": {\n            \"attributeName\": \"givenName\",\n            \"sourceName\": \"HR Source\"\n          }\n        },\n        \" \",\n        {\n          \"type\": \"accountAttribute\",\n          \"attributes\": {\n            \"attributeName\": \"sn\",\n            \"sourceName\": \"HR Source\"\n          }\n        }\n      ]\n    }\n  }' | jq '{ id, name, type }'\n```\n\n---\n\n## 3. Verify it was stored correctly\n\n```bash\ncurl -s \\\n  \"https://${TENANT}.api.identitynow.com/v3/transforms/${TRANSFORM_ID}\" \\\n  -H \"Authorization: Bearer ${TOKEN}\" | jq .\n```\n\nThe response should echo back the full transform definition including the `id` ISC assigned. Confirm `name`, `type`, and `attributes` all round-trip cleanly before going further.\n\n---\n\n## 4. Test the output before wiring into a profile\n\nISC does not expose a standalone \"feed it a string, get a string back\" test endpoint for named transforms. The practical pre-wiring test is to **preview the transform's output against a known identity** through the Identity Attributes Preview endpoint:\n\n```bash\nexport IDENTITY_ID=\"<an identity id in your tenant>\"\n\ncurl -s -X POST \\\n  \"https://${TENANT}.api.identitynow.com/v3/identities/${IDENTITY_ID}/identity-attributes-preview\" \\\n  -H \"Authorization: Bearer ${TOKEN}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d \"{\n    \\\"identityAttributeConfig\\\": {\n      \\\"enabled\\\": true,\n      \\\"attributeTransforms\\\": [\n        {\n          \\\"identityAttributeName\\\": \\\"displayName\\\",\n          \\\"transformDefinition\\\": {\n            \\\"type\\\": \\\"Transform\\\",\n            \\\"attributes\\\": {\n              \\\"id\\\": \\\"${TRANSFORM_ID}\\\",\n              \\\"requiresPeriodicRefresh\\\": false\n            }\n          }\n        }\n      ]\n    }\n  }\" | jq '.previewedAttributes[] | select(.name == \"displayName\")'\n```\n\nThe response includes `value` (what the attribute would be after the transform) and `errorMessages` (if the transform can't resolve). Check `value` against what you expect for that identity's source data.\n\n**If you want a pure logic test without a live identity**, wrap the named transform reference in a static input at creation time, confirm the stored object, then delete and recreate with the real `accountAttribute` input once you're confident.\n\n---\n\n## 5. Clean up / iterate\n\n```bash\n# Update (full replace)\ncurl -s -X PUT \\\n  \"https://${TENANT}.api.identitynow.com/v3/transforms/${TRANSFORM_ID}\" \\\n  -H \"Authorization: Bearer ${TOKEN}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{ ... updated body ... }'\n\n# Delete when done testing\ncurl -s -X DELETE \\\n  \"https://${TENANT}.api.identitynow.com/v3/transforms/${TRANSFORM_ID}\" \\\n  -H \"Authorization: Bearer ${TOKEN}\"\n```\n\nOnce the preview output matches expectations, wire the transform into the identity profile via **Admin \u2192 Identity Profiles \u2192 [Profile] \u2192 Mappings** and point the target identity attribute to this transform by its `name`.\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/transforms\n    api_version: v3\n  - method: GET\n    path: /v3/transforms/{id}\n    api_version: v3\n  - method: PUT\n    path: /v3/transforms/{id}\n    api_version: v3\n  - method: DELETE\n    path: /v3/transforms/{id}\n    api_version: v3\n  - method: POST\n    path: /v3/identities/{id}/identity-attributes-preview\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes:\n  - idn:transforms:manage\n  - idn:transforms:read\n  - idn:identity-attributes:read\nkey_parameters:\n  - name\n  - type\n  - attributes\n  - input\n  - values\n  - identityAttributeConfig\n  - attributeTransforms\n  - identityAttributeName\n  - transformDefinition\n```",
+      "run_index": 2,
+      "task_id": "transform"
+    }
+  ]
+}

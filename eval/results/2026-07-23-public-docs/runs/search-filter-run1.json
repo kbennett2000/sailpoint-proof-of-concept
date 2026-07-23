@@ -1,0 +1,32 @@
+{
+  "task_id": "search-filter",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.0,
+    "method": 0.0,
+    "api_version": 0.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1347,
+  "cost_usd": 0.16375630000000002,
+  "duration_ms": 26015,
+  "raw_response": "To search for all identities in the Engineering department, use the Search API with a POST request targeting the `identities` index and a department query:\n\n```http\nPOST https://{tenant}.api.identitynow.com/search/v1\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:Engineering\"\n  },\n  \"sort\": [\"id\"]\n}\n```\n\n**Notes:**\n\n- The default search limit is 10,000 results. Add `?limit=250&count=true` as query parameters if you want a smaller page size and the total count in the `X-Total-Count` response header.\n- If there are more than 10,000 Engineering identities, use `searchAfter` with the last returned `id` to page beyond that limit (as shown in the standard collection parameters docs).\n- The `sort` field is required when using `searchAfter` pagination; including it from the start makes adding pagination straightforward.\n- Obtain `{access_token}` first via a client credentials token request to `POST https://{tenant}.api.identitynow.com/oauth/token` using your PAT's `client_id` and `client_secret`.\n\n**With pagination from the start:**\n\n```http\nPOST https://{tenant}.api.identitynow.com/search/v1?limit=250&count=true\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:Engineering\"\n  },\n  \"sort\": [\"id\"]\n}\n```\n\nTo fetch the next page, take the `id` from the last record and pass it in `searchAfter`:\n\n```json\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:Engineering\"\n  },\n  \"sort\": [\"id\"],\n  \"searchAfter\": [\"2c9180835d38ca0c015d606b50851b1e\"]\n}\n```\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /search/v1\n    api_version: search/v1\nauth_flow: OAuth2 bearer token\nrequired_scopes: []\nkey_parameters: [indices, query, sort, searchAfter, limit, count]\n```"
+}

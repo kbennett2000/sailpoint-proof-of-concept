@@ -15,9 +15,10 @@ from .answer_block import AnswerSummary, Endpoint
 # The six ADR-0002 dimensions.
 DIMENSIONS = ("endpoint", "method", "api_version", "auth_flow", "required_scopes", "key_parameters")
 
-# A leading path segment that is a version marker (stripped before path compare).
+# A path segment that is a version marker (stripped anywhere before path compare, so
+# `/v3/search` and the newer per-service `/search/v1` both reduce to the resource `search`;
+# the v3-vs-v1 difference is captured by the api_version dimension, not the path dimension).
 _VERSION_SEG_RE = re.compile(r"^(v\d+|beta|oauth|v20\d\d)$", re.IGNORECASE)
-_SEMVER_SEG_RE = re.compile(r"^v\d+$", re.IGNORECASE)
 _BRACE_SEG_RE = re.compile(r"^\{.*\}$")
 
 
@@ -46,12 +47,9 @@ def normalize_path(path: str | None) -> list[str]:
         p = "/" + p.split("/", 1)[1]
     # strip query string / fragment
     p = p.split("?", 1)[0].split("#", 1)[0]
-    segments = [s for s in p.split("/") if s != ""]
-    # strip a leading version segment, or a `<service>/v1` version pair
-    if segments and _VERSION_SEG_RE.match(segments[0]):
-        segments = segments[1:]
-    elif len(segments) >= 2 and _SEMVER_SEG_RE.match(segments[1]):
-        segments = segments[2:]
+    # drop version-marker segments wherever they appear (leading /v3, /beta, /oauth,
+    # or a trailing per-service /v1), leaving the resource path for comparison
+    segments = [s for s in p.split("/") if s != "" and not _VERSION_SEG_RE.match(s)]
     out: list[str] = []
     for seg in segments:
         seg = seg.strip()
@@ -67,14 +65,45 @@ def normalize_version(version: str | None) -> str:
     return (version or "").strip().lstrip("/").lower()
 
 
-def canonical_auth_flow(text: str | None) -> str:
-    """Map free-text auth prose to a small enum (ADR-0004)."""
-    t = (text or "").lower()
-    if "client-credentials" in t or "client_credentials" in t:
-        return "oauth2-client-credentials"
+def _auth_concepts(text: str | None) -> set[str]:
+    """The set of auth concepts a string mentions, separator-insensitive.
+
+    'client credentials', 'client-credentials', 'client_credentials' all count as the
+    client-credentials grant; 'bearer' counts as a bearer token.
+    """
+    t = (text or "").lower().replace("-", " ").replace("_", " ")
+    concepts: set[str] = set()
+    if "client credentials" in t:
+        concepts.add("client-credentials")
     if "bearer" in t:
+        concepts.add("bearer")
+    return concepts
+
+
+def canonical_auth_flow(text: str | None) -> str:
+    """A single display label for an auth string (client-credentials is the more specific)."""
+    c = _auth_concepts(text)
+    if "client-credentials" in c:
+        return "oauth2-client-credentials"
+    if "bearer" in c:
         return "bearer-token"
     return "unknown"
+
+
+def auth_flow_matches(gt_text: str | None, answer_text: str | None) -> bool:
+    """True if the answer contains the ground truth's PRIMARY auth concept.
+
+    Ground-truth prose can mention both concepts (the grant task describes obtaining a JWT
+    *bearer* token via *client-credentials*), so we pick the more specific present concept as
+    the requirement: client-credentials for the token-grant task, bearer for the per-call tasks.
+    The answer matches if it names that concept — an answer that additionally mentions the
+    other concept (e.g. "client credentials bearer token") still matches.
+    """
+    gt = _auth_concepts(gt_text)
+    if not gt:
+        return canonical_auth_flow(gt_text) == canonical_auth_flow(answer_text)
+    required = "client-credentials" if "client-credentials" in gt else "bearer"
+    return required in _auth_concepts(answer_text)
 
 
 def bare_scope(scope: str | None) -> str:
@@ -183,12 +212,13 @@ def score_task(task: dict, answer: AnswerSummary) -> TaskScore:
         f"{sum(1 for r in records if r['version_ok'])}/{total} api_versions correct",
     )
 
-    # --- auth_flow (canonical enum match) -----------------------------------
+    # --- auth_flow (concept containment; ADR-0004) --------------------------
     gt_auth = canonical_auth_flow(gt.get("auth_flow"))
     ans_auth = canonical_auth_flow(answer.auth_flow)
+    matched = auth_flow_matches(gt.get("auth_flow"), answer.auth_flow)
     result.dimensions["auth_flow"] = DimensionScore(
-        "auth_flow", 1.0 if gt_auth == ans_auth else 0.0,
-        f"expected {gt_auth}, got {ans_auth}",
+        "auth_flow", 1.0 if matched else 0.0,
+        f"required {gt_auth}, got {ans_auth}",
     )
 
     # --- required_scopes (any-of overlap; ADR-0004 judgment call) -----------

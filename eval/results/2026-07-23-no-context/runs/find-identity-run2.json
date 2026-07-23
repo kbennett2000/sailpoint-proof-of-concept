@@ -1,0 +1,43 @@
+{
+  "task_id": "find-identity",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/search",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/public-identities",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1470,
+  "cost_usd": 0.0759893,
+  "duration_ms": 25510,
+  "raw_response": "There are two approaches depending on how precise you need to be.\n\n## Option 1 \u2014 Identity List with a Filter (simplest)\n\n`GET /v3/identities` accepts a `filters` query parameter using SailPoint's filter language:\n\n```http\nGET https://{tenant}.api.identitynow.com/v3/identities?filters=email%20eq%20%22jane.doe%40example.com%22\nAuthorization: Bearer <access_token>\n```\n\nDecoded filter: `email eq \"jane.doe@example.com\"`\n\n**Python example:**\n\n```python\nimport requests\n\ntenant = \"your-org\"\ntoken  = \"<access_token>\"\n\nresp = requests.get(\n    f\"https://{tenant}.api.identitynow.com/v3/identities\",\n    headers={\"Authorization\": f\"Bearer {token}\"},\n    params={\"filters\": 'email eq \"jane.doe@example.com\"'},\n)\nresp.raise_for_status()\nidentities = resp.json()   # list \u2014 should be 0 or 1 items for a unique email\n```\n\n`email` is a first-class field on the identity object. For other profile attributes stored in the `attributes` map (e.g. a custom `department` field) the filter syntax is:\n\n```\nattributes.department eq \"Engineering\"\n```\n\n## Option 2 \u2014 Search API (more powerful, needed for deep attribute queries)\n\n`POST /v3/search` lets you query across all indices with Elasticsearch-style expressions:\n\n```python\nresp = requests.post(\n    f\"https://{tenant}.api.identitynow.com/v3/search\",\n    headers={\n        \"Authorization\": f\"Bearer {token}\",\n        \"Content-Type\": \"application/json\",\n    },\n    json={\n        \"indices\": [\"identities\"],\n        \"query\": {\n            \"query\": \"attributes.email:\\\"jane.doe@example.com\\\"\"\n        },\n    },\n)\n```\n\nUse the Search API when you need fuzzy matching, cross-index joins, or sorting/aggregation. For a simple exact-match lookup by email, Option 1 is less overhead.\n\n---\n\n**Getting the token first (client credentials):**\n\n```python\ntoken_resp = requests.post(\n    f\"https://{tenant}.api.identitynow.com/oauth/token\",\n    data={\n        \"grant_type\": \"client_credentials\",\n        \"client_id\": CLIENT_ID,       # from environment, never hard-coded\n        \"client_secret\": CLIENT_SECRET,\n    },\n)\ntoken = token_resp.json()[\"access_token\"]\n```\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /v3/identities\n    api_version: v3\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:identity:read]\nkey_parameters: [filters, indices, query]\n```"
+}

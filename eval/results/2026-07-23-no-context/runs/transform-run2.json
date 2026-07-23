@@ -1,0 +1,54 @@
+{
+  "task_id": "transform",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.3333333333333333,
+    "method": 0.3333333333333333,
+    "api_version": 0.3333333333333333,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/transforms",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/transforms",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/transforms",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/identity-profiles/{}/identity-preview",
+      "gt_api_version": "beta",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 9618,
+  "cost_usd": 0.2010493,
+  "duration_ms": 153087,
+  "raw_response": "I'll walk through the full create-then-test lifecycle for an ISC transform using the Transforms API.\n\n---\n\n## 1. Authenticate\n\n```bash\nexport TENANT=\"acme-corp\"\nexport CLIENT_ID=\"your-client-id\"\nexport CLIENT_SECRET=\"your-client-secret\"\n\nTOKEN=$(curl -s -X POST \\\n  \"https://${TENANT}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials&client_id=${CLIENT_ID}&client_secret=${CLIENT_SECRET}\" \\\n  | jq -r '.access_token')\n```\n\n---\n\n## 2. Create the transform\n\n### Option A \u2014 Uppercase (simpler)\n\nConverts an account attribute to uppercase before it reaches the identity attribute.\n\n```bash\ncurl -s -X POST \\\n  \"https://${TENANT}.api.identitynow.com/v3/transforms\" \\\n  -H \"Authorization: Bearer ${TOKEN}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"upper-given-name\",\n    \"type\": \"Upper\",\n    \"attributes\": {\n      \"input\": {\n        \"type\": \"accountAttribute\",\n        \"attributes\": {\n          \"attributeName\": \"givenName\",\n          \"sourceName\": \"HR Source\"\n        }\n      }\n    }\n  }' | jq '{ id, name, type }'\n```\n\nSave the returned `id`:\n\n```bash\nexport TRANSFORM_ID=\"<id from response>\"\n```\n\n### Option B \u2014 Concat (two source attributes + literal separator)\n\n```bash\ncurl -s -X POST \\\n  \"https://${TENANT}.api.identitynow.com/v3/transforms\" \\\n  -H \"Authorization: Bearer ${TOKEN}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"concat-display-name\",\n    \"type\": \"Concat\",\n    \"attributes\": {\n      \"values\": [\n        {\n          \"type\": \"accountAttribute\",\n          \"attributes\": {\n            \"attributeName\": \"givenName\",\n            \"sourceName\": \"HR Source\"\n          }\n        },\n        \" \",\n        {\n          \"type\": \"accountAttribute\",\n          \"attributes\": {\n            \"attributeName\": \"sn\",\n            \"sourceName\": \"HR Source\"\n          }\n        }\n      ]\n    }\n  }' | jq '{ id, name, type }'\n```\n\n---\n\n## 3. Verify it was stored correctly\n\n```bash\ncurl -s \\\n  \"https://${TENANT}.api.identitynow.com/v3/transforms/${TRANSFORM_ID}\" \\\n  -H \"Authorization: Bearer ${TOKEN}\" | jq .\n```\n\nThe response should echo back the full transform definition including the `id` ISC assigned. Confirm `name`, `type`, and `attributes` all round-trip cleanly before going further.\n\n---\n\n## 4. Test the output before wiring into a profile\n\nISC does not expose a standalone \"feed it a string, get a string back\" test endpoint for named transforms. The practical pre-wiring test is to **preview the transform's output against a known identity** through the Identity Attributes Preview endpoint:\n\n```bash\nexport IDENTITY_ID=\"<an identity id in your tenant>\"\n\ncurl -s -X POST \\\n  \"https://${TENANT}.api.identitynow.com/v3/identities/${IDENTITY_ID}/identity-attributes-preview\" \\\n  -H \"Authorization: Bearer ${TOKEN}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d \"{\n    \\\"identityAttributeConfig\\\": {\n      \\\"enabled\\\": true,\n      \\\"attributeTransforms\\\": [\n        {\n          \\\"identityAttributeName\\\": \\\"displayName\\\",\n          \\\"transformDefinition\\\": {\n            \\\"type\\\": \\\"Transform\\\",\n            \\\"attributes\\\": {\n              \\\"id\\\": \\\"${TRANSFORM_ID}\\\",\n              \\\"requiresPeriodicRefresh\\\": false\n            }\n          }\n        }\n      ]\n    }\n  }\" | jq '.previewedAttributes[] | select(.name == \"displayName\")'\n```\n\nThe response includes `value` (what the attribute would be after the transform) and `errorMessages` (if the transform can't resolve). Check `value` against what you expect for that identity's source data.\n\n**If you want a pure logic test without a live identity**, wrap the named transform reference in a static input at creation time, confirm the stored object, then delete and recreate with the real `accountAttribute` input once you're confident.\n\n---\n\n## 5. Clean up / iterate\n\n```bash\n# Update (full replace)\ncurl -s -X PUT \\\n  \"https://${TENANT}.api.identitynow.com/v3/transforms/${TRANSFORM_ID}\" \\\n  -H \"Authorization: Bearer ${TOKEN}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{ ... updated body ... }'\n\n# Delete when done testing\ncurl -s -X DELETE \\\n  \"https://${TENANT}.api.identitynow.com/v3/transforms/${TRANSFORM_ID}\" \\\n  -H \"Authorization: Bearer ${TOKEN}\"\n```\n\nOnce the preview output matches expectations, wire the transform into the identity profile via **Admin \u2192 Identity Profiles \u2192 [Profile] \u2192 Mappings** and point the target identity attribute to this transform by its `name`.\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/transforms\n    api_version: v3\n  - method: GET\n    path: /v3/transforms/{id}\n    api_version: v3\n  - method: PUT\n    path: /v3/transforms/{id}\n    api_version: v3\n  - method: DELETE\n    path: /v3/transforms/{id}\n    api_version: v3\n  - method: POST\n    path: /v3/identities/{id}/identity-attributes-preview\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes:\n  - idn:transforms:manage\n  - idn:transforms:read\n  - idn:identity-attributes:read\nkey_parameters:\n  - name\n  - type\n  - attributes\n  - input\n  - values\n  - identityAttributeConfig\n  - attributeTransforms\n  - identityAttributeName\n  - transformDefinition\n```"
+}
