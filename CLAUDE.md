@@ -116,7 +116,18 @@ message, or code comment. Before every push, verify with
   find-identity (was 40%). Also added a **model-pin guard** (a cli run refuses to start unpinned) after
   a first attempt accidentally ran on the session-default `claude-opus-4-8`. Report
   `eval/results/comparison-sterile-2026-07-23.md` (with a cycle-6 delta table).
-- Next: **packaging** — no further build cycles planned. (The auth golden path remains blocked on a live
-  ISC tenant; not scheduled.)
+- Cycle 8 (repo docs — final): complete. Docs-only cycle; no code, eval, or runs changed. The repo is
+  now the audited artifact, so its own docs practice the assessment's standards (lab-notebook tone,
+  every claim linked to an artifact). Full README rewrite (finding-first: sterile 73/68/93 table above
+  the fold, the four mechanisms each evidence-linked, method-and-integrity section listing the three
+  self-caught flaws); new `AUDIT.md` (copy-pasteable reproduction path — test suites, `rebuild-report`
+  from committed transcripts, canary inspection, `fetch-spec` byte-for-byte spec-pin check, optional
+  live re-run); `eval/results/README.md` and `docs/adr/README.md` signposts (canonical-vs-superseded
+  unmistakable; ADR index reads as the decision story); `LICENSE` added (MIT, Twelve Rocks LLC; vendored
+  spec stays under SailPoint's own MIT/PROVENANCE). AUDIT.md commands all verified to reproduce
+  (eval/tests 82, mcp-server 64, validate exit 0, `fetch-spec` clean vendored diff; `rebuild-report`
+  reproduces every score exactly, dropping only run-provenance metadata). No new claims introduced.
 
-Update this section at the end of every cycle.
+**Assessment complete (v1).** No further build cycles are planned; packaging/distribution is external
+to this repo. The auth golden path remains blocked on a live ISC tenant and is not scheduled. Update
+this section if work resumes.
