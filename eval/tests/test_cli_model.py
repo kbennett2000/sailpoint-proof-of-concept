@@ -1,7 +1,7 @@
 """Tests for the Claude-CLI transport parsing (eval/harness/model.py).
 
-The subprocess is mocked — no real CLI calls. Verifies JSON parsing, primary-model
-extraction from modelUsage, and error handling.
+The subprocess is mocked — no real CLI calls. Verifies stream-json parsing (result text, usage,
+model, and tool_use capture) and the per-condition tool policy in the command (ADR-0008).
 """
 import json
 import subprocess
@@ -9,68 +9,111 @@ import subprocess
 import pytest
 
 from eval.harness import model as model_mod
-from eval.harness.model import ClaudeCliModel, ModelError
+from eval.harness.model import CliPolicy, ClaudeCliModel, ModelError, deny_all_policy
 
 
-def _fake_run(payload):
+def _stream(*events) -> str:
+    return "\n".join(json.dumps(e) for e in events) + "\n"
+
+
+def _assistant(model="claude-sonnet-4-6", *, text=None, tool=None):
+    content = []
+    if text is not None:
+        content.append({"type": "text", "text": text})
+    if tool is not None:
+        content.append({"type": "tool_use", "name": tool, "input": {}})
+    return {"type": "assistant", "message": {"model": model, "content": content}}
+
+
+def _result(text="the answer", **kw):
+    base = {"type": "result", "is_error": False, "result": text,
+            "total_cost_usd": 0.0321, "duration_ms": 4200,
+            "usage": {"input_tokens": 100, "output_tokens": 50}}
+    base.update(kw)
+    return base
+
+
+def _fake_run(stdout):
     def run(cmd, input=None, capture_output=True, text=True, timeout=None):
-        return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(payload), stderr="")
+        run.cmd = cmd
+        return subprocess.CompletedProcess(cmd, 0, stdout=stdout, stderr="")
     return run
 
 
 @pytest.fixture(autouse=True)
 def _on_path(monkeypatch):
-    # pretend the CLI exists regardless of the test host
     monkeypatch.setattr(model_mod.shutil, "which", lambda name: "/usr/bin/claude")
 
 
-def test_parses_result_usage_and_primary_model(monkeypatch):
-    payload = {
-        "is_error": False,
-        "result": "the answer",
-        "total_cost_usd": 0.0321,
-        "duration_ms": 4200,
-        "usage": {"input_tokens": 100, "output_tokens": 50},
-        "modelUsage": {
-            "claude-haiku-4-5-20251001": {"outputTokens": 3},
-            "claude-sonnet-4-6": {"outputTokens": 55},
-        },
-    }
-    monkeypatch.setattr(model_mod.subprocess, "run", _fake_run(payload))
-    m = ClaudeCliModel("claude-sonnet-4-6")
-    resp = m.complete([{"role": "user", "content": "hi"}])
+def test_parses_result_usage_and_model(monkeypatch):
+    stdout = _stream(_assistant(text="the answer"), _result())
+    monkeypatch.setattr(model_mod.subprocess, "run", _fake_run(stdout))
+    resp = ClaudeCliModel("claude-sonnet-4-6").complete([{"role": "user", "content": "hi"}])
     assert resp.text == "the answer"
     assert resp.input_tokens == 100 and resp.output_tokens == 50
     assert resp.cost_usd == 0.0321
-    assert resp.model_reported == "claude-sonnet-4-6"  # picked over the tiny haiku usage
+    assert resp.model_reported == "claude-sonnet-4-6"
+    assert resp.tool_uses == []
+
+
+def test_captures_tool_uses(monkeypatch):
+    stdout = _stream(
+        _assistant(tool="ToolSearch"),
+        _assistant(tool="mcp__sailpoint__get_scopes"),
+        _assistant(text="done"),
+        _result(text="done"),
+    )
+    monkeypatch.setattr(model_mod.subprocess, "run", _fake_run(stdout))
+    resp = ClaudeCliModel("m").complete([{"role": "user", "content": "hi"}])
+    names = [t["name"] for t in resp.tool_uses]
+    assert names == ["ToolSearch", "mcp__sailpoint__get_scopes"]
 
 
 def test_is_error_raises(monkeypatch):
-    payload = {"is_error": True, "result": "quota exceeded"}
-    monkeypatch.setattr(model_mod.subprocess, "run", _fake_run(payload))
-    m = ClaudeCliModel(max_retries=1)
+    stdout = _stream(_result(text="quota exceeded", is_error=True))
+    monkeypatch.setattr(model_mod.subprocess, "run", _fake_run(stdout))
     with pytest.raises(ModelError):
-        m.complete([{"role": "user", "content": "hi"}])
+        ClaudeCliModel(max_retries=1).complete([{"role": "user", "content": "hi"}])
+
+
+def test_no_result_event_raises(monkeypatch):
+    stdout = _stream(_assistant(text="partial"))  # stream truncated before the result line
+    monkeypatch.setattr(model_mod.subprocess, "run", _fake_run(stdout))
+    with pytest.raises(ModelError):
+        ClaudeCliModel(max_retries=1).complete([{"role": "user", "content": "hi"}])
 
 
 def test_nonzero_exit_raises(monkeypatch):
     def run(cmd, input=None, capture_output=True, text=True, timeout=None):
         return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="boom")
     monkeypatch.setattr(model_mod.subprocess, "run", run)
-    m = ClaudeCliModel(max_retries=1)
     with pytest.raises(ModelError):
-        m.complete([{"role": "user", "content": "hi"}])
+        ClaudeCliModel(max_retries=1).complete([{"role": "user", "content": "hi"}])
 
 
-def test_disallowed_tools_in_command(monkeypatch):
-    captured = {}
+def test_command_uses_stream_json_and_deny_all(monkeypatch):
+    fake = _fake_run(_stream(_result()))
+    monkeypatch.setattr(model_mod.subprocess, "run", fake)
+    ClaudeCliModel("m").complete([{"role": "user", "content": "hi"}], policy=deny_all_policy())
+    cmd = " ".join(fake.cmd)
+    assert "--output-format stream-json" in cmd and "--verbose" in cmd
+    assert "--disallowedTools" in cmd
+    assert "WebFetch" in cmd and "ToolSearch" in cmd  # deny-all includes discovery tool
+    assert "--mcp-config" not in cmd and "--allowedTools" not in cmd
 
-    def run(cmd, input=None, capture_output=True, text=True, timeout=None):
-        captured["cmd"] = cmd
-        return subprocess.CompletedProcess(cmd, 0,
-            stdout=json.dumps({"result": "ok", "modelUsage": {}}), stderr="")
 
-    monkeypatch.setattr(model_mod.subprocess, "run", run)
-    ClaudeCliModel("m").complete([{"role": "user", "content": "hi"}])
-    assert "--disallowed-tools" in captured["cmd"]
-    assert "WebSearch" in captured["cmd"] and "WebFetch" in captured["cmd"]
+def test_command_mcp_policy(monkeypatch):
+    fake = _fake_run(_stream(_result()))
+    monkeypatch.setattr(model_mod.subprocess, "run", fake)
+    policy = CliPolicy(
+        disallowed_tools=["Bash", "WebFetch"],
+        allowed_tools=["mcp__sailpoint__*", "ToolSearch"],
+        mcp_config="/repo/.mcp.json", strict_mcp=True, permission_mode="bypassPermissions",
+    )
+    ClaudeCliModel("m").complete([{"role": "user", "content": "hi"}], policy=policy)
+    cmd = fake.cmd
+    joined = " ".join(cmd)
+    assert "--allowedTools" in cmd and "mcp__sailpoint__*,ToolSearch" in joined
+    assert "--mcp-config" in cmd and "/repo/.mcp.json" in cmd
+    assert "--strict-mcp-config" in cmd
+    assert "bypassPermissions" in cmd

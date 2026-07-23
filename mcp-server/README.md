@@ -40,21 +40,40 @@ python -m isc_spec_context scopes searchPost
 python -m isc_spec_context auth-guide
 ```
 
-Run the actual MCP stdio server (this step needs the SDK — `pip install -r mcp-server/requirements.txt`):
+Run the actual MCP stdio server (this step needs the `mcp` SDK). The portable way — no committed
+venv, `uv` resolves the deps per spawn:
 
 ```bash
-python -m isc_spec_context.server      # or:  python -m isc_spec_context serve
+uv run --with mcp --with PyYAML --directory mcp-server python -m isc_spec_context.server
 ```
 
-Wire it into a client (e.g. Claude Desktop / any MCP client) as a stdio server:
+Wire it into a client (Claude Code, Claude Desktop, any MCP client) as a stdio server. The repo ships
+a ready **`.mcp.json`** at the root that does exactly this — the server is named `sailpoint`, so its
+tools appear as `mcp__sailpoint__<tool>`:
 
 ```json
 {
   "mcpServers": {
-    "sailpoint-isc": { "command": "python", "args": ["-m", "isc_spec_context.server"] }
+    "sailpoint": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--with", "mcp", "--with", "PyYAML",
+               "--directory", "mcp-server", "python", "-m", "isc_spec_context.server"]
+    }
   }
 }
 ```
+
+For Claude Code specifically:
+
+```bash
+claude mcp add sailpoint -- uv run --with mcp --with PyYAML --directory mcp-server python -m isc_spec_context.server
+# or point at the committed config:  claude --mcp-config .mcp.json --strict-mcp-config ...
+```
+
+This is verified working end-to-end: in cycle 6 the eval harness drove `claude -p` with
+`--mcp-config .mcp.json --strict-mcp-config --allowedTools "mcp__sailpoint__*"` and the model called
+the tools live (ADR-0008).
 
 ## The four tools
 

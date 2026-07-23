@@ -16,7 +16,7 @@ ground_truth:
       operation_id: listTransforms
       spec_ref: { file: idn/v3/paths/transforms.yaml, operation_id: listTransforms }
     - method: POST
-      path: /beta/identity-profiles/{identity-profile-id}/identity-preview
+      path: /beta/identity-profiles/identity-preview
       api_version: beta
       operation_id: showGenerateIdentityPreview
       spec_ref: { file: idn/beta/paths/identity-profiles-identity-preview.yaml, operation_id: showGenerateIdentityPreview }

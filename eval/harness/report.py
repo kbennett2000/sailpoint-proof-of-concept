@@ -100,6 +100,13 @@ def render_summary_md(agg: dict, metadata: dict) -> str:
     if metadata.get("total_cost_usd") is not None and metadata.get("provider") not in (None, "mock"):
         lines.append(f"- **subscription cost (USD, as reported by CLI):** "
                      f"{metadata.get('total_cost_usd')}")
+    tds = metadata.get("tool_discipline_summary")
+    if tds:
+        lines.append(f"- **tool discipline:** {tds.get('violations_logged', 0)} violation(s) logged "
+                     f"across {tds.get('runs_asserted', 0)} asserted runs; "
+                     f"final all-ok: {tds.get('final_all_ok')}")
+    if metadata.get("rebuild_note"):
+        lines += ["", f"> **Disclosure:** {metadata['rebuild_note']}"]
     lines += [
         "",
         "Cells are mean accuracy across the N runs for that task; `n/a` = the "
@@ -205,6 +212,73 @@ def render_comparison_md(label_a: str, agg_a: dict, meta_a: dict,
         fb = agg_b["per_task"].get(tid, {})
         lines.append(f"| {tid} | " + " | ".join(cells) +
                      f" | {fa.get('format_failures', 0)}/{fb.get('format_failures', 0)} |")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def render_multi_comparison_md(entries: list[tuple[str, dict, dict]], note: str | None = None) -> str:
+    """N-condition side-by-side (e.g. no-context vs public-docs vs mcp). `entries` is an ordered list
+    of (label, aggregate, metadata); the LAST entry is treated as the 'after' and gets deltas vs each
+    prior condition. Includes the per-condition tool-discipline summary when present in metadata."""
+    dims = list(DIMENSIONS)
+    labels = [e[0] for e in entries]
+    aggs = [e[1] for e in entries]
+    metas = [e[2] for e in entries]
+    task_ids: list[str] = []
+    for a in aggs:
+        for tid in a["task_ids"]:
+            if tid not in task_ids:
+                task_ids.append(tid)
+
+    lines = [f"# Condition comparison — {' vs '.join(labels)}", ""]
+    if note:
+        lines += [f"> **Note:** {note}", ""]
+    lines += ["## Run metadata", ""]
+    for lbl, _agg, meta in entries:
+        line = (f"- **{lbl}:** model {meta.get('model')}, provider {meta.get('provider')}, "
+                f"{meta.get('date')}, N={meta.get('n')}")
+        tds = meta.get("tool_discipline_summary")
+        if tds:
+            line += (f" — tool discipline: {tds.get('violations_logged', 0)} violation(s) / "
+                     f"{tds.get('runs_asserted', 0)} asserted, all-ok={tds.get('final_all_ok')}")
+        lines.append(line)
+    lines += [f"- **spec_sha:** {metas[0].get('spec_sha')}", ""]
+
+    # Overall accuracy by dimension, with deltas of the last condition vs each prior one.
+    delta_heads = [f"Δ({labels[-1]}−{labels[i]})" for i in range(len(labels) - 1)]
+    lines += ["## Overall accuracy by dimension", "",
+              "| dimension | " + " | ".join(labels) + " | " + " | ".join(delta_heads) + " |",
+              "|" + "---|" * (len(labels) + len(delta_heads) + 1)]
+
+    def _row(name, values):
+        cells = [_fmt_cell(v) for v in values]
+        deltas = [_delta_cell(values[i], values[-1]) for i in range(len(values) - 1)]
+        return f"| {name} | " + " | ".join(cells) + " | " + " | ".join(deltas) + " |"
+
+    for d in dims:
+        lines.append(_row(_DIM_LABELS[d], [a["overall_dimensions"][d] for a in aggs]))
+    lines.append(_row("**overall**", [a["overall_accuracy"] for a in aggs]))
+    lines.append("| format failures | "
+                 + " | ".join(f"{a['format_failures']}/{a['total_runs']}" for a in aggs)
+                 + " |" + " |" * len(delta_heads))
+
+    # Per-task overall accuracy.
+    lines += ["", "## Per-task accuracy (mean of applicable dimensions)", "",
+              "| task | " + " | ".join(labels) + " |", "|" + "---|" * (len(labels) + 1)]
+    for tid in task_ids:
+        accs = [_task_accuracy(a["per_task"].get(tid, {}).get("dimensions", {})) for a in aggs]
+        lines.append(f"| {tid} | " + " | ".join(_fmt_cell(x) for x in accs) + " |")
+
+    # Per-task × per-dimension, cells "v1 / v2 / v3".
+    lines += ["", f"## Per-task × per-dimension ({' / '.join(labels)})", "",
+              "| task | " + " | ".join(_DIM_LABELS[d] for d in dims) + " |",
+              "|" + "---|" * (len(dims) + 1)]
+    for tid in task_ids:
+        cells = []
+        for d in dims:
+            vals = [a["per_task"].get(tid, {}).get("dimensions", {}).get(d) for a in aggs]
+            cells.append(" / ".join(_fmt_cell(v) for v in vals))
+        lines.append(f"| {tid} | " + " | ".join(cells) + " |")
     lines.append("")
     return "\n".join(lines)
 

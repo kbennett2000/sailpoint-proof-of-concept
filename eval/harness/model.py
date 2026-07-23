@@ -13,7 +13,7 @@ import json
 import shutil
 import subprocess
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -24,19 +24,45 @@ class ModelResponse:
     cost_usd: float = 0.0
     duration_ms: int = 0
     model_reported: str | None = None
+    tool_uses: list[dict] = field(default_factory=list)   # [{name, input}] the model invoked
+    transcript: list[dict] = field(default_factory=list)  # compact per-turn record (audit trail)
 
 
 class ModelError(RuntimeError):
     """Raised when a model call ultimately fails (after retries)."""
 
 
-# Tools disallowed for the CLI transport so a completion cannot pull external context
-# (which would contaminate the no-context condition) or touch the filesystem. The model
-# answers only from its own knowledge or the docs the condition explicitly injects.
-CLI_DISALLOWED_TOOLS = [
-    "Bash", "Edit", "Write", "Read", "Grep", "Glob", "Task",
-    "WebSearch", "WebFetch", "NotebookEdit", "TodoWrite",
+# Every built-in Claude Code tool. Disallowing the whole set makes a condition tool-free; the
+# per-run transcript assertion (see conditions.check_tools) is the real guarantee — this list is
+# belt-and-suspenders. ToolSearch matters: Claude Code uses it to DISCOVER deferred MCP tools, so
+# it must be denied wherever MCP tools are not wanted (no-context / public-docs) and allowed in the
+# mcp condition as discovery plumbing.
+CLI_BUILTIN_TOOLS = [
+    "Bash", "BashOutput", "KillShell", "Edit", "MultiEdit", "Write", "Read", "Grep", "Glob",
+    "Task", "Agent", "WebSearch", "WebFetch", "NotebookEdit", "TodoWrite", "ToolSearch",
+    "ExitPlanMode", "SlashCommand",
 ]
+# Back-compat alias (older tests import this name).
+CLI_DISALLOWED_TOOLS = CLI_BUILTIN_TOOLS
+
+
+@dataclass
+class CliPolicy:
+    """Per-run Claude Code CLI tool policy — the load-bearing control between conditions (ADR-0008).
+
+    The *only* thing that differs between no-context / public-docs / mcp is this policy: which tools
+    exist for the run. A transcript assertion then proves, per run, that the model stayed within it.
+    """
+    disallowed_tools: list[str] = field(default_factory=lambda: list(CLI_BUILTIN_TOOLS))
+    allowed_tools: list[str] | None = None
+    mcp_config: str | None = None
+    strict_mcp: bool = False
+    permission_mode: str | None = None
+
+
+def deny_all_policy() -> CliPolicy:
+    """No tools of any kind — for no-context and public-docs."""
+    return CliPolicy(disallowed_tools=list(CLI_BUILTIN_TOOLS))
 
 
 class AnthropicModel:
@@ -58,8 +84,9 @@ class AnthropicModel:
         self._anthropic = anthropic
         self._client = anthropic.Anthropic(api_key=api_key)
 
-    def complete(self, messages: list[dict], system: str | None = None) -> ModelResponse:
-        anthropic = self._anthropic
+    def complete(self, messages: list[dict], system: str | None = None,
+                 policy: "CliPolicy | None" = None) -> ModelResponse:
+        anthropic = self._anthropic  # policy is CLI-only; the API path has no Claude Code tools
         transient = (
             getattr(anthropic, "APIStatusError", Exception),
             getattr(anthropic, "APIConnectionError", Exception),
@@ -109,6 +136,44 @@ def _primary_model(payload: dict) -> str | None:
     )[0]
 
 
+def _parse_stream(stdout: str) -> tuple[dict | None, list[dict], list[dict], str | None]:
+    """Parse `--output-format stream-json --verbose` NDJSON.
+
+    Returns (final result object, tool_uses [{name,input}], compact transcript, model string).
+    Assistant events carry `message.content[]` (tool_use/text/thinking blocks) and `message.model`;
+    the final `type:result` line carries the answer text, usage, cost, and duration.
+    """
+    tool_uses: list[dict] = []
+    transcript: list[dict] = []
+    model: str | None = None
+    result: dict | None = None
+    for line in stdout.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        kind = obj.get("type")
+        if kind == "assistant":
+            msg = obj.get("message", {}) or {}
+            model = model or msg.get("model")
+            turn = {"role": "assistant", "tool_uses": [], "text": ""}
+            for block in msg.get("content", []) or []:
+                bt = block.get("type")
+                if bt == "tool_use":
+                    tu = {"name": block.get("name"), "input": block.get("input")}
+                    tool_uses.append(tu)
+                    turn["tool_uses"].append(block.get("name"))
+                elif bt == "text":
+                    turn["text"] += block.get("text", "")
+            transcript.append(turn)
+        elif kind == "result":
+            result = obj
+    return result, tool_uses, transcript, model
+
+
 def _messages_to_prompt(messages: list[dict]) -> str:
     """Flatten an Anthropic-style messages list to a single prompt string for the CLI."""
     parts = []
@@ -143,17 +208,27 @@ class ClaudeCliModel:
                 "transport needs Claude Code installed."
             )
 
-    def _build_cmd(self, system: str | None) -> list[str]:
-        cmd = [self.cli_path, "-p", "--output-format", "json",
-               "--disallowed-tools", *CLI_DISALLOWED_TOOLS]
+    def _build_cmd(self, system: str | None, policy: CliPolicy) -> list[str]:
+        # stream-json + --verbose is what surfaces per-turn tool_use blocks for the audit assertion.
+        cmd = [self.cli_path, "-p", "--output-format", "stream-json", "--verbose"]
         if self.model:
             cmd += ["--model", self.model]
+        if policy.disallowed_tools:
+            cmd += ["--disallowedTools", ",".join(policy.disallowed_tools)]
+        if policy.allowed_tools:
+            cmd += ["--allowedTools", ",".join(policy.allowed_tools)]
+        if policy.mcp_config:
+            cmd += ["--mcp-config", policy.mcp_config]
+            if policy.strict_mcp:
+                cmd += ["--strict-mcp-config"]
+        if policy.permission_mode:
+            cmd += ["--permission-mode", policy.permission_mode]
         if system:
             cmd += ["--system-prompt", system]
         return cmd
 
-    def _invoke(self, prompt: str, system: str | None) -> ModelResponse:
-        cmd = self._build_cmd(system)
+    def _invoke(self, prompt: str, system: str | None, policy: CliPolicy) -> ModelResponse:
+        cmd = self._build_cmd(system, policy)
         proc = subprocess.run(
             cmd, input=prompt, capture_output=True, text=True, timeout=self.timeout
         )
@@ -161,29 +236,31 @@ class ClaudeCliModel:
             raise ModelError(
                 f"claude CLI exited {proc.returncode}: {(proc.stderr or '').strip()[:300]}"
             )
-        try:
-            payload = json.loads(proc.stdout)
-        except json.JSONDecodeError as exc:
-            raise ModelError(f"claude CLI did not return JSON: {exc}") from exc
-        if payload.get("is_error"):
-            raise ModelError(f"claude CLI reported an error: {str(payload.get('result'))[:300]}")
-        text = payload.get("result") or ""
-        usage = payload.get("usage") or {}
+        result, tool_uses, transcript, model = _parse_stream(proc.stdout)
+        if result is None:
+            raise ModelError("claude CLI stream produced no result event")
+        if result.get("is_error"):
+            raise ModelError(f"claude CLI reported an error: {str(result.get('result'))[:300]}")
+        usage = result.get("usage") or {}
         return ModelResponse(
-            text=text,
+            text=result.get("result") or "",
             input_tokens=int(usage.get("input_tokens", 0) or 0),
             output_tokens=int(usage.get("output_tokens", 0) or 0),
-            cost_usd=float(payload.get("total_cost_usd", 0.0) or 0.0),
-            duration_ms=int(payload.get("duration_ms", 0) or 0),
-            model_reported=_primary_model(payload) or self.model,
+            cost_usd=float(result.get("total_cost_usd", 0.0) or 0.0),
+            duration_ms=int(result.get("duration_ms", 0) or 0),
+            model_reported=model or self.model,
+            tool_uses=tool_uses,
+            transcript=transcript,
         )
 
-    def complete(self, messages: list[dict], system: str | None = None) -> ModelResponse:
+    def complete(self, messages: list[dict], system: str | None = None,
+                 policy: CliPolicy | None = None) -> ModelResponse:
         prompt = _messages_to_prompt(messages)
+        policy = policy or deny_all_policy()
         last_exc: Exception | None = None
         for attempt in range(self.max_retries):
             try:
-                resp = self._invoke(prompt, system)
+                resp = self._invoke(prompt, system, policy)
                 if not resp.text.strip():
                     raise ModelError("claude CLI returned an empty result")
                 return resp
@@ -196,7 +273,7 @@ class ClaudeCliModel:
 
     def ping(self) -> ModelResponse:
         """Cheap health check: confirm the subscription transport answers before a full run."""
-        return self._invoke("Reply with exactly the word: pong", None)
+        return self._invoke("Reply with exactly the word: pong", None, deny_all_policy())
 
 
 class MockModel:

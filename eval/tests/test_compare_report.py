@@ -1,5 +1,5 @@
 """Tests for the side-by-side comparison report (eval/harness/report.py)."""
-from eval.harness.report import aggregate, render_comparison_md
+from eval.harness.report import aggregate, render_comparison_md, render_multi_comparison_md
 from eval.harness.scorer import DIMENSIONS
 
 
@@ -29,3 +29,31 @@ def test_comparison_counts_format_failures_per_condition():
                               "B", agg_b, {"condition": "B"})
     assert "1/2" in md  # A had 1 format failure of 2 runs
     assert "0/2" in md  # B had none
+
+
+def test_tri_comparison_columns_and_deltas():
+    agg_nc = aggregate([_rec("find-identity", 0.4)])
+    agg_pd = aggregate([_rec("find-identity", 0.3)])
+    agg_mcp = aggregate([_rec("find-identity", 1.0)])
+    entries = [
+        ("no-context", agg_nc, {"condition": "no-context", "n": 5,
+                                 "tool_discipline_summary": {"violations_logged": 0,
+                                                             "runs_asserted": 5, "final_all_ok": True}}),
+        ("public-docs", agg_pd, {"condition": "public-docs", "n": 5}),
+        ("mcp", agg_mcp, {"condition": "mcp", "n": 5}),
+    ]
+    md = render_multi_comparison_md(entries, note="fresh N=5 tri-run")
+    assert "no-context vs public-docs vs mcp" in md
+    assert "fresh N=5 tri-run" in md
+    # mcp (last) delta vs public-docs on the endpoint dimension: (1.0-0.3)*100 = +70
+    assert "Δ(mcp−public-docs)" in md and "+70 pts" in md
+    assert "Δ(mcp−no-context)" in md and "+60 pts" in md
+    assert "tool discipline: 0 violation(s)" in md
+
+
+def test_multi_comparison_handles_missing_task_in_one_condition():
+    agg_a = aggregate([_rec("t1", 1.0)])
+    agg_b = aggregate([_rec("t1", 1.0), _rec("t2", 0.5)])
+    md = render_multi_comparison_md([("a", agg_a, {"condition": "a"}),
+                                     ("b", agg_b, {"condition": "b"})])
+    assert "t2" in md and "n/a" in md  # t2 absent from condition a -> n/a cell

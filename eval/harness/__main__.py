@@ -56,9 +56,10 @@ def _spec_sha() -> str:
         return "unknown"
 
 
-def _record(task_id: str, run_index: int, score, resp) -> dict:
+def _record(task_id: str, run_index: int, score, resp, *,
+            tool_discipline: dict | None = None) -> dict:
     dims = {d: (score.dim(d).score if score.dim(d) else None) for d in DIMENSIONS}
-    return {
+    rec = {
         "task_id": task_id,
         "run_index": run_index,
         "format_failure": score.format_failure,
@@ -69,8 +70,13 @@ def _record(task_id: str, run_index: int, score, resp) -> dict:
         "output_tokens": resp.output_tokens,
         "cost_usd": getattr(resp, "cost_usd", 0.0),
         "duration_ms": getattr(resp, "duration_ms", 0),
+        "tool_uses": getattr(resp, "tool_uses", []),
+        "transcript": getattr(resp, "transcript", []),
         "raw_response": raw_text(resp),
     }
+    if tool_discipline is not None:
+        rec["tool_discipline"] = tool_discipline
+    return rec
 
 
 def raw_text(resp) -> str:
@@ -188,6 +194,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     runs_dir = out_dir / "runs"
     runs_dir.mkdir(parents=True, exist_ok=True)
 
+    policy = condition.cli_policy() if hasattr(condition, "cli_policy") else None
     metadata = {
         "condition": condition.name,
         "model": model_name,
@@ -198,36 +205,80 @@ def cmd_run(args: argparse.Namespace) -> int:
         "n": args.n,
         "mock": bool(args.mock),
     }
+    if policy is not None and provider == "cli":
+        metadata["cli_policy"] = {
+            "disallowed_tools": policy.disallowed_tools,
+            "allowed_tools": policy.allowed_tools,
+            "mcp_config": policy.mcp_config,
+            "strict_mcp": policy.strict_mcp,
+            "permission_mode": policy.permission_mode,
+        }
 
+    max_tool_retries = 3
     records: list[dict] = []
     reported_models: set[str] = set()
     total_cost, total_ms = 0.0, 0
+    reused = 0
+    violations: list[dict] = []
     for task in tasks:
         for run_index in range(args.n):
+            run_path = runs_dir / f"{task['id']}-run{run_index}.json"
+            # Resumable: reuse an archived run that already passed its tool-discipline assertion.
+            if run_path.exists() and not args.overwrite:
+                prev = json.loads(run_path.read_text())
+                if prev.get("tool_discipline", {}).get("ok", True):
+                    records.append(prev)
+                    total_cost += prev.get("cost_usd", 0.0)
+                    total_ms += prev.get("duration_ms", 0)
+                    reused += 1
+                    print(f"  {task['id']} run {run_index + 1}/{args.n}: reused (archived)")
+                    continue
+
             messages = condition.build_messages(task)
             system = condition.system_prompt(task)
+            discipline = {"ok": True, "detail": "n/a (mock/api)", "attempts": 1}
             if mock is not None:
                 resp = mock.complete_for_task(task["id"])
             else:
-                resp = client.complete(messages, system=system)
+                # Retry on a tool-discipline violation: a run that used the wrong tools is discarded
+                # and re-run (audit-grade lockdown). The violation is logged either way.
+                resp = None
+                for attempt in range(1, max_tool_retries + 1):
+                    resp = client.complete(messages, system=system, policy=policy)
+                    if provider != "cli" or condition is None:
+                        break
+                    ok, detail = condition.check_tools(resp.tool_uses)
+                    discipline = {"ok": ok, "detail": detail, "attempts": attempt}
+                    if ok:
+                        break
+                    violations.append({"task": task["id"], "run": run_index, "attempt": attempt,
+                                       "detail": detail, "tools": [t.get("name") for t in resp.tool_uses]})
+                    print(f"  ! {task['id']} run {run_index + 1}: DISCIPLINE VIOLATION "
+                          f"(attempt {attempt}): {detail} — re-running")
             if getattr(resp, "model_reported", None):
                 reported_models.add(resp.model_reported)
             total_cost += getattr(resp, "cost_usd", 0.0)
             total_ms += getattr(resp, "duration_ms", 0)
             score, _block = _score_response(task, resp.text)
-            rec = _record(task["id"], run_index, score, resp)
+            rec = _record(task["id"], run_index, score, resp, tool_discipline=discipline)
             records.append(rec)
-            # Archive the full raw response for hand-audit.
-            (runs_dir / f"{task['id']}-run{run_index}.json").write_text(
-                json.dumps({k: v for k, v in rec.items()}, indent=2)
-            )
+            run_path.write_text(json.dumps(rec, indent=2))
             status = "FMT-FAIL" if score.format_failure else "scored"
-            print(f"  {task['id']} run {run_index + 1}/{args.n}: {status}")
+            disc = "" if discipline["ok"] else " [DISCIPLINE-FAIL]"
+            print(f"  {task['id']} run {run_index + 1}/{args.n}: {status}{disc} "
+                  f"({discipline['detail']})")
 
     if reported_models:
         metadata["model_reported"] = sorted(reported_models)
     metadata["total_cost_usd"] = round(total_cost, 4)
     metadata["total_duration_ms"] = total_ms
+    metadata["reused_runs"] = reused
+    metadata["tool_discipline_summary"] = {
+        "runs_asserted": sum(1 for r in records if "tool_discipline" in r),
+        "violations_logged": len(violations),
+        "violations": violations,
+        "final_all_ok": all(r.get("tool_discipline", {}).get("ok", True) for r in records),
+    }
 
     agg = write_reports(out_dir, records, metadata)
     print(f"\nWrote {out_dir}/summary.md and scores.json")
@@ -246,10 +297,12 @@ def build_parser() -> argparse.ArgumentParser:
     run = sub.add_parser("run", help="run a condition against the tasks and score it")
     run.add_argument("--condition", default="no-context",
                      help=f"one of: {', '.join(conditions.available_conditions())}")
-    run.add_argument("--n", type=int, default=3, help="runs per task (default 3)")
+    run.add_argument("--n", type=int, default=5, help="runs per task (default 5)")
     run.add_argument("--tasks", help="comma-separated task ids (default: all)")
     run.add_argument("--model", help="override EVAL_MODEL")
     run.add_argument("--out", help="output dir (default eval/results/<date>-<condition>)")
+    run.add_argument("--overwrite", action="store_true",
+                     help="re-run and overwrite archived runs instead of resuming (default: resume)")
     run.add_argument("--provider", choices=["cli", "api"], default="cli",
                      help="model transport: cli = Claude subscription via Claude Code CLI "
                           "(default, no API key); api = Anthropic API (needs ANTHROPIC_API_KEY)")
@@ -267,10 +320,12 @@ def build_parser() -> argparse.ArgumentParser:
     fd = sub.add_parser("fetch-docs", help="fetch + cache the public-docs snapshot; populate the manifest")
     fd.set_defaults(func=cmd_fetch_docs)
 
-    cmp = sub.add_parser("compare", help="side-by-side comparison report for two results dirs")
-    cmp.add_argument("dir_a", help="first results dir (e.g. eval/results/<date>-no-context)")
-    cmp.add_argument("dir_b", help="second results dir (e.g. eval/results/<date>-public-docs)")
+    cmp = sub.add_parser("compare", help="side-by-side comparison report for 2+ results dirs")
+    cmp.add_argument("dirs", nargs="+",
+                     help="results dirs in order (last is the 'after', e.g. ...-no-context "
+                          "...-public-docs ...-mcp)")
     cmp.add_argument("--out", help="output markdown file (default: print to stdout)")
+    cmp.add_argument("--note", help="disclosure/context note rendered at the top of the report")
     cmp.set_defaults(func=cmd_compare)
 
     inv = sub.add_parser("invented",
@@ -283,6 +338,7 @@ def build_parser() -> argparse.ArgumentParser:
     rb.add_argument("results_dir", help="a results dir with a runs/ subdir")
     rb.add_argument("--model", default="claude-sonnet-4-6")
     rb.add_argument("--provider", default="cli")
+    rb.add_argument("--note", help="disclosure note recorded in metadata + summary (e.g. why re-scored)")
     rb.set_defaults(func=cmd_rebuild_report)
     return parser
 
@@ -318,21 +374,35 @@ def cmd_rebuild_report(args: argparse.Namespace) -> int:
     date = "-".join(parts[:3]) if len(parts) >= 4 else name
     condition = parts[3] if len(parts) >= 4 else "unknown"
     n = max((r.get("run_index", 0) for r in records), default=0) + 1
+    # Preserve the original run's metadata where present (model_reported, date, sampling, provider,
+    # cost) so a re-score for integrity does not silently rewrite how the run was produced.
+    prior = {}
+    scores_json = d / "scores.json"
+    if scores_json.exists():
+        try:
+            prior = json.loads(scores_json.read_text()).get("metadata", {})
+        except (OSError, json.JSONDecodeError):
+            prior = {}
     metadata = {
-        "condition": condition,
-        "model": args.model,
-        "provider": args.provider,
-        "sampling": ("cli default (temperature not configurable via CLI)"
-                     if args.provider == "cli" else "temperature=0"),
-        "date": date,
+        "condition": prior.get("condition", condition),
+        "model": prior.get("model", args.model),
+        "provider": prior.get("provider", args.provider),
+        "sampling": prior.get("sampling",
+                              "cli default (temperature not configurable via CLI)"
+                              if args.provider == "cli" else "temperature=0"),
+        "date": prior.get("date", date),
         "spec_sha": _spec_sha(),
-        "n": n,
+        "n": prior.get("n", n),
         "mock": False,
-        "model_reported": [args.model],
-        "total_cost_usd": round(sum(r.get("cost_usd", 0.0) for r in records), 4),
-        "total_duration_ms": sum(r.get("duration_ms", 0) for r in records),
+        "model_reported": prior.get("model_reported", [args.model]),
+        "total_cost_usd": prior.get("total_cost_usd",
+                                    round(sum(r.get("cost_usd", 0.0) for r in records), 4)),
+        "total_duration_ms": prior.get("total_duration_ms",
+                                       sum(r.get("duration_ms", 0) for r in records)),
         "rebuilt_from_runs": True,
     }
+    if args.note:
+        metadata["rebuild_note"] = args.note
     agg = write_reports(d, records, metadata)
     print(f"Rebuilt {d}/summary.md + scores.json from {len(records)} runs "
           f"(overall {'n/a' if agg['overall_accuracy'] is None else f'{agg['overall_accuracy']*100:.0f}%'}, "
@@ -355,15 +425,19 @@ def _load_results(d: str) -> tuple[dict, dict]:
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
-    from .report import render_comparison_md
+    from .report import render_comparison_md, render_multi_comparison_md
     try:
-        agg_a, meta_a = _load_results(args.dir_a)
-        agg_b, meta_b = _load_results(args.dir_b)
+        loaded = [(_load_results(d)) for d in args.dirs]
     except (OSError, KeyError, json.JSONDecodeError) as exc:
         print(f"ERROR: could not load results: {exc}", file=sys.stderr)
         return EXIT_ERROR
-    md = render_comparison_md(meta_a.get("condition", "A"), agg_a, meta_a,
-                              meta_b.get("condition", "B"), agg_b, meta_b)
+    entries = [(meta.get("condition", chr(65 + i)), agg, meta)
+               for i, (agg, meta) in enumerate(loaded)]
+    if len(entries) == 2 and not args.note:
+        (la, aa, ma), (lb, ab, mb) = entries
+        md = render_comparison_md(la, aa, ma, lb, ab, mb)
+    else:
+        md = render_multi_comparison_md(entries, note=args.note)
     if args.out:
         Path(args.out).write_text(md)
         print(f"Wrote {args.out}")
