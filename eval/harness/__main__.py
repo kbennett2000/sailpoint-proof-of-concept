@@ -231,6 +231,21 @@ def cmd_run(args: argparse.Namespace) -> int:
         model_name = explicit_model or pong.model_reported or "claude-cli-default"
         sampling = "cli default (temperature not configurable via CLI)"
         print(f"  ping OK ({pong.model_reported or 'model?'}): {pong.text.strip()[:20]!r}")
+        # Model-pin guard (ADR-0009 follow-up): an unpinned CLI run silently uses the operator's
+        # session-default model, which may differ from the pinned comparison model and confound the
+        # whole grid. Refuse to run unpinned unless explicitly allowed.
+        if not explicit_model and not args.allow_unpinned_model:
+            print(
+                "BLOCKED: no model pinned for a cli run — the CLI would use the session default "
+                f"(ping reported {pong.model_reported!r}), which may not match the comparison "
+                "baseline. Pass --model <id> (e.g. --model claude-sonnet-4-6), or --allow-unpinned-model "
+                "to run on the session default deliberately.",
+                file=sys.stderr,
+            )
+            return EXIT_BLOCKED
+        if explicit_model and pong.model_reported and explicit_model not in pong.model_reported:
+            print(f"  WARNING: requested model {explicit_model!r} but ping reported "
+                  f"{pong.model_reported!r} — check the alias resolves as intended.")
     else:  # api
         model_name = explicit_model or default_model
         if not api_key:
@@ -382,6 +397,9 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--skip-preflight", action="store_true",
                      help="skip the sterile/server pre-flight gate (only for resumes after a "
                           "canary has already passed; the grid normally refuses to start on failure)")
+    run.add_argument("--allow-unpinned-model", action="store_true",
+                     help="permit a cli run with no --model (uses the session-default model); "
+                          "off by default so an unpinned run can't silently confound the comparison")
     run.set_defaults(func=cmd_run)
 
     ping = sub.add_parser("ping", help="confirm the Claude subscription (CLI) transport works")
