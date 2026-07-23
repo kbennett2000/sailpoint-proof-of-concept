@@ -34,8 +34,9 @@ def _result(text="the answer", **kw):
 
 
 def _fake_run(stdout):
-    def run(cmd, input=None, capture_output=True, text=True, timeout=None):
+    def run(cmd, input=None, capture_output=True, text=True, timeout=None, cwd=None):
         run.cmd = cmd
+        run.cwd = cwd
         return subprocess.CompletedProcess(cmd, 0, stdout=stdout, stderr="")
     return run
 
@@ -84,11 +85,54 @@ def test_no_result_event_raises(monkeypatch):
 
 
 def test_nonzero_exit_raises(monkeypatch):
-    def run(cmd, input=None, capture_output=True, text=True, timeout=None):
+    def run(cmd, input=None, capture_output=True, text=True, timeout=None, cwd=None):
         return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="boom")
     monkeypatch.setattr(model_mod.subprocess, "run", run)
     with pytest.raises(ModelError):
         ClaudeCliModel(max_retries=1).complete([{"role": "user", "content": "hi"}])
+
+
+def test_sterile_cwd_by_default(monkeypatch):
+    # ADR-0009: with no explicit cwd the CLI runs from a fresh empty temp dir (not the repo root),
+    # so it cannot auto-load CLAUDE.md. Inspect the dir DURING the call (it is cleaned up after).
+    import os
+
+    seen = {}
+
+    def run(cmd, input=None, capture_output=True, text=True, timeout=None, cwd=None):
+        seen["cwd"] = cwd
+        seen["is_dir"] = cwd is not None and os.path.isdir(cwd)
+        seen["empty"] = seen["is_dir"] and os.listdir(cwd) == []
+        seen["is_repo_root"] = cwd == str(model_mod_repo_root())
+        return subprocess.CompletedProcess(cmd, 0, stdout=_stream(_result()), stderr="")
+
+    monkeypatch.setattr(model_mod.subprocess, "run", run)
+    ClaudeCliModel("m").complete([{"role": "user", "content": "hi"}])
+    assert seen["is_dir"] and seen["empty"]      # sterile: a real, empty working dir
+    assert not seen["is_repo_root"]              # emphatically NOT the repo root
+
+
+def model_mod_repo_root():
+    from eval.harness.conditions import REPO_ROOT
+    return REPO_ROOT
+
+
+def test_explicit_cwd_is_honored(monkeypatch, tmp_path):
+    # The control canary passes cwd=repo-root to prove CLAUDE.md loads there; honour it verbatim.
+    fake = _fake_run(_stream(_result()))
+    monkeypatch.setattr(model_mod.subprocess, "run", fake)
+    ClaudeCliModel("m").complete([{"role": "user", "content": "hi"}], cwd=str(tmp_path))
+    assert fake.cwd == str(tmp_path)
+
+
+def test_deny_all_covers_monitor_and_workflow(monkeypatch):
+    # The cycle-6 gap: Monitor (a Bash substitute) and other exec-capable built-ins were not denied.
+    fake = _fake_run(_stream(_result()))
+    monkeypatch.setattr(model_mod.subprocess, "run", fake)
+    ClaudeCliModel("m").complete([{"role": "user", "content": "hi"}], policy=deny_all_policy())
+    cmd = " ".join(fake.cmd)
+    for tool in ("Monitor", "BashOutput", "Workflow", "Task", "Agent"):
+        assert tool in cmd
 
 
 def test_command_uses_stream_json_and_deny_all(monkeypatch):

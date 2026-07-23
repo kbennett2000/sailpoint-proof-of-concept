@@ -201,7 +201,9 @@
       "violations_logged": 0
     },
     "total_cost_usd": 7.4922,
-    "total_duration_ms": 2142392
+    "total_duration_ms": 2142392,
+    "superseded_by": "cycle-07-sterile",
+    "contaminated_floor": true
   },
   "runs": [
     {

@@ -12,7 +12,9 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import tempfile
 import time
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 
 
@@ -26,21 +28,30 @@ class ModelResponse:
     model_reported: str | None = None
     tool_uses: list[dict] = field(default_factory=list)   # [{name, input}] the model invoked
     transcript: list[dict] = field(default_factory=list)  # compact per-turn record (audit trail)
+    available_tools: list[str] = field(default_factory=list)  # tools the CLI offered (init event)
+    mcp_servers: list[dict] = field(default_factory=list)     # MCP server states (init event)
 
 
 class ModelError(RuntimeError):
     """Raised when a model call ultimately fails (after retries)."""
 
 
-# Built-in Claude Code tools to disallow so a condition is tool-free. These are the names this CLI
-# version RECOGNISES — passing an unknown name is a fatal "matches no known tool" error, so the list
-# is deliberately limited to confirmed-valid tools. The per-run transcript assertion (see
-# conditions.check_tools) is the real guarantee that no tool was used; this list is belt-and-braces.
-# ToolSearch matters: Claude Code uses it to DISCOVER deferred MCP tools, so it must be denied where
-# MCP tools are unwanted (no-context / public-docs) and allowed in the mcp condition as plumbing.
+# Built-in Claude Code tools to disallow so a condition is tool-free. This is the FULL set this CLI
+# version exposes (2.1.204) — verified against the stream-json `init` event, which reports `tools: []`
+# under this list (see ADR-0009). The cycle-6 list named only a dozen; a run could still reach for an
+# un-denied tool like `Monitor` and use it as a Bash substitute to read files off disk. Denying every
+# built-in up front closes that door; the per-run transcript assertion (conditions.check_tools) is the
+# durable second net (this list is CLI-version-specific, the assertion is not). An unknown name here is
+# a non-fatal "matches no known tool" WARNING, so we still keep the list to confirmed-valid names only
+# (e.g. `MultiEdit` is omitted — it warns in 2.1.204). ToolSearch matters: Claude Code uses it to
+# DISCOVER deferred MCP tools, so it is denied where MCP tools are unwanted (no-context / public-docs)
+# and allowed in the mcp condition as plumbing.
 CLI_BUILTIN_TOOLS = [
-    "Bash", "Edit", "Write", "Read", "Grep", "Glob", "Task",
-    "WebSearch", "WebFetch", "NotebookEdit", "TodoWrite", "ToolSearch",
+    "Bash", "BashOutput", "KillShell", "KillBash", "Edit", "Write", "Read", "Glob", "Grep",
+    "NotebookEdit", "WebFetch", "WebSearch", "TodoWrite", "Task", "Agent", "Skill", "ExitPlanMode",
+    "Monitor", "ListMcpResources", "ReadMcpResource", "ToolSearch", "Artifact", "CronCreate",
+    "CronDelete", "CronList", "DesignSync", "EnterWorktree", "ExitWorktree", "PushNotification",
+    "RemoteTrigger", "ReportFindings", "ScheduleWakeup", "SendMessage", "Workflow",
 ]
 # Back-compat alias (older tests import this name).
 CLI_DISALLOWED_TOOLS = CLI_BUILTIN_TOOLS
@@ -138,17 +149,22 @@ def _primary_model(payload: dict) -> str | None:
     )[0]
 
 
-def _parse_stream(stdout: str) -> tuple[dict | None, list[dict], list[dict], str | None]:
+def _parse_stream(stdout: str):
     """Parse `--output-format stream-json --verbose` NDJSON.
 
-    Returns (final result object, tool_uses [{name,input}], compact transcript, model string).
-    Assistant events carry `message.content[]` (tool_use/text/thinking blocks) and `message.model`;
-    the final `type:result` line carries the answer text, usage, cost, and duration.
+    Returns (final result object, tool_uses [{name,input}], compact transcript, model string,
+    available_tools [str], mcp_servers [dict]). Assistant events carry `message.content[]`
+    (tool_use/text/thinking blocks) and `message.model`; the `type:system subtype:init` line carries
+    the tools ACTUALLY available to the model and the MCP server connection states (the sterile-canary
+    and server-health gates key off these); the final `type:result` line carries the answer text,
+    usage, cost, and duration.
     """
     tool_uses: list[dict] = []
     transcript: list[dict] = []
     model: str | None = None
     result: dict | None = None
+    available_tools: list[str] = []
+    mcp_servers: list[dict] = []
     for line in stdout.splitlines():
         line = line.strip()
         if not line:
@@ -158,7 +174,10 @@ def _parse_stream(stdout: str) -> tuple[dict | None, list[dict], list[dict], str
         except json.JSONDecodeError:
             continue
         kind = obj.get("type")
-        if kind == "assistant":
+        if kind == "system" and obj.get("subtype") == "init":
+            available_tools = list(obj.get("tools") or [])
+            mcp_servers = list(obj.get("mcp_servers") or [])
+        elif kind == "assistant":
             msg = obj.get("message", {}) or {}
             model = model or msg.get("model")
             turn = {"role": "assistant", "tool_uses": [], "text": ""}
@@ -173,7 +192,7 @@ def _parse_stream(stdout: str) -> tuple[dict | None, list[dict], list[dict], str
             transcript.append(turn)
         elif kind == "result":
             result = obj
-    return result, tool_uses, transcript, model
+    return result, tool_uses, transcript, model, available_tools, mcp_servers
 
 
 def _messages_to_prompt(messages: list[dict]) -> str:
@@ -231,16 +250,24 @@ class ClaudeCliModel:
             cmd += ["--system-prompt", system]
         return cmd
 
-    def _invoke(self, prompt: str, system: str | None, policy: CliPolicy) -> ModelResponse:
+    def _invoke(self, prompt: str, system: str | None, policy: CliPolicy,
+                cwd: str | None = None) -> ModelResponse:
         cmd = self._build_cmd(system, policy)
-        proc = subprocess.run(
-            cmd, input=prompt, capture_output=True, text=True, timeout=self.timeout
-        )
+        # Sterile by default (ADR-0009): with no explicit cwd, run from a fresh empty temp dir so the
+        # CLI cannot auto-load the repo's CLAUDE.md (or anything else on disk) as ambient context. An
+        # explicit cwd (e.g. the repo root, used only by the control canary) is honoured as-is.
+        work_ctx = tempfile.TemporaryDirectory(prefix="eval-sterile-") if cwd is None \
+            else nullcontext(cwd)
+        with work_ctx as work_dir:
+            proc = subprocess.run(
+                cmd, input=prompt, capture_output=True, text=True,
+                timeout=self.timeout, cwd=work_dir,
+            )
         if proc.returncode != 0:
             raise ModelError(
                 f"claude CLI exited {proc.returncode}: {(proc.stderr or '').strip()[:300]}"
             )
-        result, tool_uses, transcript, model = _parse_stream(proc.stdout)
+        result, tool_uses, transcript, model, available_tools, mcp_servers = _parse_stream(proc.stdout)
         if result is None:
             raise ModelError("claude CLI stream produced no result event")
         if result.get("is_error"):
@@ -255,16 +282,18 @@ class ClaudeCliModel:
             model_reported=model or self.model,
             tool_uses=tool_uses,
             transcript=transcript,
+            available_tools=available_tools,
+            mcp_servers=mcp_servers,
         )
 
     def complete(self, messages: list[dict], system: str | None = None,
-                 policy: CliPolicy | None = None) -> ModelResponse:
+                 policy: CliPolicy | None = None, cwd: str | None = None) -> ModelResponse:
         prompt = _messages_to_prompt(messages)
         policy = policy or deny_all_policy()
         last_exc: Exception | None = None
         for attempt in range(self.max_retries):
             try:
-                resp = self._invoke(prompt, system, policy)
+                resp = self._invoke(prompt, system, policy, cwd=cwd)
                 if not resp.text.strip():
                     raise ModelError("claude CLI returned an empty result")
                 return resp

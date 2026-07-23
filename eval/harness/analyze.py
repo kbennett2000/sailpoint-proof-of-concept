@@ -51,3 +51,44 @@ def format_unmatched(unmatched: dict) -> str:
         for (method, path), count in entries.most_common():
             lines.append(f"  {method:6s} {path}   (x{count})")
     return "\n".join(lines) if lines else "(no unmatched endpoints)"
+
+
+def consultation_rates(results_dir: str | Path) -> dict:
+    """Per-task tool-consultation stats for an mcp-condition results dir (ADR-0009).
+
+    A run "consulted" if it invoked at least one `mcp__sailpoint__*` tool (ToolSearch alone is only
+    discovery, not consultation). "Availability isn't adoption": the mcp server is offered on every
+    run, but the model decides whether to use it. Returns
+    {task_id: {runs, consulted, skipped, skip_rate}} plus an "_overall" key.
+    """
+    runs_dir = Path(results_dir) / "runs"
+    per: dict[str, dict] = {}
+    for run_file in sorted(runs_dir.glob("*.json")):
+        rec = json.loads(run_file.read_text())
+        tid = rec["task_id"]
+        names = [t.get("name") for t in (rec.get("tool_uses") or [])]
+        consulted = any(n and n.startswith("mcp__sailpoint__") for n in names)
+        d = per.setdefault(tid, {"runs": 0, "consulted": 0, "skipped": 0})
+        d["runs"] += 1
+        d["consulted" if consulted else "skipped"] += 1
+    total = {"runs": 0, "consulted": 0, "skipped": 0}
+    for d in per.values():
+        for k in total:
+            total[k] += d[k]
+        d["skip_rate"] = round(d["skipped"] / d["runs"], 3) if d["runs"] else None
+    total["skip_rate"] = round(total["skipped"] / total["runs"], 3) if total["runs"] else None
+    per["_overall"] = total
+    return per
+
+
+def format_consultation(rates: dict) -> str:
+    lines = ["task                      runs  consulted  skipped  skip_rate"]
+    overall = rates.get("_overall")
+    for tid in sorted(k for k in rates if k != "_overall"):
+        d = rates[tid]
+        lines.append(f"{tid:24s}  {d['runs']:4d}  {d['consulted']:9d}  {d['skipped']:7d}  "
+                     f"{d['skip_rate']:.0%}")
+    if overall:
+        lines.append(f"{'ALL':24s}  {overall['runs']:4d}  {overall['consulted']:9d}  "
+                     f"{overall['skipped']:7d}  {overall['skip_rate']:.0%}")
+    return "\n".join(lines)

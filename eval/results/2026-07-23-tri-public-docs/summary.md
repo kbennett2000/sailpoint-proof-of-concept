@@ -1,5 +1,8 @@
 # Eval results — public-docs
 
+> **⚠️ SUPERSEDED (contaminated-floor).** These cycle-6 results were produced by a harness that launched every `claude -p` from the repo root, so Claude Code auto-loaded this repo's `CLAUDE.md` into **all three conditions — `no-context` included** (base URL, the OAuth2 flow, rate limits, spec-repo pointer, and even these result numbers). The between-condition *delta* stays valid (all conditions were equally affected), but the `no-context` floor here is model-**plus-CLAUDE.md**, not a cold model. Discovered via the demo-kit dry runs; re-run sterile in **cycle 7** (`comparison-sterile-2026-07-23.md`, ADR-0009). Kept for the record — not deleted, not rewritten.
+
+
 ## Run metadata
 
 - **condition:** public-docs
