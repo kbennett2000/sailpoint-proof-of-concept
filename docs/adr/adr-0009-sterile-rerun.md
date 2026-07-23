@@ -91,3 +91,34 @@ The contamination was invisible to the transcript assertion (which only checks *
 were used) and to the scorer (which never sees the ambient context). It surfaced only because the demo
 kit ran `claude` from a neutral directory and the model's answers changed — a reminder that "prove it
 per run" must include *what context the run could see*, not only what tools it called.
+
+### Model-pin guard (added during this cycle)
+The first sterile grid attempt accidentally ran on the operator's session-default model
+(`claude-opus-4-8`) because the driver omitted `--model`, which would have confounded "sterile vs
+contaminated" with "Opus vs Sonnet." Those 165 runs were discarded and the grid re-run pinned to
+`claude-sonnet-4-6`. To prevent a recurrence, `cmd_run` now **refuses to start an unpinned cli run**
+(`--allow-unpinned-model` overrides deliberately) and warns if the ping's reported model differs from
+the requested one. The comparison model must be explicit, not inherited from whatever the session
+happens to default to.
+
+### Outcome (2026-07-23 run)
+The sterile grid completed all **165 runs (11 × 3 × N=5)** on `claude-sonnet-4-6`, **165/165 asserted,
+0 violations**. Canary gate passed (sterile ignorant with `tools: []`; repo-root control recited the
+project and the "72 / 67 / 91" numbers verbatim); MCP server-health listed all four tools.
+
+- **True-cold headline: no-context 73%, public-docs 68%, mcp 93%** (was 72 / 67 / 91 contaminated). The
+  **crib sheet was worth ~+1 pt to every condition** — the contamination was real but immaterial to the
+  scores, so the cycle-6 before/after holds on a genuinely cold floor rather than being overturned.
+- **"docs worse than nothing" survived and sharpened:** `public-docs 68% < no-context 73%`, and on
+  scopes the docs *halve-and-then-some* the cold score (22% → 2%).
+- **The cycle-6 "the model often doesn't ask" finding was a contamination artifact.** Sterile mcp
+  consults the server on **100% of runs (0% skip on every task)**, including auth-token (cycle-6 80%
+  skip) and find-identity (40%). CLAUDE.md had pre-answered exactly those login/identity tasks; remove
+  it and a genuinely-uncertain model reaches for the authoritative source every time. That earlier
+  lesson is retracted in the findings.
+- One format failure (access-request, a `[]` inside a YAML flow sequence) and two invented endpoints
+  (cert-campaign) under mcp — invention nearly vanishes but is not zero.
+
+Report: `eval/results/comparison-sterile-2026-07-23.md` (with a per-condition delta table vs cycle 6).
+Cycle-6 results are relabeled superseded (contaminated-floor) in place — banner + `superseded_by` /
+`contaminated_floor` metadata — archived, not deleted.

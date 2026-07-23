@@ -100,8 +100,23 @@ message, or code comment. Before every push, verify with
   26%→10%→88%; docs made scopes and version *worse* than cold). Answer-key transform-path correction
   applied and cycle-4 archives re-scored from spec (delta zero, disclosed — not silently rewritten).
   Report `eval/results/comparison-tri-2026-07-23.md`; project `.mcp.json` registers the server as
-  `sailpoint`.
-- Next: the auth golden path (`golden-paths/`) — clone-and-run quickstart; **requires a live ISC tenant
-  to validate** (none available yet).
+  `sailpoint`. **Superseded by cycle 7 (contaminated-floor) — see below; archived, not deleted.**
+- Cycle 7 (sterile re-run — the headline, cleaned): complete. Cycle-6 launched every `claude -p` from
+  the repo root, so Claude Code auto-loaded this `CLAUDE.md` into all three conditions (incl.
+  `no-context`) — the floor was model-plus-notes, not cold. Found via the demo-kit dry runs. Cycle 7
+  re-runs the full grid **sterile**: each call from a fresh empty temp cwd (no ambient `CLAUDE.md`),
+  deny-all built-ins (init reports `tools: []`), mcp server via an absolute-path config; hard-gated on
+  committed canaries (sterile=ignorant, repo-root control=recites) + MCP server health; same pinned
+  model (`claude-sonnet-4-6`), transport, scorer, N=5, 165 runs, 165/165 asserted, **0 violations**;
+  ADR-0009. **Headline (true-cold): no-context 73%, public-docs 68%, mcp 93%** — barely moved from
+  72/67/91, so the crib sheet was worth ~+1 pt to each condition and the original before/after holds.
+  **"docs worse than nothing" survived and got starker** (scopes 22%→2% cold→docs; docs also worse on
+  version). **The cycle-6 "the model often doesn't ask" finding was a contamination artifact** — sterile
+  mcp consults the server on **100% of runs (0% skip)**, incl. auth-token (was 80% skip) and
+  find-identity (was 40%). Also added a **model-pin guard** (a cli run refuses to start unpinned) after
+  a first attempt accidentally ran on the session-default `claude-opus-4-8`. Report
+  `eval/results/comparison-sterile-2026-07-23.md` (with a cycle-6 delta table).
+- Next: **packaging** — no further build cycles planned. (The auth golden path remains blocked on a live
+  ISC tenant; not scheduled.)
 
 Update this section at the end of every cycle.
