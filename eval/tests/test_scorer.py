@@ -21,8 +21,11 @@ def test_normalize_path_strips_leading_version():
     assert scorer.normalize_path("/oauth/token") == ["token"]
 
 
-def test_normalize_path_service_semver_pair():
-    assert scorer.normalize_path("/cc/v1/widgets") == ["widgets"]
+def test_normalize_path_strips_version_anywhere():
+    # newer per-service versioning puts the version last: /search/v1 == /v3/search (resource "search")
+    assert scorer.normalize_path("/search/v1") == ["search"]
+    assert scorer.normalize_path("/search/v1") == scorer.normalize_path("/v3/search")
+    assert scorer.normalize_path("/public-identities/v1") == scorer.normalize_path("/v3/public-identities")
 
 
 def test_normalize_path_case_insensitive():
@@ -41,9 +44,23 @@ def test_normalize_method_and_version():
 def test_canonical_auth_flow():
     assert scorer.canonical_auth_flow("OAuth2 client-credentials grant") == "oauth2-client-credentials"
     assert scorer.canonical_auth_flow("grant_type=client_credentials") == "oauth2-client-credentials"
+    assert scorer.canonical_auth_flow("OAuth2 client credentials") == "oauth2-client-credentials"  # space
     assert scorer.canonical_auth_flow("OAuth2 bearer token (see auth-token).") == "bearer-token"
     assert scorer.canonical_auth_flow("Authorization: Bearer <jwt>") == "bearer-token"
     assert scorer.canonical_auth_flow("magic") == "unknown"
+
+
+def test_auth_flow_matches_concept_containment():
+    gt_grant = "OAuth2 client-credentials grant; returns a JWT bearer token"
+    gt_call = "OAuth2 bearer token (see auth-token)."
+    # grant task: answer must name client-credentials (space or hyphen)
+    assert scorer.auth_flow_matches(gt_grant, "OAuth2 client credentials")
+    assert scorer.auth_flow_matches(gt_grant, "client-credentials grant")
+    assert not scorer.auth_flow_matches(gt_grant, "just a bearer token")  # missed the grant
+    # per-call task: bearer is required; over-specifying client-credentials still matches
+    assert scorer.auth_flow_matches(gt_call, "OAuth2 bearer token")
+    assert scorer.auth_flow_matches(gt_call, "OAuth2 client credentials bearer token")
+    assert not scorer.auth_flow_matches(gt_call, "client credentials only")
 
 
 def test_bare_scope_strips_inline_comment():

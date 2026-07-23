@@ -1,0 +1,32 @@
+{
+  "task_id": "grant-revoke",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/access-requests",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/access-requests",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1867,
+  "cost_usd": 0.0834533,
+  "duration_ms": 31646,
+  "raw_response": "In ISC, both grant and revoke go through the same Access Requests endpoint \u2014 the direction is controlled by `requestType`.\n\n## Step 0: Get a bearer token\n\n```python\nimport requests\n\nTOKEN_URL = \"https://{tenant}.api.identitynow.com/oauth/token\"\n\nresp = requests.post(TOKEN_URL, data={\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": CLIENT_ID,\n    \"client_secret\": CLIENT_SECRET,\n})\nresp.raise_for_status()\ntoken = resp.json()[\"access_token\"]\nheaders = {\"Authorization\": f\"Bearer {token}\", \"Content-Type\": \"application/json\"}\n```\n\n## Grant a role\n\n```python\nBASE = \"https://{tenant}.api.identitynow.com\"\n\nrequests.post(f\"{BASE}/v3/access-requests\", headers=headers, json={\n    \"requestedFor\": [\"IDENTITY_ID\"],\n    \"requestType\": \"GRANT_ACCESS\",\n    \"requestedItems\": [\n        {\n            \"type\": \"ROLE\",\n            \"id\": \"ROLE_ID\",\n            \"comment\": \"Programmatic grant via API\"\n        }\n    ]\n}).raise_for_status()\n```\n\n## Revoke a role\n\n```python\nrequests.post(f\"{BASE}/v3/access-requests\", headers=headers, json={\n    \"requestedFor\": [\"IDENTITY_ID\"],\n    \"requestType\": \"REVOKE_ACCESS\",\n    \"requestedItems\": [\n        {\n            \"type\": \"ROLE\",\n            \"id\": \"ROLE_ID\",\n            \"comment\": \"Programmatic revoke via API\"\n        }\n    ]\n}).raise_for_status()\n```\n\n**Key notes:**\n- `requestedFor` is a list \u2014 you can batch multiple identities in one call.\n- Both calls return `202 Accepted`; the request may still require approval depending on your governance policy. Poll `GET /v3/access-requests?requested-for=IDENTITY_ID` to track status.\n- You'll need the ISC `id` (not the display name) for both the identity and the role. Fetch them via `GET /v3/identities?filters=name eq \"...\"` and `GET /v3/roles?filters=name eq \"...\"` respectively.\n- Revoke only works if the identity currently holds that role; it will fail if the role was never granted.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:access-request:create]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment]\n```"
+}

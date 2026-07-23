@@ -1,0 +1,32 @@
+{
+  "task_id": "identity-accounts",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/accounts",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/accounts",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 824,
+  "cost_usd": 0.06630330000000001,
+  "duration_ms": 15341,
+  "raw_response": "Use `GET /v3/accounts` with a `filters` query parameter scoped to the identity's ID. ISC correlates every source account to an identity, so this returns all of them across all connected sources in one call.\n\n## Request\n\n```\nGET https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId eq \"{identityId}\"\nAuthorization: Bearer {access_token}\n```\n\n## Python example\n\n```python\nimport requests\n\nTENANT = \"your-tenant\"\nACCESS_TOKEN = \"...\"  # obtained via client-credentials OAuth flow\nIDENTITY_ID = \"2c9180857d4d5b71017d4e1c8d0e6745\"\n\nresp = requests.get(\n    f\"https://{TENANT}.api.identitynow.com/v3/accounts\",\n    headers={\"Authorization\": f\"Bearer {ACCESS_TOKEN}\"},\n    params={\"filters\": f'identityId eq \"{IDENTITY_ID}\"'},\n)\nresp.raise_for_status()\n\naccounts = resp.json()\nfor acct in accounts:\n    print(acct[\"id\"], acct[\"sourceName\"], acct[\"name\"])\n```\n\n## Response shape (per account)\n\n```json\n{\n  \"id\": \"2c9180857d4d5b71017d4e1c8d0e7890\",\n  \"name\": \"jsmith\",\n  \"sourceId\": \"2c9180877de80bbf017de8a60a3207d0\",\n  \"sourceName\": \"Active Directory\",\n  \"identityId\": \"2c9180857d4d5b71017d4e1c8d0e6745\",\n  \"attributes\": { ... }\n}\n```\n\n## Notes\n\n- **Pagination**: results are paginated (default limit 250). Add `limit` and `offset` params to walk pages, or `count=true` to get the total in the `X-Total-Count` header.\n- **All sources**: no source filter needed \u2014 omitting `sourceId` from the filter returns accounts across every connected source.\n- **Uncorrelated accounts**: accounts not yet correlated to any identity will not appear here; they show up when you filter `uncorrelated eq true`.\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:accounts:read]\nkey_parameters: [filters]\n```"
+}

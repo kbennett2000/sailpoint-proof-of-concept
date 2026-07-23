@@ -1,0 +1,32 @@
+{
+  "task_id": "identity-accounts",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/accounts",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/accounts",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 856,
+  "cost_usd": 0.06681830000000001,
+  "duration_ms": 16574,
+  "raw_response": "To list all accounts tied to a given identity, use the **List Accounts** endpoint with an `identityId` filter.\n\n## Endpoint\n\n```\nGET /v3/accounts?filters=identityId eq \"{id}\"\n```\n\n## Example\n\n```python\nimport os\nimport requests\n\ntenant = os.environ[\"ISC_TENANT\"]\ntoken  = os.environ[\"ISC_ACCESS_TOKEN\"]   # OAuth2 bearer token\n\nidentity_id = \"2c9180857182305e0171993735622948\"   # the ID you have\n\nresp = requests.get(\n    f\"https://{tenant}.api.identitynow.com/v3/accounts\",\n    headers={\"Authorization\": f\"Bearer {token}\"},\n    params={\"filters\": f'identityId eq \"{identity_id}\"'},\n)\nresp.raise_for_status()\n\naccounts = resp.json()\nfor acct in accounts:\n    print(acct[\"name\"], \"\u2014\", acct[\"sourceName\"], f\"(nativeIdentity: {acct['nativeIdentity']})\")\n```\n\n## What you get back\n\nEach item in the response array is an account object. The most useful fields:\n\n| Field | Meaning |\n|---|---|\n| `id` | ISC account ID |\n| `name` | Account username on the source |\n| `nativeIdentity` | The ID/DN the source itself uses |\n| `sourceName` | Human-readable source name |\n| `sourceId` | ISC source ID |\n| `disabled` | Whether the account is currently disabled |\n| `locked` | Whether the account is locked |\n\n## Pagination\n\nThe endpoint is paginated. Add `limit` (max 250) and `offset` if you need to page through a large result set:\n\n```python\nparams={\n    \"filters\": f'identityId eq \"{identity_id}\"',\n    \"limit\": 250,\n    \"offset\": 0,\n}\n```\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:account-list:read]\nkey_parameters: [filters, identityId, limit, offset]\n```"
+}

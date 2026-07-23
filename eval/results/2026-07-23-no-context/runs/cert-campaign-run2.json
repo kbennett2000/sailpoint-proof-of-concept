@@ -1,0 +1,65 @@
+{
+  "task_id": "cert-campaign",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 0.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/activate",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns/{}/activate",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/run-report/{}",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/campaigns/{}/reports",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2088,
+  "cost_usd": 0.08525130000000002,
+  "duration_ms": 35366,
+  "raw_response": "Here are the three phases and the API calls involved.\n\n---\n\n## Phase 1 \u2014 Create the campaign\n\n```http\nPOST /v3/campaigns\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"name\": \"Q3 2026 Manager Access Review\",\n  \"description\": \"Quarterly certification for all manager-owned entitlements\",\n  \"type\": \"MANAGER\",\n  \"deadline\": \"2026-08-15T00:00:00Z\",\n  \"emailNotificationEnabled\": true,\n  \"autoRevokeAllowed\": false,\n  \"recommendationsEnabled\": true\n}\n```\n\n`type` drives what ISC certifies. Common values:\n- `MANAGER` \u2014 each manager reviews their direct reports' access\n- `SOURCE_OWNER` \u2014 source owners review who has accounts on their source\n- `SEARCH` \u2014 arbitrary identity/entitlement set via a saved search query\n- `ROLE_COMPOSITION` \u2014 role owners review role membership\n\nThe response includes an `id` you need for all subsequent calls.\n\n---\n\n## Phase 2 \u2014 Start (activate) the campaign\n\nCreating a campaign leaves it in `STAGED`. A separate activate call transitions it to `ACTIVE` and fires notifications to reviewers.\n\n```http\nPOST /v3/campaigns/{id}/activate\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{}\n```\n\nThe body is an empty object (or omitted). ISC schedules campaign generation asynchronously \u2014 poll `GET /v3/campaigns/{id}` until `status` is `ACTIVE` and `correlatedStatus` is `COMPLETED`.\n\n```http\nGET /v3/campaigns/{id}\nAuthorization: Bearer {token}\n```\n\n---\n\n## Phase 3 \u2014 Pull results\n\nOnce active, ISC creates a **certification** record per reviewer. List them filtered to your campaign:\n\n```http\nGET /v3/certifications?filters=campaign.id+eq+\"{id}\"\nAuthorization: Bearer {token}\n```\n\nEach certification has its own `id`. To see the actual access-review decisions (approve / revoke / reassign) under a specific certification:\n\n```http\nGET /v3/certifications/{certificationId}/access-review-items\nAuthorization: Bearer {token}\n```\n\nThis returns items with a `completed` flag and a `decision` (`APPROVED`, `REVOKED`, or `REASSIGNED`). Filter on `?filters=completed+eq+true` to see resolved items only.\n\n---\n\n## Notes\n\n- All calls use the **client-credentials** OAuth flow \u2014 `POST /oauth/token` with `grant_type=client_credentials`, `client_id`, and `client_secret` in the request body.\n- Campaign generation (after activate) can take seconds to minutes for large orgs; always poll before assuming results are ready.\n- `SEARCH`-type campaigns require an additional `filter` block with a saved-search `id` in the create body.\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}\n    api_version: v3\n  - method: GET\n    path: /v3/certifications\n    api_version: v3\n  - method: GET\n    path: /v3/certifications/{certificationId}/access-review-items\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes:\n  - idn:campaign:create\n  - idn:campaign:read\n  - idn:certification:read\nkey_parameters:\n  - name\n  - description\n  - type\n  - deadline\n  - emailNotificationEnabled\n  - autoRevokeAllowed\n  - recommendationsEnabled\n  - filters\n```"
+}

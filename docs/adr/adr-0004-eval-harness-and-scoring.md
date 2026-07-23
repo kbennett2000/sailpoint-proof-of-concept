@@ -83,12 +83,17 @@ cosmetically-different-but-equivalent answers match:
 - **method** — uppercase exact match.
 - **api_version** — scored from the `api_version` field (lowercased, de-slashed), **not** re-read
   from the path. `oauth`/`v3`/`beta` compare literally.
-- **auth_flow** — both ground truth and answer are canonicalized to a small enum by keyword:
-  a string containing `client-credentials`/`client_credentials` → `oauth2-client-credentials`;
-  otherwise one containing `bearer` → `bearer-token`; otherwise `unknown`. The enum values match.
-  (Ground truth: `auth-token` → `oauth2-client-credentials`; the other ten → `bearer-token`.) The
+- **auth_flow** — matched by **concept containment**, separator-insensitive (`client credentials`,
+  `client-credentials`, `client_credentials` are one concept; `bearer` another). Ground-truth prose
+  can mention both (the grant task describes obtaining a *bearer* token via *client-credentials*),
+  so the scorer takes the more specific present concept as the requirement — `client-credentials`
+  for the token-grant task, `bearer` for the per-call tasks — and the answer matches if it names
+  that concept. An answer that additionally names the other concept (e.g. "client credentials
+  bearer token") still matches. *(Refined in cycle 4: the original single-label enum with
+  precedence mis-scored correct answers phrased "client credentials bearer token" and answers
+  using a space instead of a hyphen; found by the required hand-check of the first live run.)* The
   `X-SailPoint-Experimental` header requirement is a separate fact captured in task notes, not
-  folded into this enum.
+  folded into this dimension.
 - **required_scopes** — each ground-truth scope string is reduced to its bare token by splitting
   on `#` and trimming (task ground truth carries inline `# comments` on scopes). See the judgment
   call below for the match rule.

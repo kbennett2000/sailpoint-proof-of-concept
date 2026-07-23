@@ -1,0 +1,43 @@
+{
+  "task_id": "lifecycle-trigger",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/triggers",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/triggers",
+      "answer_api_version": "beta"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/trigger-subscriptions",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/trigger-subscriptions",
+      "answer_api_version": "beta"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2205,
+  "cost_usd": 0.0871873,
+  "duration_ms": 33715,
+  "raw_response": "ISC uses an **Event Trigger Subscription** API (under the `beta` API version) to push lifecycle events to your service via webhook. Here's the full flow:\n\n---\n\n## 1. Discover available triggers\n\n```http\nGET /beta/triggers\nAuthorization: Bearer {access_token}\n```\n\nThis returns every trigger ISC can fire. Relevant lifecycle triggers include:\n\n| Trigger ID | When it fires |\n|---|---|\n| `idn:access-request-submitted` | A user submits an access request |\n| `idn:access-request-pre-approval` | Before access is approved (blocking) |\n| `idn:access-request-dynamic-approver` | Approver assignment |\n| `idn:access-request-post-approval` | After approval decision |\n| `idn:provisioning-completed` | Provisioning finished (pass/fail) |\n| `idn:account-attributes-changed` | Account attribute change detected |\n| `idn:identity-attributes-changed` | Identity attribute change |\n\n---\n\n## 2. Create a subscription\n\n```http\nPOST /beta/trigger-subscriptions\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n```\n\n```json\n{\n  \"name\": \"My Provisioning Webhook\",\n  \"triggerId\": \"idn:provisioning-completed\",\n  \"type\": \"HTTP\",\n  \"enabled\": true,\n  \"httpConfig\": {\n    \"url\": \"https://your-service.example.com/webhooks/isc\",\n    \"httpAuthenticationType\": \"BEARER_TOKEN\",\n    \"bearerTokenAuthConfig\": {\n      \"bearerToken\": \"your-shared-secret\"\n    }\n  },\n  \"filter\": \"$[?(@.errors.length == 0)]\"\n}\n```\n\n**Key fields:**\n\n- `triggerId` \u2014 the trigger ID from step 1\n- `type` \u2014 `HTTP` for webhooks; also supports `EventBridge` (AWS) and `Inline` (testing only)\n- `httpConfig.url` \u2014 your endpoint; ISC will POST the event payload here\n- `httpConfig.httpAuthenticationType` \u2014 `NO_AUTH`, `BASIC_AUTH`, or `BEARER_TOKEN`\n- `filter` \u2014 optional JSONPath expression; ISC only calls your service when the event matches\n\n---\n\n## 3. Test the subscription before going live\n\n```http\nPOST /beta/trigger-subscriptions/{id}/test\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"input\": {}\n}\n```\n\nISC sends a synthetic payload to your endpoint so you can verify delivery without waiting for a real event.\n\n---\n\n## 4. Manage subscriptions\n\n```http\nGET    /beta/trigger-subscriptions          # list all\nGET    /beta/trigger-subscriptions/{id}     # get one\nPATCH  /beta/trigger-subscriptions/{id}     # update (e.g., disable, change URL)\nDELETE /beta/trigger-subscriptions/{id}     # remove\n```\n\n---\n\n## Required OAuth scopes\n\n| Scope | Purpose |\n|---|---|\n| `idn:trigger-service-subscriptions:manage` | Create, update, delete subscriptions |\n| `idn:trigger-service-subscriptions:read` | List/get subscriptions |\n\nThese are requested during the client-credentials token exchange \u2014 add them to your `scope` parameter.\n\n---\n\n## Incoming webhook payload shape\n\nISC POSTs JSON to your URL. The shape varies by trigger; for `idn:provisioning-completed` it looks like:\n\n```json\n{\n  \"trackingNumber\": \"...\",\n  \"sources\": \"...\",\n  \"action\": \"IdentityRefresh\",\n  \"errors\": [],\n  \"warnings\": [],\n  \"recipients\": [...],\n  \"items\": [...]\n}\n```\n\nYour endpoint should return HTTP 2xx within a few seconds or ISC will retry.\n\n---\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /beta/triggers\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: GET\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: GET\n    path: /beta/trigger-subscriptions/{id}\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions/{id}/test\n    api_version: beta\n  - method: PATCH\n    path: /beta/trigger-subscriptions/{id}\n    api_version: beta\n  - method: DELETE\n    path: /beta/trigger-subscriptions/{id}\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:trigger-service-subscriptions:manage, idn:trigger-service-subscriptions:read]\nkey_parameters: [triggerId, type, enabled, httpConfig, filter, bearerTokenAuthConfig]\n```"
+}

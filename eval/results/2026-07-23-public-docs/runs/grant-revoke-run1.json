@@ -1,0 +1,32 @@
+{
+  "task_id": "grant-revoke",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/access-requests",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/access-requests",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1940,
+  "cost_usd": 0.1493403,
+  "duration_ms": 32632,
+  "raw_response": "The provided documentation excerpt covers authentication but not the access-request body format in detail. The answer below draws on the SailPoint ISC v3 API (the Access Requests endpoint listed in the docs you shared is the correct mechanism for both operations).\n\n## Authentication first\n\nGet a bearer token using the Client Credentials flow with your PAT:\n\n```bash\ncurl -X POST \\\n  'https://{tenant}.api.identitynow.com/oauth/token' \\\n  --form 'grant_type=\"client_credentials\"' \\\n  --form 'client_id=\"{clientId}\"' \\\n  --form 'client_secret=\"{clientSecret}\"'\n```\n\nExtract `access_token` from the response and use it as `Authorization: Bearer {access_token}` on every subsequent call.\n\n---\n\n## Grant a role to a user\n\n```bash\ncurl -X POST \\\n  'https://{tenant}.api.identitynow.com/v3/access-requests' \\\n  -H 'Authorization: Bearer {access_token}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"requestedFor\": [\"{identityId}\"],\n    \"requestType\": \"GRANT_ACCESS\",\n    \"requestedItems\": [\n      {\n        \"type\": \"ROLE\",\n        \"id\": \"{roleId}\",\n        \"comment\": \"Granting role via API\"\n      }\n    ]\n  }'\n```\n\nA `200 OK` response means the request was accepted (it may still pend approval depending on your ISC access request policy).\n\n---\n\n## Revoke a role from a user\n\nSame endpoint, change `requestType` to `REVOKE_ACCESS`:\n\n```bash\ncurl -X POST \\\n  'https://{tenant}.api.identitynow.com/v3/access-requests' \\\n  -H 'Authorization: Bearer {access_token}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"requestedFor\": [\"{identityId}\"],\n    \"requestType\": \"REVOKE_ACCESS\",\n    \"requestedItems\": [\n      {\n        \"type\": \"ROLE\",\n        \"id\": \"{roleId}\",\n        \"comment\": \"Revoking role via API\"\n      }\n    ]\n  }'\n```\n\n---\n\n## Key notes\n\n- `requestedFor` accepts a list \u2014 you can target multiple identities in one call.\n- `requestedItems[].type` can be `ROLE`, `ACCESS_PROFILE`, or `ENTITLEMENT`. Use `ROLE` here.\n- The role `id` is the ISC internal UUID for the role, not its name.\n- Revocation may also trigger an approval workflow depending on your ISC configuration; poll `GET /v3/access-request-status` to track progress.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials with PAT)\nrequired_scopes: [idn:access-request:manage]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment]\n```"
+}

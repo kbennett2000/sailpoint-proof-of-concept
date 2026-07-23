@@ -1,0 +1,43 @@
+{
+  "task_id": "lifecycle-trigger",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/triggers",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/triggers",
+      "answer_api_version": "beta"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/trigger-subscriptions",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/trigger-subscriptions",
+      "answer_api_version": "beta"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2226,
+  "cost_usd": 0.08900330000000002,
+  "duration_ms": 35833,
+  "raw_response": "## Subscribing to ISC Event Triggers\n\nISC uses a **Trigger Service** (under the `beta` API) where you create a *subscription* that tells ISC where to POST when a named event fires.\n\n### Step 1 \u2014 Get an access token\n\n```bash\ncurl -X POST https://{tenant}.api.identitynow.com/oauth/token \\\n  -d \"grant_type=client_credentials&client_id=CLIENT_ID&client_secret=CLIENT_SECRET\"\n```\n\n### Step 2 \u2014 (Optional) Discover available trigger IDs\n\n```bash\ncurl -X GET https://{tenant}.api.identitynow.com/beta/triggers \\\n  -H \"Authorization: Bearer ACCESS_TOKEN\"\n```\n\nCommon lifecycle trigger IDs:\n\n| Event | `triggerId` |\n|---|---|\n| Identity created | `idn:identity-created` |\n| Identity attributes changed | `idn:identity-attributes-changed` |\n| Access request submitted | `idn:access-request-submitted` |\n| Access request approved/denied | `idn:access-request-post-approval` |\n| Provisioning action completed | `idn:provisioning-action-completed` |\n\n### Step 3 \u2014 Create a subscription\n\n```bash\ncurl -X POST https://{tenant}.api.identitynow.com/beta/trigger-subscriptions \\\n  -H \"Authorization: Bearer ACCESS_TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"triggerId\": \"idn:access-request-submitted\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://your-service.example.com/webhook/isc\",\n      \"httpAuthenticationType\": \"BEARER_TOKEN\",\n      \"bearerTokenAuthConfig\": {\n        \"bearerToken\": \"your-shared-secret\"\n      }\n    },\n    \"name\": \"Notify my service on access requests\",\n    \"description\": \"Fires when any identity submits an access request\",\n    \"enabled\": true\n  }'\n```\n\n**`httpAuthenticationType` options:** `NO_AUTH`, `BASIC_AUTH`, `BEARER_TOKEN` \u2014 use bearer token so ISC authenticates itself to your endpoint.\n\n### Step 4 \u2014 (Optional) Filter events\n\nAdd a `filter` field (SpEL expression) to narrow which events hit your service:\n\n```json\n\"filter\": \"$.event.attributes.requestedFor == 'john.doe'\"\n```\n\n### Step 5 \u2014 Validate the subscription\n\nISC will POST a test payload to your URL on creation. Your endpoint must return `200 OK` within ~5 seconds or the subscription is flagged as unreachable.\n\n### Manage existing subscriptions\n\n```bash\n# List\nGET /beta/trigger-subscriptions\n\n# Delete\nDELETE /beta/trigger-subscriptions/{id}\n\n# Toggle on/off\nPATCH /beta/trigger-subscriptions/{id}\n```\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /beta/triggers\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: GET\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: DELETE\n    path: /beta/trigger-subscriptions/{id}\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes:\n  - idn:trigger-service-subscriptions:read\n  - idn:trigger-service-subscriptions:create\nkey_parameters:\n  - triggerId\n  - type\n  - httpConfig\n  - url\n  - httpAuthenticationType\n  - bearerTokenAuthConfig\n  - filter\n  - enabled\n```"
+}

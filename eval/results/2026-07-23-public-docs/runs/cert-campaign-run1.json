@@ -1,0 +1,65 @@
+{
+  "task_id": "cert-campaign",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.75,
+    "method": 0.75,
+    "api_version": 0.75,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/activate",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns/{}/activate",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/run-report/{}",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/campaigns/{}/reports",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/campaigns/{}/reports",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1911,
+  "cost_usd": 0.15597529999999998,
+  "duration_ms": 32701,
+  "raw_response": "Here are the API calls needed to create, activate, and read results from a certification campaign.\n\n## Step 1: Authenticate\n\n```bash\nPOST https://{tenant}.api.identitynow.com/oauth/token\n\n# Body (form-data or x-www-form-urlencoded)\ngrant_type=client_credentials\nclient_id={clientId}\nclient_secret={clientSecret}\n```\n\nUse the returned `access_token` as `Authorization: Bearer {access_token}` on all subsequent calls.\n\n---\n\n## Step 2: Create the Campaign\n\nA new campaign lands in **\"preview\"** state \u2014 not yet active.\n\n```bash\nPOST https://{tenant}.api.identitynow.com/v3/campaigns\n\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"name\": \"Q3 Manager Access Review\",\n  \"description\": \"Quarterly review of access by managers\",\n  \"type\": \"MANAGER\",\n  \"deadline\": \"2026-09-01T00:00:00Z\"\n}\n```\n\nThe response includes the campaign `id` you'll need in subsequent calls.\n\nFor a search-based campaign (e.g., certify specific identities), set `\"type\": \"SEARCH\"` and add a `filter` body field with your search query. For a Source Owner campaign, use `\"type\": \"SOURCE_OWNER\"` and optionally a `sourceOwnerCampaignInfo.sourceIds` list.\n\n---\n\n## Step 3: (Optional) Get the Campaign to Review Before Activating\n\n```bash\nGET https://{tenant}.api.identitynow.com/v3/campaigns/{id}\n\nAuthorization: Bearer {access_token}\n```\n\nReturns current state (`STAGED`, `ACTIVATING`, `ACTIVE`, etc.) and metadata.\n\n---\n\n## Step 4: Activate the Campaign\n\n```bash\nPOST https://{tenant}.api.identitynow.com/v3/campaigns/{id}/activate\n\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"timeZone\": \"America/Chicago\"\n}\n```\n\nThis transitions the campaign from preview to **ACTIVE**, making it visible to reviewers.\n\n---\n\n## Step 5: Pull Results While Underway\n\n**List available report types for the campaign:**\n\n```bash\nGET https://{tenant}.api.identitynow.com/v3/campaigns/{id}/reports\n\nAuthorization: Bearer {access_token}\n```\n\n**Run a specific report** (e.g., `CAMPAIGN_COMPOSITION` or `CERTIFICATION_DECISIONS`):\n\n```bash\nPOST https://{tenant}.api.identitynow.com/v3/campaigns/{id}/reports/{type}\n\nAuthorization: Bearer {access_token}\n```\n\n**Poll campaign status** to see completion progress:\n\n```bash\nGET https://{tenant}.api.identitynow.com/v3/campaigns/{id}\n\nAuthorization: Bearer {access_token}\n```\n\nCheck `status` and `totalCertifications` vs `completedCertifications` in the response body to track progress.\n\n---\n\n## Summary of the Flow\n\n| # | Method | Purpose |\n|---|--------|---------|\n| 1 | `POST /oauth/token` | Get bearer token |\n| 2 | `POST /v3/campaigns` | Create campaign (goes to preview) |\n| 3 | `GET /v3/campaigns/{id}` | Inspect before activating |\n| 4 | `POST /v3/campaigns/{id}/activate` | Make it live |\n| 5 | `GET /v3/campaigns/{id}/reports` | List available reports |\n| 6 | `POST /v3/campaigns/{id}/reports/{type}` | Run a specific report |\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}/reports\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/reports/{type}\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: []\nkey_parameters: [grant_type, client_id, client_secret, name, description, type, deadline, timeZone, id]\n```"
+}

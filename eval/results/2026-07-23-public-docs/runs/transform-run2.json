@@ -1,0 +1,54 @@
+{
+  "task_id": "transform",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.6666666666666666,
+    "method": 0.6666666666666666,
+    "api_version": 0.6666666666666666,
+    "auth_flow": 0.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/transforms",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/transforms",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/transforms",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/transforms",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/identity-profiles/{}/identity-preview",
+      "gt_api_version": "beta",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1663,
+  "cost_usd": 0.1635123,
+  "duration_ms": 35735,
+  "raw_response": "Here's a step-by-step workflow to create, inspect, and test a transform before wiring it into an identity profile.\n\n---\n\n## 1. Get an Access Token\n\nUsing your PAT's Client ID and Secret:\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials&client_id={clientId}&client_secret={clientSecret}\"\n```\n\nSave the `access_token` from the response. All subsequent calls use:\n```\nAuthorization: Bearer {access_token}\n```\n\n---\n\n## 2. Create a Transform\n\n### Option A \u2014 Uppercase transform\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/v3/transforms\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"Uppercase Last Name\",\n    \"type\": \"upper\",\n    \"attributes\": {}\n  }'\n```\n\nThe `attributes` map is empty here \u2014 the transform will accept implicit input (whatever attribute you map it to in the identity profile).\n\n### Option B \u2014 Concatenation transform (first + last name)\n\n```bash\ncurl -s -X POST \\\n  \"https://{tenant}.api.identitynow.com/v3/transforms\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"Full Name Concat\",\n    \"type\": \"concat\",\n    \"attributes\": {\n      \"values\": [\n        {\n          \"type\": \"accountAttribute\",\n          \"attributes\": {\n            \"attributeName\": \"firstname\",\n            \"sourceName\": \"Active Directory\"\n          }\n        },\n        {\n          \"value\": \" \"\n        },\n        {\n          \"type\": \"accountAttribute\",\n          \"attributes\": {\n            \"attributeName\": \"lastname\",\n            \"sourceName\": \"Active Directory\"\n          }\n        }\n      ]\n    }\n  }'\n```\n\nBoth calls return the created transform object, including its generated `id`. Note that `name` must be unique.\n\n---\n\n## 3. Verify the Transform Was Created\n\n```bash\n# List all transforms\ncurl -s -X GET \\\n  \"https://{tenant}.api.identitynow.com/v3/transforms\" \\\n  -H \"Authorization: Bearer {access_token}\" | jq '.[] | {id, name, type}'\n\n# Fetch a specific transform by ID\ncurl -s -X GET \\\n  \"https://{tenant}.api.identitynow.com/v3/transforms/{transformId}\" \\\n  -H \"Authorization: Bearer {access_token}\"\n```\n\n---\n\n## 4. Test the Transform (Before Wiring It In)\n\nThe ISC API doesn't have a standalone \"run transform\" endpoint \u2014 testing happens through the identity profile UI preview:\n\n1. Go to **Admin \u2192 Identities \u2192 Identity Profiles \u2192 \\[your profile\\] \u2192 Mappings**\n2. Map any identity attribute (e.g., `lastname`) to your new transform\n3. Click **Save**, then **Preview** \u2014 ISC runs the transform against real identity data and shows the output\n4. If the output looks wrong, update the transform and preview again before moving on\n\nFor account attribute transforms (used during provisioning), testing requires triggering an actual account create event (access request or role assignment) \u2014 there's no dry-run.\n\n---\n\n## 5. Wire the Transform Into the Identity Profile (via API)\n\nOnce you've confirmed the output in preview, you can automate the profile mapping update via the Identity Profiles API (a separate set of endpoints). But for most cases the UI preview \u2192 save flow in step 4 *is* the wiring \u2014 saving the mapping makes it live for all future attribute promotions.\n\n---\n\n## Common Gotchas\n\n| Issue | Cause |\n|---|---|\n| Transform not applied | You saved it but the identity hasn't been re-aggregated yet |\n| Empty output | Source attribute is null; use a `static` or `conditional` fallback nested inside |\n| 400 on create | `name` already exists or transform JSON exceeds 400KB |\n| 403 on profile update | PAT user lacks ORG\\_ADMIN or the relevant identity profile admin rights |\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/transforms\n    api_version: v3\n  - method: GET\n    path: /v3/transforms\n    api_version: v3\n  - method: GET\n    path: /v3/transforms/{id}\n    api_version: v3\nauth_flow: OAuth2 client credentials (PAT)\nrequired_scopes: []\nkey_parameters: [name, type, attributes, grant_type, client_id, client_secret]\n```"
+}

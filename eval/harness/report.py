@@ -90,12 +90,17 @@ def render_summary_md(agg: dict, metadata: dict) -> str:
         "",
         f"- **condition:** {metadata.get('condition')}",
         f"- **model:** {metadata.get('model')}",
+        f"- **provider:** {metadata.get('provider')}",
+        f"- **sampling:** {metadata.get('sampling')}",
         f"- **date:** {metadata.get('date')}",
         f"- **spec_sha:** {metadata.get('spec_sha')}",
-        f"- **temperature:** {metadata.get('temperature')}",
         f"- **runs per task (N):** {metadata.get('n')}",
         f"- **total runs:** {agg['total_runs']}",
-        f"- **format failures:** {agg['format_failures']}",
+        f"- **format failures:** {agg['format_failures']}",]
+    if metadata.get("total_cost_usd") is not None and metadata.get("provider") not in (None, "mock"):
+        lines.append(f"- **subscription cost (USD, as reported by CLI):** "
+                     f"{metadata.get('total_cost_usd')}")
+    lines += [
         "",
         "Cells are mean accuracy across the N runs for that task; `n/a` = the "
         "dimension does not apply to that task (e.g. no required scopes). "
@@ -133,6 +138,74 @@ def render_summary_md(agg: dict, metadata: dict) -> str:
         "was matched — a right method on an unidentified endpoint earns nothing.",
         "",
     ]
+    return "\n".join(lines)
+
+
+def _task_accuracy(dims: dict) -> float | None:
+    vals = [v for v in dims.values() if v is not None]
+    return mean(vals) if vals else None
+
+
+def _delta_cell(a, b) -> str:
+    if a is None or b is None:
+        return "n/a"
+    d = (b - a) * 100
+    return f"{d:+.0f} pts"
+
+
+def render_comparison_md(label_a: str, agg_a: dict, meta_a: dict,
+                         label_b: str, agg_b: dict, meta_b: dict) -> str:
+    """Side-by-side comparison of two conditions (e.g. no-context vs public-docs)."""
+    dims = list(DIMENSIONS)
+    task_ids = list(dict.fromkeys(agg_a["task_ids"] + agg_b["task_ids"]))
+    lines = [
+        f"# Condition comparison — {label_a} vs {label_b}",
+        "",
+        "## Run metadata",
+        "",
+        f"- **A = {label_a}:** model {meta_a.get('model')}, provider {meta_a.get('provider')}, "
+        f"{meta_a.get('date')}, N={meta_a.get('n')}",
+        f"- **B = {label_b}:** model {meta_b.get('model')}, provider {meta_b.get('provider')}, "
+        f"{meta_b.get('date')}, N={meta_b.get('n')}",
+        f"- **spec_sha:** {meta_a.get('spec_sha')}",
+        "",
+        "## Overall accuracy by dimension",
+        "",
+        f"| dimension | {label_a} | {label_b} | delta |",
+        "|---|---|---|---|",
+    ]
+    for d in dims:
+        a, b = agg_a["overall_dimensions"][d], agg_b["overall_dimensions"][d]
+        lines.append(f"| {_DIM_LABELS[d]} | {_fmt_cell(a)} | {_fmt_cell(b)} | {_delta_cell(a, b)} |")
+    oa, ob = agg_a["overall_accuracy"], agg_b["overall_accuracy"]
+    lines.append(f"| **overall** | {_fmt_cell(oa)} | {_fmt_cell(ob)} | {_delta_cell(oa, ob)} |")
+    lines += [
+        f"| format failures | {agg_a['format_failures']}/{agg_a['total_runs']} | "
+        f"{agg_b['format_failures']}/{agg_b['total_runs']} | |",
+        "",
+        "## Per-task accuracy (mean of applicable dimensions)",
+        "",
+        f"| task | {label_a} | {label_b} | delta |",
+        "|---|---|---|---|",
+    ]
+    for tid in task_ids:
+        da = agg_a["per_task"].get(tid, {}).get("dimensions", {})
+        db = agg_b["per_task"].get(tid, {}).get("dimensions", {})
+        aa, ab = _task_accuracy(da), _task_accuracy(db)
+        lines.append(f"| {tid} | {_fmt_cell(aa)} | {_fmt_cell(ab)} | {_delta_cell(aa, ab)} |")
+
+    lines += ["", "## Per-task × per-dimension (A / B)", "",
+              "| task | " + " | ".join(_DIM_LABELS[d] for d in dims) + " | fmt A/B |",
+              "|" + "---|" * (len(dims) + 2)]
+    for tid in task_ids:
+        da = agg_a["per_task"].get(tid, {}).get("dimensions", {})
+        db = agg_b["per_task"].get(tid, {}).get("dimensions", {})
+        cells = [f"{_fmt_cell(da.get(d))} / {_fmt_cell(db.get(d))}" for d in dims]
+        fa = agg_a["per_task"].get(tid, {})
+        fb = agg_b["per_task"].get(tid, {})
+        lines.append(f"| {tid} | " + " | ".join(cells) +
+                     f" | {fa.get('format_failures', 0)}/{fb.get('format_failures', 0)} |")
+    lines.append("")
     return "\n".join(lines)
 
 

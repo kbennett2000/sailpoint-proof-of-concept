@@ -1,0 +1,43 @@
+{
+  "task_id": "find-identity",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.0,
+    "method": 0.0,
+    "api_version": 0.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/public-identities",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1668,
+  "cost_usd": 0.1682263,
+  "duration_ms": 33435,
+  "raw_response": "Two solid options here depending on whether you need full identity data (admin use) or just publicly visible attributes.\n\n---\n\n## Option 1: Search API (recommended for admin scripts)\n\nThe Search API queries Elasticsearch across all identity data and returns the full identity object.\n\n```python\nimport requests\n\ntenant = \"your-tenant\"\naccess_token = \"...\"  # obtained via client credentials grant\n\nurl = f\"https://{tenant}.api.identitynow.com/search/v1\"\nheaders = {\n    \"Authorization\": f\"Bearer {access_token}\",\n    \"Content-Type\": \"application/json\",\n}\nbody = {\n    \"indices\": [\"identities\"],\n    \"query\": {\n        \"query\": 'attributes.email:\"jane.doe@example.com\"'\n    }\n}\n\nresp = requests.post(url, json=body, headers=headers)\nresp.raise_for_status()\nidentities = resp.json()\n```\n\nNote the Elasticsearch syntax: attribute lookups use `attributes.<field>:\"value\"` with the value in quotes. Keep in mind that search has an indexing lag of a few seconds to a few minutes after changes.\n\n---\n\n## Option 2: Public Identities API (simpler, SCIM-style filter)\n\nIf you only need the publicly visible attributes (email, lifecycle state, manager, and any admin-configured extras), this endpoint is simpler and uses the standard collection filter syntax:\n\n```python\nimport requests\nfrom urllib.parse import quote\n\ntenant = \"your-tenant\"\naccess_token = \"...\"\n\nemail = \"jane.doe@example.com\"\nurl = f\"https://{tenant}.api.identitynow.com/public-identities/v1\"\nparams = {\n    \"filters\": f'email eq \"{email}\"',\n    \"limit\": 1,\n}\nheaders = {\"Authorization\": f\"Bearer {access_token}\"}\n\nresp = requests.get(url, params=params, headers=headers)\nresp.raise_for_status()\nidentities = resp.json()\n```\n\nThe `filters` parameter uses the ISC filter syntax: `email eq \"jane.doe@example.com\"`. Most HTTP libraries URL-encode this automatically; if not, encode spaces as `%20` and quotes as `%22`.\n\n---\n\n## Choosing between them\n\n| | Search API | Public Identities API |\n|---|---|---|\n| Data returned | Full identity object | Publicly configured attributes only |\n| Query style | Elasticsearch syntax | SCIM-style filter |\n| Typical use | Admin scripts, reporting | Approvers, reviewers, non-admin tools |\n| Indexing lag | Yes (seconds to minutes) | No |\n\nFor a script running as a service account looking up identities for processing, use the **Search API**. For a UI widget letting a manager find a peer, use **Public Identities**.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /search/v1\n    api_version: search/v1\n  - method: GET\n    path: /public-identities/v1\n    api_version: public-identities/v1\nauth_flow: OAuth2 bearer token\nrequired_scopes: []\nkey_parameters: [indices, query, filters]\n```"
+}

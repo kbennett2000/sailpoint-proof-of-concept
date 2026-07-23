@@ -1,0 +1,32 @@
+{
+  "task_id": "access-request",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/access-requests",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/access-requests",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1118,
+  "cost_usd": 0.0715493,
+  "duration_ms": 17411,
+  "raw_response": "## Submitting an Access Request via the ISC API\n\nUse the **Access Requests** endpoint. A single `POST` call handles access profiles, roles, and entitlements \u2014 the `type` field in `requestedItems` distinguishes them.\n\n### 1. Get a bearer token\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"grant_type\": \"client_credentials\",\n    \"client_id\":     \"YOUR_CLIENT_ID\",\n    \"client_secret\": \"YOUR_CLIENT_SECRET\"\n  }'\n```\n\nExtract `access_token` from the response.\n\n### 2. Submit the access request\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/access-requests\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"requestedFor\": [\"IDENTITY_ID\"],\n    \"requestType\":  \"GRANT_ACCESS\",\n    \"requestedItems\": [\n      {\n        \"type\":    \"ACCESS_PROFILE\",\n        \"id\":      \"ACCESS_PROFILE_ID\",\n        \"comment\": \"Needed for onboarding project access\"\n      }\n    ]\n  }'\n```\n\nChange `\"type\"` to `\"ROLE\"` or `\"ENTITLEMENT\"` for those item types.\n\n### Key field notes\n\n| Field | Values / Notes |\n|---|---|\n| `requestedFor` | Array of identity IDs (the users receiving access) |\n| `requestType` | `GRANT_ACCESS` or `REVOKE_ACCESS` |\n| `requestedItems[].type` | `ACCESS_PROFILE`, `ROLE`, or `ENTITLEMENT` |\n| `requestedItems[].id` | The ID of the specific item to grant |\n| `requestedItems[].comment` | Optional; surfaced in the approval workflow |\n| `requestedItems[].removeDate` | Optional ISO-8601 date for time-limited access |\n\nA `200 OK` with an empty response body means the request was accepted and queued for approval (if an approval policy applies). Use `GET /v3/access-request-status` to track it.\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:access-request:manage]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment, removeDate]\n```"
+}

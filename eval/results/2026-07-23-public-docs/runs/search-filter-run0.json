@@ -1,0 +1,32 @@
+{
+  "task_id": "search-filter",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.0,
+    "method": 0.0,
+    "api_version": 0.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1138,
+  "cost_usd": 0.1591873,
+  "duration_ms": 21336,
+  "raw_response": "## Request: Search Identities by Department\n\nThe ISC Search API accepts a `POST` to `/search/v1` with a JSON body specifying the index and Elasticsearch query.\n\n```bash\ncurl -X POST \\\n  'https://{tenant}.api.identitynow.com/search/v1' \\\n  -H 'Authorization: Bearer {access_token}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"indices\": [\"identities\"],\n    \"query\": {\n      \"query\": \"attributes.department:Engineering\"\n    }\n  }'\n```\n\n### Key points\n\n- **Index**: `identities` \u2014 search is scoped to identity objects only.\n- **Query syntax**: Elasticsearch field:value syntax. Department is typically stored under `attributes.department`.\n- **Default limit**: 10,000 records per page for the Search endpoint (vs. 250 for list endpoints). Pass `?limit=...&count=true` as query parameters if you need pagination or a total count.\n- **Pagination beyond 10k**: Use `sort` + `searchAfter` instead of `offset`.\n\nIf you need to page through a large Engineering org:\n\n```bash\n# First page \u2014 sort by id so searchAfter works\ncurl -X POST \\\n  'https://{tenant}.api.identitynow.com/search/v1?limit=100&count=true' \\\n  -H 'Authorization: Bearer {access_token}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"indices\": [\"identities\"],\n    \"query\": {\n      \"query\": \"attributes.department:Engineering\"\n    },\n    \"sort\": [\"id\"]\n  }'\n\n# Subsequent pages \u2014 pass last id from previous page into searchAfter\ncurl -X POST \\\n  'https://{tenant}.api.identitynow.com/search/v1?limit=100&count=true' \\\n  -H 'Authorization: Bearer {access_token}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"indices\": [\"identities\"],\n    \"query\": {\n      \"query\": \"attributes.department:Engineering\"\n    },\n    \"sort\": [\"id\"],\n    \"searchAfter\": [\"2c9180835d38ca0c015d606b50851b1e\"]\n  }'\n```\n\n### Getting the access token first\n\n```bash\ncurl -X POST \\\n  'https://{tenant}.api.identitynow.com/oauth/token' \\\n  -d 'grant_type=client_credentials&client_id={clientId}&client_secret={clientSecret}'\n```\n\nThen use the returned `access_token` as the Bearer token in the search request.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /search/v1\n    api_version: search/v1\nauth_flow: OAuth2 bearer token\nrequired_scopes: []\nkey_parameters: [indices, query, sort, searchAfter, limit, count]\n```"
+}

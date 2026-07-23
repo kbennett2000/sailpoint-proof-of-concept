@@ -1,0 +1,43 @@
+{
+  "task_id": "lifecycle-trigger",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/triggers",
+      "gt_api_version": "beta",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/trigger-subscriptions",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/trigger-subscriptions",
+      "answer_api_version": "beta"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1696,
+  "cost_usd": 0.15380030000000003,
+  "duration_ms": 31748,
+  "raw_response": "## Subscribing to ISC Event Triggers via the API\n\nThe process has two phases: authenticate to get a JWT, then POST a trigger subscription.\n\n---\n\n### Step 1 \u2014 Authenticate (Client Credentials grant)\n\n```bash\ncurl -X POST 'https://{tenant}.api.identitynow.com/oauth/token' \\\n  --form 'grant_type=\"client_credentials\"' \\\n  --form 'client_id=\"{your-client-id}\"' \\\n  --form 'client_secret=\"{your-client-secret}\"'\n```\n\nExtract `access_token` from the response. This token goes in every subsequent request as `Authorization: Bearer {access_token}`.\n\n---\n\n### Step 2 \u2014 Create a Trigger Subscription\n\n```bash\ncurl -X POST 'https://{tenant}.api.identitynow.com/beta/trigger-subscriptions' \\\n  -H 'Authorization: Bearer {access_token}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"triggerId\": \"idn:post-provisioning\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://your-service.example.com/webhook\",\n      \"httpAuthenticationType\": \"NO_AUTH\"\n    }\n  }'\n```\n\n---\n\n### Choosing the right trigger ID\n\nFor your lifecycle use cases, these are the relevant triggers from the docs:\n\n| Event | Trigger ID | Type |\n|---|---|---|\n| Access request submitted | `idn:access-request-pre-approval` | `REQUEST_RESPONSE` |\n| Access request approved | `idn:access-request-post-approval` | `FIRE_AND_FORGET` |\n| Provisioning action completed | `idn:post-provisioning` | `FIRE_AND_FORGET` |\n| Identity attributes changed | `idn:identity-attributes-changed` | `FIRE_AND_FORGET` |\n\n**Two trigger types to understand:**\n\n- **`FIRE_AND_FORGET`** \u2014 ISC POSTs a payload to your endpoint and doesn't wait for a response. Limit of 50 subscriptions per trigger. Use this for `idn:post-provisioning`.\n- **`REQUEST_RESPONSE`** \u2014 ISC POSTs a payload and waits for your service to respond (e.g., with an approval decision). Only **one** subscription allowed per trigger. Use this for `idn:access-request-pre-approval` if you want to programmatically influence approval routing.\n\nFor `REQUEST_RESPONSE` triggers, your service must reply with the required payload (e.g., an identity or workgroup ID for the dynamic approver trigger) before ISC's timeout.\n\n---\n\n### Key operational notes\n\n- Your webhook endpoint **must be reachable from the public internet** \u2014 ISC pushes to it, you don't poll.\n- Use the `idn:access-request-pre-approval` trigger if you need to intercept requests before they reach the approval workflow. Use `idn:access-request-post-approval` or `idn:post-provisioning` for audit/notification-only scenarios.\n- You can validate your subscription filter logic before going live with `POST /beta/trigger-subscriptions/validate-filter`.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions/validate-filter\n    api_version: beta\nauth_flow: OAuth2 bearer token via client credentials grant\nrequired_scopes: []\nkey_parameters: [triggerId, type, httpConfig, url, httpAuthenticationType]\n```"
+}

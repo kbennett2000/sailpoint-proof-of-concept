@@ -1,0 +1,43 @@
+{
+  "task_id": "find-identity",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/search",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/public-identities",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1546,
+  "cost_usd": 0.0771353,
+  "duration_ms": 32107,
+  "raw_response": "Two approaches work here; the **Search API** is the most flexible for attribute-based lookups, and the **Identities list with `filters`** is lighter for simple exact-match cases.\n\n---\n\n## 1. Search API (recommended for attribute queries)\n\n**POST /v3/search**\n\n```python\nimport os, requests\n\ntenant   = os.environ[\"ISC_TENANT\"]          # e.g. \"acme\"\ntoken    = os.environ[\"ISC_ACCESS_TOKEN\"]    # obtained via client-credentials flow\n\nresp = requests.post(\n    f\"https://{tenant}.api.identitynow.com/v3/search\",\n    headers={\"Authorization\": f\"Bearer {token}\"},\n    json={\n        \"query\": {\n            \"query\": 'email:\"jane.doe@example.com\"'\n        },\n        \"indices\": [\"identities\"],\n        \"queryResultFilter\": {\n            \"includes\": [\"id\", \"name\", \"email\", \"displayName\", \"attributes\"]\n        }\n    }\n)\nresp.raise_for_status()\nidentities = resp.json()\n```\n\nThe `query.query` field uses Elasticsearch query-string syntax, so you can match on any indexed attribute:\n\n```\nemail:\"jane.doe@example.com\"\nattributes.department:\"Engineering\"\nname:\"Jane Doe\"\n```\n\n---\n\n## 2. Identities list with `filters` (simpler for exact-match)\n\n**GET /v3/identities**\n\n```python\nresp = requests.get(\n    f\"https://{tenant}.api.identitynow.com/v3/identities\",\n    headers={\"Authorization\": f\"Bearer {token}\"},\n    params={\n        \"filters\": 'email eq \"jane.doe@example.com\"',\n        \"limit\": 1\n    }\n)\nresp.raise_for_status()\nidentities = resp.json()\n```\n\nThe `filters` param follows ISC's standard filter grammar (`eq`, `sw`, `co`, `and`, `or`). For custom attributes use `attributes.<name>` \u2014 e.g. `attributes.costCenter eq \"CC-123\"`.\n\n---\n\n## Getting a token first\n\nBoth calls need an access token via the client-credentials flow:\n\n```python\ntoken_resp = requests.post(\n    f\"https://{tenant}.api.identitynow.com/oauth/token\",\n    data={\n        \"grant_type\":    \"client_credentials\",\n        \"client_id\":     os.environ[\"ISC_CLIENT_ID\"],\n        \"client_secret\": os.environ[\"ISC_CLIENT_SECRET\"],\n    }\n)\naccess_token = token_resp.json()[\"access_token\"]\n```\n\nCredentials go in the POST **body**, not the URL (per the project's secrets discipline).\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\n  - method: GET\n    path: /v3/identities\n    api_version: v3\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:identity:read, idn:search:read]\nkey_parameters: [query, indices, queryResultFilter, filters]\n```"
+}
