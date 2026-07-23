@@ -1,0 +1,15 @@
+openapi: 3.0.1
+info:
+  title: Acme Fixture API (synthetic — not SailPoint)
+  version: v3
+servers:
+  - url: https://{tenant}.example.test/v3
+paths:
+  /widgets:
+    $ref: './v3/paths/widgets.yaml'
+  /widgets/{id}:
+    $ref: './v3/paths/widget.yaml'
+  /widgets/bulk:
+    $ref: './v3/paths/widgets-bulk.yaml'
+  /not-vendored:
+    $ref: './v3/paths/missing.yaml'

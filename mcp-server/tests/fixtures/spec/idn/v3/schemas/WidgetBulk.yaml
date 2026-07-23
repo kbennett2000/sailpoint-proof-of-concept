@@ -1,0 +1,8 @@
+allOf:
+  - $ref: './Widget.yaml'
+  - type: object
+    required:
+      - batchId
+    properties:
+      batchId:
+        type: string

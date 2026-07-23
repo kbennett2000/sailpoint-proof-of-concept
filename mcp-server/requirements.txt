@@ -1,0 +1,10 @@
+# MCP server dependencies (ADR-0007).
+#
+# The pure core + CLI + full test suite need only the standard library and PyYAML — so tests and
+# `python -m isc_spec_context <command>` run even where `mcp` cannot be installed. Only the stdio
+# transport (`isc_spec_context/server.py`) imports the SDK.
+PyYAML>=6.0
+
+# The official MCP Python SDK — required ONLY to run the stdio server (`serve`). If your environment
+# has no pip (as in this project's build environment), the tools still work via the CLI.
+mcp>=1.2

@@ -1,0 +1,22 @@
+get:
+  operationId: listWidgets
+  summary: List widgets
+  description: |
+    Return a page of widgets.
+  security:
+    - userAuth: [acme:widgets:read, acme:widgets:manage]
+    - appAuth: [acme:widgets:read, acme:widgets:manage]
+  parameters:
+    - $ref: '../parameters/Limit.yaml'
+post:
+  operationId: createWidget
+  summary: Create a widget
+  security:
+    - userAuth: [acme:widgets:manage]
+  x-sailpoint-userLevels:
+    - ORG_ADMIN
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: '../schemas/Widget.yaml'

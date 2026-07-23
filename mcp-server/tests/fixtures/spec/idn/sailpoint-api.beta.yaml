@@ -1,0 +1,9 @@
+openapi: 3.0.1
+info:
+  title: Acme Fixture API beta (synthetic — not SailPoint)
+  version: beta
+servers:
+  - url: https://{tenant}.example.test/beta
+paths:
+  /gadgets:
+    $ref: './beta/paths/gadgets.yaml'

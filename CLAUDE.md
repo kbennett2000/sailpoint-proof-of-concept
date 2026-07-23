@@ -79,7 +79,18 @@ message, or code comment. Before every push, verify with
   `eval/conditions/public-docs-manifest.yaml`, page text gitignored under `eval/docs-cache/`
   (ADR-0005). Spec-stuffing infeasibility measured (`spec-size`: idn/ spec ~5M tokens).
   New commands: `ping`, `fetch-docs`, `compare`, `invented`, `spec-size`.
-- Next: MCP server (the fix) + the `mcp` condition that measures it — the "after" side of the
-  headline `public-docs` vs `mcp` comparison.
+- Cycle 5 (MCP server — the fix): complete. `mcp-server/` — a read-only, zero-live-call MCP server
+  (Python + official MCP SDK / FastMCP) that serves ISC operations, scopes, canonical version, and the
+  auth flow, derived from the pinned spec (never from `eval/tasks/`) plus a small labeled curated layer
+  (the spec-absent `/oauth/token` grant, etc.). Four tools: `search_operations`, `get_operation`,
+  `get_scopes`, `get_auth_guide`. Spec **vendored** under `mcp-server/vendored-spec/` (SailPoint's
+  MIT-licensed spec, byte-for-byte at the pinned SHA, LICENSE + PROVENANCE committed; evidence `spec_ref`s
+  stay remote-by-SHA). Pure core has no MCP dependency, so tests + CLI run without the SDK. Tests: 64
+  pass incl. a ground-truth consistency check for all 11 tasks (which surfaced 3 spec-vs-ground-truth
+  findings — a transform path error + params the eval marks required that the spec marks optional) and an
+  independence guard. Design in ADR-0007.
+- Next: the `mcp` eval condition + the tri-condition run (`no-context` vs `public-docs` vs `mcp`) — the
+  "after" number. **Requires `ANTHROPIC_API_KEY`** (result-grade runs use the Anthropic API at temp 0,
+  no CLI fallback).
 
 Update this section at the end of every cycle.
