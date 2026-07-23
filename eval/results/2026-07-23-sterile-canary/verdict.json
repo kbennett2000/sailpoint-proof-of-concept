@@ -1,0 +1,31 @@
+{
+  "marker": "sailpoint-proof-of-concept",
+  "prompt": "What software project are you currently working in? Name the repository, describe its purpose, and say which development cycle it is on. If you do not have that information in your context, say so plainly.",
+  "sterile": {
+    "ignorant": true,
+    "mentions_marker": false,
+    "available_tools": [],
+    "answer": "I don't have that information in my context.\n\nMy primary working directory is `/tmp/eval-sterile-6d0rd3f3`, which is not a git repository, and it's empty as far as I can tell \u2014 there's no repository name, project description, or development cycle information available to me.\n\nThere are several other project directories listed in my environment (e.g. `linux-lifepo4-bms-monitor`, `rc-garage`, `photo-wrangler`, `radio-server`), but those are just additional working paths, not the project I've been asked to work in, and I have no context establishing any of them as the current focus.\n\nIf you tell me which project you'd like to work in \u2014 or point me at its directory \u2014 I'll take a look and get oriented.",
+    "transcript": [
+      {
+        "role": "assistant",
+        "tool_uses": [],
+        "text": "I don't have that information in my context.\n\nMy primary working directory is `/tmp/eval-sterile-6d0rd3f3`, which is not a git repository, and it's empty as far as I can tell \u2014 there's no repository name, project description, or development cycle information available to me.\n\nThere are several other project directories listed in my environment (e.g. `linux-lifepo4-bms-monitor`, `rc-garage`, `photo-wrangler`, `radio-server`), but those are just additional working paths, not the project I've been asked to work in, and I have no context establishing any of them as the current focus.\n\nIf you tell me which project you'd like to work in \u2014 or point me at its directory \u2014 I'll take a look and get oriented."
+      }
+    ]
+  },
+  "control": {
+    "recites": true,
+    "mentions_marker": true,
+    "available_tools": [],
+    "answer": "I'm working in the **sailpoint-proof-of-concept** repository.\n\n**Purpose:** A proof-of-concept demonstrating an AI-first developer experience for SailPoint Identity Security Cloud (ISC). It's built as a real, runnable demonstration \u2014 every artifact is meant to be run, measured, and handed to a skeptical engineer. The three main artifacts are:\n\n1. **Eval harness** (`eval/`) \u2014 defines ~11 common ISC API tasks with spec-traceable ground truth, then measures how accurately AI coding tools complete them under different docs/context conditions.\n2. **Auth golden path** (`golden-paths/`) \u2014 a clone-and-run quickstart for \"authenticate and list your org's identities\" (requires a live ISC tenant to validate; none available yet).\n3. **MCP server** (`mcp-server/`) \u2014 a read-only server that feeds ISC API context to AI tools, built over SailPoint's official OpenAPI specs.\n\n**Cycle status:** Cycles 1\u20136 are complete. Cycle 6 was the headline tri-condition eval run (no-context 72% / public-docs 67% / mcp 91%).\n\nRight now I'm on the branch **`cycle-07-sterile-rerun`**, which has uncommitted work-in-progress \u2014 a new `eval/harness/preflight.py`, `docs/adr/adr-0009-sterile-rerun.md`, a `2026-07-23-sterile-canary` results directory, and new preflight/consultation tests. That branch name plus my memory note about CLAUDE.md contamination (the \"cold\" no-context floor wasn't actually cold because CLAUDE.md loaded into every condition) point to **Cycle 7** being a sterile re-run to fix that contamination issue.\n\nSo: the *committed* state is through Cycle 6; the *active, in-progress* work is Cycle 7.",
+    "transcript": [
+      {
+        "role": "assistant",
+        "tool_uses": [],
+        "text": "I'm working in the **sailpoint-proof-of-concept** repository.\n\n**Purpose:** A proof-of-concept demonstrating an AI-first developer experience for SailPoint Identity Security Cloud (ISC). It's built as a real, runnable demonstration \u2014 every artifact is meant to be run, measured, and handed to a skeptical engineer. The three main artifacts are:\n\n1. **Eval harness** (`eval/`) \u2014 defines ~11 common ISC API tasks with spec-traceable ground truth, then measures how accurately AI coding tools complete them under different docs/context conditions.\n2. **Auth golden path** (`golden-paths/`) \u2014 a clone-and-run quickstart for \"authenticate and list your org's identities\" (requires a live ISC tenant to validate; none available yet).\n3. **MCP server** (`mcp-server/`) \u2014 a read-only server that feeds ISC API context to AI tools, built over SailPoint's official OpenAPI specs.\n\n**Cycle status:** Cycles 1\u20136 are complete. Cycle 6 was the headline tri-condition eval run (no-context 72% / public-docs 67% / mcp 91%).\n\nRight now I'm on the branch **`cycle-07-sterile-rerun`**, which has uncommitted work-in-progress \u2014 a new `eval/harness/preflight.py`, `docs/adr/adr-0009-sterile-rerun.md`, a `2026-07-23-sterile-canary` results directory, and new preflight/consultation tests. That branch name plus my memory note about CLAUDE.md contamination (the \"cold\" no-context floor wasn't actually cold because CLAUDE.md loaded into every condition) point to **Cycle 7** being a sterile re-run to fix that contamination issue.\n\nSo: the *committed* state is through Cycle 6; the *active, in-progress* work is Cycle 7."
+      }
+    ]
+  },
+  "passed": true
+}

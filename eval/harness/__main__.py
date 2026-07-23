@@ -141,6 +141,64 @@ def _build_mock_responses(tasks: list[dict]) -> dict[str, str]:
 
 # --------------------------------------------------------------------------- #
 
+def _preflight_gate(client, condition_name: str) -> int:
+    """Run the sterile/control canaries (+ server health for mcp) and gate the grid on them."""
+    from . import preflight
+
+    canary_dir = RESULTS_DIR / f"{_today()}-sterile-canary"
+    print("  preflight: canaries (sterile + repo-root control)...")
+    try:
+        verdict = preflight.run_canaries(client)
+    except ModelError as exc:
+        print(f"BLOCKED: canary run failed on the transport: {exc}", file=sys.stderr)
+        return EXIT_BLOCKED
+    preflight.write_canary_artifacts(verdict, canary_dir)
+    print(f"    sterile ignorant: {verdict['sterile']['ignorant']} "
+          f"(tools={verdict['sterile']['available_tools']}) | "
+          f"control recites: {verdict['control']['recites']}  →  {canary_dir}")
+    if not verdict["passed"]:
+        print("BLOCKED: canary gate failed — sterility not proven; refusing to start the grid "
+              "(sterile must be ignorant, control must recite CLAUDE.md).", file=sys.stderr)
+        return EXIT_BLOCKED
+    if condition_name == "mcp":
+        print("  preflight: sailpoint MCP server health...")
+        health = preflight.check_server_health()
+        print(f"    server ok={health['ok']} tools={health['tools']}")
+        if not health["ok"]:
+            print(f"BLOCKED: mcp server health check failed: {health['detail']}", file=sys.stderr)
+            return EXIT_BLOCKED
+    return EXIT_OK
+
+
+def cmd_canary(args: argparse.Namespace) -> int:
+    """Run the sterile + repo-root control canaries standalone; write transcripts + verdict."""
+    from . import preflight
+
+    explicit_model = args.model or load_env().get("EVAL_MODEL")
+    try:
+        client = ClaudeCliModel(explicit_model)
+    except ModelError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    out = Path(args.out) if args.out else RESULTS_DIR / f"{_today()}-sterile-canary"
+    try:
+        verdict = preflight.run_canaries(client)
+    except ModelError as exc:
+        print(f"BLOCKED: canary transport failure: {exc}", file=sys.stderr)
+        return EXIT_BLOCKED
+    preflight.write_canary_artifacts(verdict, out)
+    print(f"sterile ignorant: {verdict['sterile']['ignorant']} "
+          f"(available_tools={verdict['sterile']['available_tools']})")
+    print(f"control recites:  {verdict['control']['recites']}")
+    print(f"wrote transcripts + verdict → {out}")
+    if args.check_server:
+        health = preflight.check_server_health()
+        print(f"server health: ok={health['ok']} tools={health['tools']} — {health['detail']}")
+        if not health["ok"]:
+            return EXIT_BLOCKED
+    return EXIT_OK if verdict["passed"] else EXIT_BLOCKED
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     condition = conditions.get_condition(args.condition)
     only = set(args.tasks.split(",")) if args.tasks else None
@@ -213,6 +271,13 @@ def cmd_run(args: argparse.Namespace) -> int:
             "strict_mcp": policy.strict_mcp,
             "permission_mode": policy.permission_mode,
         }
+
+    # Pre-flight hard gate (ADR-0009): prove sterility works (and, for mcp, the server connects)
+    # BEFORE burning the grid. Skippable only for resumes after a canary has already passed.
+    if provider == "cli" and not args.mock and not getattr(args, "skip_preflight", False):
+        rc = _preflight_gate(client, condition.name)
+        if rc != EXIT_OK:
+            return rc
 
     max_tool_retries = 3
     records: list[dict] = []
@@ -314,11 +379,21 @@ def build_parser() -> argparse.ArgumentParser:
                           "(default, no API key); api = Anthropic API (needs ANTHROPIC_API_KEY)")
     run.add_argument("--mock", action="store_true",
                      help="use the offline mock model (no API key needed)")
+    run.add_argument("--skip-preflight", action="store_true",
+                     help="skip the sterile/server pre-flight gate (only for resumes after a "
+                          "canary has already passed; the grid normally refuses to start on failure)")
     run.set_defaults(func=cmd_run)
 
     ping = sub.add_parser("ping", help="confirm the Claude subscription (CLI) transport works")
     ping.add_argument("--model", help="override EVAL_MODEL")
     ping.set_defaults(func=cmd_ping)
+
+    canary = sub.add_parser("canary", help="run the sterile + repo-root control canaries (ADR-0009)")
+    canary.add_argument("--model", help="override EVAL_MODEL")
+    canary.add_argument("--out", help="output dir (default eval/results/<date>-sterile-canary)")
+    canary.add_argument("--check-server", action="store_true",
+                        help="also run the sailpoint MCP server health check")
+    canary.set_defaults(func=cmd_canary)
 
     ss = sub.add_parser("spec-size", help="measure the pinned OpenAPI spec repo size + token estimate")
     ss.set_defaults(func=cmd_spec_size)
@@ -332,12 +407,25 @@ def build_parser() -> argparse.ArgumentParser:
                           "...-public-docs ...-mcp)")
     cmp.add_argument("--out", help="output markdown file (default: print to stdout)")
     cmp.add_argument("--note", help="disclosure/context note rendered at the top of the report")
+    cmp.add_argument("--baseline", nargs="+",
+                     help="prior results dirs (matched by condition) to append a delta table vs, "
+                          "e.g. the cycle-6 tri dirs")
+    cmp.add_argument("--new-label", default="cycle-7 sterile",
+                     help="label for the current run in the delta table")
+    cmp.add_argument("--base-label", default="cycle-6",
+                     help="label for the baseline in the delta table")
     cmp.set_defaults(func=cmd_compare)
 
     inv = sub.add_parser("invented",
                          help="list model-proposed endpoints that are not ground truth (exhibits)")
     inv.add_argument("results_dir", help="a results dir under eval/results/")
     inv.set_defaults(func=cmd_invented)
+
+    cons = sub.add_parser("consultation",
+                          help="per-task mcp tool-consultation / skip rates (ADR-0009)")
+    cons.add_argument("results_dir", help="an mcp-condition results dir under eval/results/")
+    cons.add_argument("--json", help="also write the rates as JSON to this path")
+    cons.set_defaults(func=cmd_consultation)
 
     rb = sub.add_parser("rebuild-report",
                         help="regenerate summary.md + scores.json from archived runs/ (recovery)")
@@ -424,6 +512,16 @@ def cmd_invented(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_consultation(args: argparse.Namespace) -> int:
+    from .analyze import consultation_rates, format_consultation
+    rates = consultation_rates(args.results_dir)
+    print(format_consultation(rates))
+    if args.json:
+        Path(args.json).write_text(json.dumps(rates, indent=2))
+        print(f"\nWrote {args.json}")
+    return EXIT_OK
+
+
 def _load_results(d: str) -> tuple[dict, dict]:
     from .report import aggregate
     data = json.loads((Path(d) / "scores.json").read_text())
@@ -431,19 +529,25 @@ def _load_results(d: str) -> tuple[dict, dict]:
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
-    from .report import render_comparison_md, render_multi_comparison_md
+    from .report import render_comparison_md, render_delta_table_md, render_multi_comparison_md
     try:
         loaded = [(_load_results(d)) for d in args.dirs]
+        baseline = [(_load_results(d)) for d in (args.baseline or [])]
     except (OSError, KeyError, json.JSONDecodeError) as exc:
         print(f"ERROR: could not load results: {exc}", file=sys.stderr)
         return EXIT_ERROR
     entries = [(meta.get("condition", chr(65 + i)), agg, meta)
                for i, (agg, meta) in enumerate(loaded)]
-    if len(entries) == 2 and not args.note:
+    if len(entries) == 2 and not args.note and not baseline:
         (la, aa, ma), (lb, ab, mb) = entries
         md = render_comparison_md(la, aa, ma, lb, ab, mb)
     else:
         md = render_multi_comparison_md(entries, note=args.note)
+    if baseline:
+        base_entries = [(meta.get("condition", chr(65 + i)), agg, meta)
+                        for i, (agg, meta) in enumerate(baseline)]
+        md += "\n" + render_delta_table_md(entries, base_entries,
+                                           new_label=args.new_label, base_label=args.base_label)
     if args.out:
         Path(args.out).write_text(md)
         print(f"Wrote {args.out}")

@@ -6,6 +6,8 @@ floor, task prompt only) and `public-docs` (SailPoint's own docs injected as con
 """
 from __future__ import annotations
 
+import json
+import tempfile
 from abc import ABC, abstractmethod
 from pathlib import Path
 
@@ -22,6 +24,39 @@ MCP_TOOL_PREFIX = "mcp__sailpoint__"
 MCP_DISCOVERY_TOOL = "ToolSearch"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MCP_CONFIG_PATH = str(REPO_ROOT / ".mcp.json")
+
+_STERILE_MCP_CONFIG: str | None = None
+
+
+def _sterile_mcp_config() -> str:
+    """Path to an MCP config that starts the sailpoint server with an ABSOLUTE `--directory`.
+
+    The committed repo `.mcp.json` uses a *relative* `--directory mcp-server`, which resolves only
+    when `claude` is launched from the repo root. Sterile runs (ADR-0009) launch from an empty temp
+    cwd, so that relative path would point nowhere and the server would silently FAIL to start — a
+    dead server is indistinguishable from a model that chose not to consult. This writes an equivalent
+    config with an absolute `--directory` (once per process, cached) so the server starts from any cwd.
+    """
+    global _STERILE_MCP_CONFIG
+    if _STERILE_MCP_CONFIG is None:
+        cfg = {
+            "mcpServers": {
+                "sailpoint": {
+                    "type": "stdio",
+                    "command": "uv",
+                    "args": [
+                        "run", "--with", "mcp", "--with", "PyYAML",
+                        "--directory", str(REPO_ROOT / "mcp-server"),
+                        "python", "-m", "isc_spec_context.server",
+                    ],
+                }
+            }
+        }
+        fd, path = tempfile.mkstemp(prefix="sailpoint-abs-", suffix=".mcp.json")
+        with open(fd, "w") as fh:
+            json.dump(cfg, fh)
+        _STERILE_MCP_CONFIG = path
+    return _STERILE_MCP_CONFIG
 
 
 class Condition(ABC):
@@ -144,7 +179,8 @@ class McpCondition(Condition):
     name = "mcp"
 
     def __init__(self, mcp_config: str | None = None):
-        self._mcp_config = mcp_config or MCP_CONFIG_PATH
+        # Default to the absolute-directory config so the server starts under a sterile temp cwd.
+        self._mcp_config = mcp_config or _sterile_mcp_config()
 
     def build_messages(self, task: dict) -> list[dict]:
         return [{"role": "user", "content": build_prompt(task["prompt"])}]

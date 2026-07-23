@@ -1,5 +1,10 @@
 """Tests for the side-by-side comparison report (eval/harness/report.py)."""
-from eval.harness.report import aggregate, render_comparison_md, render_multi_comparison_md
+from eval.harness.report import (
+    aggregate,
+    render_comparison_md,
+    render_delta_table_md,
+    render_multi_comparison_md,
+)
 from eval.harness.scorer import DIMENSIONS
 
 
@@ -57,3 +62,19 @@ def test_multi_comparison_handles_missing_task_in_one_condition():
     md = render_multi_comparison_md([("a", agg_a, {"condition": "a"}),
                                      ("b", agg_b, {"condition": "b"})])
     assert "t2" in md and "n/a" in md  # t2 absent from condition a -> n/a cell
+
+
+def test_delta_table_matches_by_condition():
+    # cycle-6 no-context endpoint 0.8; sterile no-context endpoint 0.5 -> -30 pts (crib sheet worth)
+    base = [("no-context", aggregate([_rec("t", 0.8)]), {"condition": "no-context"})]
+    new = [("no-context", aggregate([_rec("t", 0.5)]), {"condition": "no-context"})]
+    md = render_delta_table_md(new, base)
+    assert "Delta vs cycle-6" in md
+    assert "-30 pts" in md  # sterile scored lower -> what CLAUDE.md was worth
+
+
+def test_delta_table_marks_unmatched_condition_na():
+    base = [("public-docs", aggregate([_rec("t", 0.8)]), {"condition": "public-docs"})]
+    new = [("no-context", aggregate([_rec("t", 0.5)]), {"condition": "no-context"})]
+    md = render_delta_table_md(new, base)
+    assert "no-context" in md and "n/a" in md  # no cycle-6 no-context to match

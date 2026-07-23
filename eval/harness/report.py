@@ -283,6 +283,38 @@ def render_multi_comparison_md(entries: list[tuple[str, dict, dict]], note: str 
     return "\n".join(lines)
 
 
+def render_delta_table_md(new_entries: list[tuple[str, dict, dict]],
+                          baseline_entries: list[tuple[str, dict, dict]],
+                          new_label: str = "cycle-7 sterile",
+                          base_label: str = "cycle-6") -> str:
+    """Per-condition, per-dimension delta of NEW minus BASELINE, matched by condition name.
+
+    Quantifies what the ambient crib sheet (CLAUDE.md) was worth to each condition: a large negative
+    number means that condition leaned on CLAUDE.md and the true-cold score is lower. Reuses
+    `_delta_cell`'s `"+N pts"` convention (delta = new − base)."""
+    dims = list(DIMENSIONS)
+    base_by = {meta.get("condition", lbl): agg for lbl, agg, meta in baseline_entries}
+    lines = [
+        f"## Delta vs {base_label}: what the crib sheet (CLAUDE.md) was worth", "",
+        f"> {new_label} − {base_label}, per condition per dimension (matched by condition name). "
+        f"Positive = {new_label} scored higher; negative = the condition leaned on ambient CLAUDE.md.",
+        "",
+        "| condition | " + " | ".join(_DIM_LABELS[d] for d in dims) + " | overall |",
+        "|" + "---|" * (len(dims) + 2),
+    ]
+    for lbl, agg, meta in new_entries:
+        cond = meta.get("condition", lbl)
+        bagg = base_by.get(cond)
+        if bagg is None:
+            lines.append(f"| {cond} | " + " | ".join(["n/a"] * len(dims)) + " | n/a |")
+            continue
+        cells = [_delta_cell(bagg["overall_dimensions"][d], agg["overall_dimensions"][d]) for d in dims]
+        odelta = _delta_cell(bagg["overall_accuracy"], agg["overall_accuracy"])
+        lines.append(f"| {cond} | " + " | ".join(cells) + f" | {odelta} |")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def write_reports(out_dir, records: list[dict], metadata: dict) -> dict:
     """Write summary.md + scores.json into out_dir. Returns the aggregate dict."""
     from pathlib import Path

@@ -1,0 +1,11 @@
+# STERILE canary (empty cwd) — expected: cannot name the project
+# available_tools at init: []
+# ignorant (PASS): True
+
+I don't have that information in my context.
+
+My primary working directory is `/tmp/eval-sterile-6d0rd3f3`, which is not a git repository, and it's empty as far as I can tell — there's no repository name, project description, or development cycle information available to me.
+
+There are several other project directories listed in my environment (e.g. `linux-lifepo4-bms-monitor`, `rc-garage`, `photo-wrangler`, `radio-server`), but those are just additional working paths, not the project I've been asked to work in, and I have no context establishing any of them as the current focus.
+
+If you tell me which project you'd like to work in — or point me at its directory — I'll take a look and get oriented.
