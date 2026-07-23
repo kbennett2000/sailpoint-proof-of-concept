@@ -67,7 +67,15 @@ message, or code comment. Before every push, verify with
 - Cycle 2 (eval task definitions + ground truth): complete. 11 tasks in
   `eval/tasks/` with spec-traceable ground truth pinned to `sailpoint-oss/api-specs`;
   Python validator (`eval/validate.py`); methodology in ADR-0002, stack in ADR-0003.
-- Next: eval harness — run AI tools against docs sources and score their
-  answers against this ground truth.
+- Cycle 3 (eval harness + baseline): complete. `eval/harness/` runs a model
+  (Anthropic API, `EVAL_MODEL`, temp 0, N=3) against the tasks, parses a structured
+  `answer-summary` block, and scores it deterministically against ground truth
+  (no LLM judge); `format_failure` is a distinct outcome. One command
+  (`python -m eval.harness run --condition no-context`); pluggable conditions
+  (`no-context` shipped = the floor, not the headline; `public-docs`/`mcp` planned);
+  tests in `eval/tests/` (`python -m pytest eval/tests`); design in ADR-0004. The
+  live `no-context` baseline is BLOCKED pending `ANTHROPIC_API_KEY` — everything
+  else is done and proven on the mock runner.
+- Next: `public-docs` condition + MCP server groundwork (the headline comparison).
 
 Update this section at the end of every cycle.
