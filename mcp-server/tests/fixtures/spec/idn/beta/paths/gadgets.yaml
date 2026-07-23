@@ -1,0 +1,5 @@
+post:
+  operationId: createGadget
+  summary: Create a gadget (beta)
+  security:
+    - userAuth: [acme:gadgets:manage]

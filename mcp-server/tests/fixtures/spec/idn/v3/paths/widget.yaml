@@ -1,0 +1,12 @@
+get:
+  operationId: getWidget
+  summary: Get a widget by id
+  security:
+    - userAuth: [acme:widgets:read]
+  parameters:
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+      description: The widget id.

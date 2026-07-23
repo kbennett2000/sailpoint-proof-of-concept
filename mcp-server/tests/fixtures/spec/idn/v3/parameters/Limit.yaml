@@ -1,0 +1,6 @@
+in: query
+name: limit
+required: false
+description: Page size.
+schema:
+  type: integer

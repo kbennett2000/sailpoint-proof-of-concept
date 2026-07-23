@@ -1,0 +1,10 @@
+post:
+  operationId: createWidgetsBulk
+  summary: Bulk-create widgets
+  security:
+    - userAuth: [acme:widgets:manage]
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: '../schemas/WidgetBulk.yaml'

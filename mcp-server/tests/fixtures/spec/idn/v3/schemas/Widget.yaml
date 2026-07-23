@@ -1,0 +1,11 @@
+type: object
+required:
+  - name
+  - kind
+properties:
+  name:
+    type: string
+  kind:
+    type: string
+  color:
+    type: string
