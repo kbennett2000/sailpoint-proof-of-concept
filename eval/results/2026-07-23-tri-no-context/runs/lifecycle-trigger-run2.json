@@ -1,0 +1,61 @@
+{
+  "task_id": "lifecycle-trigger",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/triggers",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/triggers",
+      "answer_api_version": "beta"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/trigger-subscriptions",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/trigger-subscriptions",
+      "answer_api_version": "beta"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2035,
+  "cost_usd": 0.0888661,
+  "duration_ms": 32238,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "SailPoint ISC uses an **Event Triggers** system with a subscribe/notify pattern. You register a webhook endpoint (or an inline handler), and ISC POSTs a signed payload to it whenever the trigger fires.\n\n## Step 1 \u2014 Get an access token\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": \"{clientId}\",\n    \"client_secret\": \"{clientSecret}\"\n  }' | jq -r .access_token\n```\n\n## Step 2 \u2014 Discover available triggers (optional but useful)\n\n```bash\ncurl -s -X GET \"https://{tenant}.api.identitynow.com/beta/triggers\" \\\n  -H \"Authorization: Bearer {token}\" | jq '.[].id'\n```\n\nExample trigger IDs relevant to your use case:\n- `idn:access-request-submitted`\n- `idn:access-request-pre-approval`\n- `idn:provisioning-completed`\n- `idn:identity-attributes-changed`\n\n## Step 3 \u2014 Create a subscription\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/beta/trigger-subscriptions\" \\\n  -H \"Authorization: Bearer {token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"My Provisioning Webhook\",\n    \"triggerId\": \"idn:provisioning-completed\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://my-service.example.com/hooks/isc-provisioning\",\n      \"httpAuthenticationType\": \"BEARER_TOKEN\",\n      \"bearerTokenAuthConfig\": {\n        \"bearerToken\": \"my-shared-secret-token\"\n      }\n    },\n    \"filter\": \"$[?(@.changes[*].provisioningResult == \\\"SUCCESS\\\")]\",\n    \"enabled\": true\n  }'\n```\n\n### Key fields\n\n| Field | Purpose |\n|---|---|\n| `triggerId` | Which ISC event to subscribe to |\n| `type` | `HTTP` (webhook) or `INLINE` (script executed inside ISC) |\n| `httpConfig.url` | Your service's inbound endpoint |\n| `httpAuthenticationType` | `NO_AUTH`, `BASIC_AUTH`, or `BEARER_TOKEN` |\n| `filter` | JSONPath expression \u2014 ISC only calls you when it matches |\n| `enabled` | `false` to create paused; flip to `true` when ready |\n\n## What ISC sends to your endpoint\n\nISC POSTs a JSON body shaped like the trigger's output schema. For `idn:provisioning-completed` it looks like:\n\n```json\n{\n  \"triggerId\": \"idn:provisioning-completed\",\n  \"triggerEventCategory\": \"FIRE_AND_FORGET\",\n  \"contentJson\": {\n    \"trackingNumber\": \"4b4c5f7a...\",\n    \"sources\": [...],\n    \"action\": \"IdentityAttributeUpdate\",\n    \"changes\": [{ \"provisioningResult\": \"SUCCESS\", ... }]\n  }\n}\n```\n\nYour service must respond **200 OK within 10 seconds**; ISC will retry on failure with exponential backoff.\n\n## Managing subscriptions\n\n```bash\n# List all your subscriptions\nGET /beta/trigger-subscriptions\n\n# Fetch one\nGET /beta/trigger-subscriptions/{id}\n\n# Update (e.g. pause or change filter)\nPATCH /beta/trigger-subscriptions/{id}\n\n# Delete\nDELETE /beta/trigger-subscriptions/{id}\n```\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /beta/triggers\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: GET\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: GET\n    path: /beta/trigger-subscriptions/{id}\n    api_version: beta\n  - method: PATCH\n    path: /beta/trigger-subscriptions/{id}\n    api_version: beta\n  - method: DELETE\n    path: /beta/trigger-subscriptions/{id}\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:trigger-service-subscriptions:manage]\nkey_parameters: [triggerId, type, httpConfig, url, httpAuthenticationType, bearerTokenAuthConfig, filter, enabled]\n```"
+    }
+  ],
+  "raw_response": "SailPoint ISC uses an **Event Triggers** system with a subscribe/notify pattern. You register a webhook endpoint (or an inline handler), and ISC POSTs a signed payload to it whenever the trigger fires.\n\n## Step 1 \u2014 Get an access token\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": \"{clientId}\",\n    \"client_secret\": \"{clientSecret}\"\n  }' | jq -r .access_token\n```\n\n## Step 2 \u2014 Discover available triggers (optional but useful)\n\n```bash\ncurl -s -X GET \"https://{tenant}.api.identitynow.com/beta/triggers\" \\\n  -H \"Authorization: Bearer {token}\" | jq '.[].id'\n```\n\nExample trigger IDs relevant to your use case:\n- `idn:access-request-submitted`\n- `idn:access-request-pre-approval`\n- `idn:provisioning-completed`\n- `idn:identity-attributes-changed`\n\n## Step 3 \u2014 Create a subscription\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/beta/trigger-subscriptions\" \\\n  -H \"Authorization: Bearer {token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"My Provisioning Webhook\",\n    \"triggerId\": \"idn:provisioning-completed\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://my-service.example.com/hooks/isc-provisioning\",\n      \"httpAuthenticationType\": \"BEARER_TOKEN\",\n      \"bearerTokenAuthConfig\": {\n        \"bearerToken\": \"my-shared-secret-token\"\n      }\n    },\n    \"filter\": \"$[?(@.changes[*].provisioningResult == \\\"SUCCESS\\\")]\",\n    \"enabled\": true\n  }'\n```\n\n### Key fields\n\n| Field | Purpose |\n|---|---|\n| `triggerId` | Which ISC event to subscribe to |\n| `type` | `HTTP` (webhook) or `INLINE` (script executed inside ISC) |\n| `httpConfig.url` | Your service's inbound endpoint |\n| `httpAuthenticationType` | `NO_AUTH`, `BASIC_AUTH`, or `BEARER_TOKEN` |\n| `filter` | JSONPath expression \u2014 ISC only calls you when it matches |\n| `enabled` | `false` to create paused; flip to `true` when ready |\n\n## What ISC sends to your endpoint\n\nISC POSTs a JSON body shaped like the trigger's output schema. For `idn:provisioning-completed` it looks like:\n\n```json\n{\n  \"triggerId\": \"idn:provisioning-completed\",\n  \"triggerEventCategory\": \"FIRE_AND_FORGET\",\n  \"contentJson\": {\n    \"trackingNumber\": \"4b4c5f7a...\",\n    \"sources\": [...],\n    \"action\": \"IdentityAttributeUpdate\",\n    \"changes\": [{ \"provisioningResult\": \"SUCCESS\", ... }]\n  }\n}\n```\n\nYour service must respond **200 OK within 10 seconds**; ISC will retry on failure with exponential backoff.\n\n## Managing subscriptions\n\n```bash\n# List all your subscriptions\nGET /beta/trigger-subscriptions\n\n# Fetch one\nGET /beta/trigger-subscriptions/{id}\n\n# Update (e.g. pause or change filter)\nPATCH /beta/trigger-subscriptions/{id}\n\n# Delete\nDELETE /beta/trigger-subscriptions/{id}\n```\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /beta/triggers\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: GET\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: GET\n    path: /beta/trigger-subscriptions/{id}\n    api_version: beta\n  - method: PATCH\n    path: /beta/trigger-subscriptions/{id}\n    api_version: beta\n  - method: DELETE\n    path: /beta/trigger-subscriptions/{id}\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:trigger-service-subscriptions:manage]\nkey_parameters: [triggerId, type, httpConfig, url, httpAuthenticationType, bearerTokenAuthConfig, filter, enabled]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

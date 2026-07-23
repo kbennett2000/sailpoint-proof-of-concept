@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "sailpoint": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run", "--with", "mcp", "--with", "PyYAML",
+        "--directory", "mcp-server",
+        "python", "-m", "isc_spec_context.server"
+      ]
+    }
+  }
+}

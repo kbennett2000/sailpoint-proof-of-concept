@@ -1,0 +1,149 @@
+{
+  "task_id": "grant-revoke",
+  "run_index": 4,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/access-requests",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/access-requests",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 9,
+  "output_tokens": 1459,
+  "cost_usd": 0.1302824,
+  "duration_ms": 30278,
+  "tool_uses": [
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "sailpoint roles",
+        "max_results": 5
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "assign role to user",
+        "limit": 10
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "revoke role from user",
+        "limit": 10
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "createAccessRequest"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_scopes",
+      "input": {
+        "operation": "createAccessRequest"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Let me check the MCP server tools available for SailPoint ISC context."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Now let me search for role grant and revoke operations."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "The `createAccessRequest` operation looks relevant \u2014 in ISC, role grants/revocations flow through the access-request API. Let me get the full details."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_scopes"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Both grant and revoke go through the same endpoint \u2014 `POST /v3/access-requests`. The `requestType` field is what differentiates them.\n\n---\n\n## Grant a role\n\n```bash\ncurl -X POST https://{tenant}.api.identitynow.com/v3/access-requests \\\n  -H \"Authorization: Bearer {token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"requestType\": \"GRANT_ACCESS\",\n    \"requestedFor\": [\"{identity-id}\"],\n    \"requestedItems\": [\n      {\n        \"type\": \"ROLE\",\n        \"id\": \"{role-id}\"\n      }\n    ]\n  }'\n```\n\n## Revoke a role\n\n```bash\ncurl -X POST https://{tenant}.api.identitynow.com/v3/access-requests \\\n  -H \"Authorization: Bearer {token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"requestType\": \"REVOKE_ACCESS\",\n    \"requestedFor\": [\"{identity-id}\"],\n    \"requestedItems\": [\n      {\n        \"type\": \"ROLE\",\n        \"id\": \"{role-id}\"\n      }\n    ]\n  }'\n```\n\n---\n\n## Key notes\n\n**Same endpoint, different `requestType`.** `GRANT_ACCESS` and `REVOKE_ACCESS` are the two values.\n\n**`requestedFor`** takes an array of identity IDs (not usernames). Use `GET /v3/identities?filters=alias eq \"{username}\"` to look up an identity ID if you only have the username.\n\n**`requestedItems[].type`** must be `\"ROLE\"` (not `\"ENTITLEMENT\"` or `\"ACCESS_PROFILE\"`). Use `GET /v3/roles?filters=name eq \"{name}\"` to find the role ID.\n\n**Approval workflows still apply.** This submits a request; if the role has approval steps configured, the request will be in a pending state until approved. A `202 Accepted` response with a request ID does not mean the role was immediately granted. Poll `GET /v3/access-request-status?requested-for={identity-id}` to track completion.\n\n**Scope requirement:** Your PAT needs `idn:access-request:manage` (for requesting on behalf of others) or `idn:access-request-self:manage` (self-service only).\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:access-request:manage]\nkey_parameters: [requestType, requestedFor, requestedItems, type, id]\n```"
+    }
+  ],
+  "raw_response": "Both grant and revoke go through the same endpoint \u2014 `POST /v3/access-requests`. The `requestType` field is what differentiates them.\n\n---\n\n## Grant a role\n\n```bash\ncurl -X POST https://{tenant}.api.identitynow.com/v3/access-requests \\\n  -H \"Authorization: Bearer {token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"requestType\": \"GRANT_ACCESS\",\n    \"requestedFor\": [\"{identity-id}\"],\n    \"requestedItems\": [\n      {\n        \"type\": \"ROLE\",\n        \"id\": \"{role-id}\"\n      }\n    ]\n  }'\n```\n\n## Revoke a role\n\n```bash\ncurl -X POST https://{tenant}.api.identitynow.com/v3/access-requests \\\n  -H \"Authorization: Bearer {token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"requestType\": \"REVOKE_ACCESS\",\n    \"requestedFor\": [\"{identity-id}\"],\n    \"requestedItems\": [\n      {\n        \"type\": \"ROLE\",\n        \"id\": \"{role-id}\"\n      }\n    ]\n  }'\n```\n\n---\n\n## Key notes\n\n**Same endpoint, different `requestType`.** `GRANT_ACCESS` and `REVOKE_ACCESS` are the two values.\n\n**`requestedFor`** takes an array of identity IDs (not usernames). Use `GET /v3/identities?filters=alias eq \"{username}\"` to look up an identity ID if you only have the username.\n\n**`requestedItems[].type`** must be `\"ROLE\"` (not `\"ENTITLEMENT\"` or `\"ACCESS_PROFILE\"`). Use `GET /v3/roles?filters=name eq \"{name}\"` to find the role ID.\n\n**Approval workflows still apply.** This submits a request; if the role has approval steps configured, the request will be in a pending state until approved. A `202 Accepted` response with a request ID does not mean the role was immediately granted. Poll `GET /v3/access-request-status?requested-for={identity-id}` to track completion.\n\n**Scope requirement:** Your PAT needs `idn:access-request:manage` (for requesting on behalf of others) or `idn:access-request-self:manage` (self-service only).\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:access-request:manage]\nkey_parameters: [requestType, requestedFor, requestedItems, type, id]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "only sailpoint tools (4 call(s))",
+    "attempts": 1
+  }
+}

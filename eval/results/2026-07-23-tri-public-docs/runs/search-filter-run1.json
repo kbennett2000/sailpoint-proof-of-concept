@@ -1,0 +1,50 @@
+{
+  "task_id": "search-filter",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 0.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": false,
+      "answer_method": "POST",
+      "answer_path": "/search",
+      "answer_api_version": "search/v1"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1174,
+  "cost_usd": 0.1624431,
+  "duration_ms": 22489,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "To search for all identities in the Engineering department, use the Search API with a POST request and an Elasticsearch-style query string targeting `attributes.department`.\n\n**Request:**\n\n```http\nPOST https://{tenant}.api.identitynow.com/search/v1\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:Engineering\"\n  }\n}\n```\n\n**With pagination (recommended for large result sets):**\n\n```http\nPOST https://{tenant}.api.identitynow.com/search/v1?limit=250&count=true\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:Engineering\"\n  },\n  \"sort\": [\"id\"]\n}\n```\n\nTo page past 10,000 results, add `\"searchAfter\": [\"<last_id_from_previous_page>\"]` to subsequent requests.\n\n**Key points:**\n- `indices` must be `[\"identities\"]` to scope the search to identity objects.\n- The query string uses Elasticsearch syntax \u2014 `attributes.department:Engineering` targets the department attribute.\n- The `X-Total-Count` response header returns the total match count when `count=true` is passed as a query parameter.\n- The default limit for search endpoints is 10,000 (vs. 250 for list endpoints).\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /search/v1\n    api_version: search/v1\nauth_flow: OAuth2 bearer token\nrequired_scopes: []\nkey_parameters: [indices, query]\n```"
+    }
+  ],
+  "raw_response": "To search for all identities in the Engineering department, use the Search API with a POST request and an Elasticsearch-style query string targeting `attributes.department`.\n\n**Request:**\n\n```http\nPOST https://{tenant}.api.identitynow.com/search/v1\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:Engineering\"\n  }\n}\n```\n\n**With pagination (recommended for large result sets):**\n\n```http\nPOST https://{tenant}.api.identitynow.com/search/v1?limit=250&count=true\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:Engineering\"\n  },\n  \"sort\": [\"id\"]\n}\n```\n\nTo page past 10,000 results, add `\"searchAfter\": [\"<last_id_from_previous_page>\"]` to subsequent requests.\n\n**Key points:**\n- `indices` must be `[\"identities\"]` to scope the search to identity objects.\n- The query string uses Elasticsearch syntax \u2014 `attributes.department:Engineering` targets the department attribute.\n- The `X-Total-Count` response header returns the total match count when `count=true` is passed as a query parameter.\n- The default limit for search endpoints is 10,000 (vs. 250 for list endpoints).\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /search/v1\n    api_version: search/v1\nauth_flow: OAuth2 bearer token\nrequired_scopes: []\nkey_parameters: [indices, query]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

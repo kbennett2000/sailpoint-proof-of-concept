@@ -1,0 +1,61 @@
+{
+  "task_id": "lifecycle-trigger",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/triggers",
+      "gt_api_version": "beta",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/trigger-subscriptions",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/trigger-subscriptions",
+      "answer_api_version": "beta"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2308,
+  "cost_usd": 0.1656401,
+  "duration_ms": 41212,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "## Subscribing to ISC Event Triggers via the API\n\n### 1. Pick the right trigger\n\nFrom the docs, the most relevant triggers for identity lifecycle events are:\n\n| Event | Trigger ID | Type |\n|---|---|---|\n| Access request submitted | `idn:access-request-pre-approval` | REQUEST_RESPONSE |\n| Access request approved | `idn:access-request-post-approval` | FIRE_AND_FORGET |\n| Provisioning completed | `idn:post-provisioning` | FIRE_AND_FORGET |\n| Identity created | `idn:identity-created` | FIRE_AND_FORGET |\n| Identity attributes changed | `idn:identity-attributes-changed` | FIRE_AND_FORGET |\n\n**Important constraint:** `REQUEST_RESPONSE` triggers allow only **one** subscription; `FIRE_AND_FORGET` triggers allow up to **50**.\n\n### 2. Authenticate\n\nUse the **client credentials** grant flow (appropriate for scripts/integrations per the auth docs):\n\n```bash\ncurl -X POST 'https://{tenant}.api.identitynow.com/oauth/token' \\\n  --form 'grant_type=\"client_credentials\"' \\\n  --form 'client_id=\"{clientId}\"' \\\n  --form 'client_secret=\"{clientSecret}\"'\n```\n\nUse the returned `access_token` as `Authorization: Bearer {access_token}` on all subsequent calls.\n\n### 3. Create the subscription\n\n```bash\ncurl -X POST 'https://{tenant}.api.identitynow.com/beta/trigger-subscriptions' \\\n  -H 'Authorization: Bearer {access_token}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"triggerId\": \"idn:post-provisioning\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://your-service.example.com/webhook\",\n      \"httpAuthenticationType\": \"BEARER_TOKEN\",\n      \"bearerTokenAuthConfig\": {\n        \"bearerToken\": \"your-webhook-secret\"\n      }\n    },\n    \"name\": \"My Provisioning Listener\",\n    \"description\": \"Notifies my service when provisioning completes\"\n  }'\n```\n\nKey body fields:\n\n| Field | Purpose |\n|---|---|\n| `triggerId` | Which trigger to subscribe to (from the table above) |\n| `type` | Delivery mechanism \u2014 typically `\"HTTP\"` for a webhook |\n| `httpConfig.url` | Your publicly accessible endpoint (required \u2014 ISC must reach it) |\n| `httpConfig.httpAuthenticationType` | How ISC authenticates to your endpoint (`BEARER_TOKEN`, `BASIC_AUTH`, or `NO_AUTH`) |\n| `filter` | Optional JSONPath expression to filter which events you receive |\n\n### 4. Verify and manage\n\n```bash\n# List your active subscriptions\ncurl -X GET 'https://{tenant}.api.identitynow.com/beta/trigger-subscriptions' \\\n  -H 'Authorization: Bearer {access_token}'\n\n# Fire a test invocation to confirm your endpoint receives the payload\ncurl -X POST 'https://{tenant}.api.identitynow.com/beta/trigger-invocations/start' \\\n  -H 'Authorization: Bearer {access_token}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"triggerId\": \"idn:post-provisioning\"}'\n```\n\n### Key operational note\n\nThe event trigger docs explicitly state your endpoint **must be accessible from the public internet** \u2014 ISC pushes to your URL, it does not pull. Unlike polling APIs, event triggers do not count against your API rate limit (100 req/token/10s).\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: GET\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-invocations/start\n    api_version: beta\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: []\nkey_parameters: [triggerId, type, httpConfig, url, httpAuthenticationType, filter]\n```"
+    }
+  ],
+  "raw_response": "## Subscribing to ISC Event Triggers via the API\n\n### 1. Pick the right trigger\n\nFrom the docs, the most relevant triggers for identity lifecycle events are:\n\n| Event | Trigger ID | Type |\n|---|---|---|\n| Access request submitted | `idn:access-request-pre-approval` | REQUEST_RESPONSE |\n| Access request approved | `idn:access-request-post-approval` | FIRE_AND_FORGET |\n| Provisioning completed | `idn:post-provisioning` | FIRE_AND_FORGET |\n| Identity created | `idn:identity-created` | FIRE_AND_FORGET |\n| Identity attributes changed | `idn:identity-attributes-changed` | FIRE_AND_FORGET |\n\n**Important constraint:** `REQUEST_RESPONSE` triggers allow only **one** subscription; `FIRE_AND_FORGET` triggers allow up to **50**.\n\n### 2. Authenticate\n\nUse the **client credentials** grant flow (appropriate for scripts/integrations per the auth docs):\n\n```bash\ncurl -X POST 'https://{tenant}.api.identitynow.com/oauth/token' \\\n  --form 'grant_type=\"client_credentials\"' \\\n  --form 'client_id=\"{clientId}\"' \\\n  --form 'client_secret=\"{clientSecret}\"'\n```\n\nUse the returned `access_token` as `Authorization: Bearer {access_token}` on all subsequent calls.\n\n### 3. Create the subscription\n\n```bash\ncurl -X POST 'https://{tenant}.api.identitynow.com/beta/trigger-subscriptions' \\\n  -H 'Authorization: Bearer {access_token}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"triggerId\": \"idn:post-provisioning\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://your-service.example.com/webhook\",\n      \"httpAuthenticationType\": \"BEARER_TOKEN\",\n      \"bearerTokenAuthConfig\": {\n        \"bearerToken\": \"your-webhook-secret\"\n      }\n    },\n    \"name\": \"My Provisioning Listener\",\n    \"description\": \"Notifies my service when provisioning completes\"\n  }'\n```\n\nKey body fields:\n\n| Field | Purpose |\n|---|---|\n| `triggerId` | Which trigger to subscribe to (from the table above) |\n| `type` | Delivery mechanism \u2014 typically `\"HTTP\"` for a webhook |\n| `httpConfig.url` | Your publicly accessible endpoint (required \u2014 ISC must reach it) |\n| `httpConfig.httpAuthenticationType` | How ISC authenticates to your endpoint (`BEARER_TOKEN`, `BASIC_AUTH`, or `NO_AUTH`) |\n| `filter` | Optional JSONPath expression to filter which events you receive |\n\n### 4. Verify and manage\n\n```bash\n# List your active subscriptions\ncurl -X GET 'https://{tenant}.api.identitynow.com/beta/trigger-subscriptions' \\\n  -H 'Authorization: Bearer {access_token}'\n\n# Fire a test invocation to confirm your endpoint receives the payload\ncurl -X POST 'https://{tenant}.api.identitynow.com/beta/trigger-invocations/start' \\\n  -H 'Authorization: Bearer {access_token}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"triggerId\": \"idn:post-provisioning\"}'\n```\n\n### Key operational note\n\nThe event trigger docs explicitly state your endpoint **must be accessible from the public internet** \u2014 ISC pushes to your URL, it does not pull. Unlike polling APIs, event triggers do not count against your API rate limit (100 req/token/10s).\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: GET\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-invocations/start\n    api_version: beta\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: []\nkey_parameters: [triggerId, type, httpConfig, url, httpAuthenticationType, filter]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

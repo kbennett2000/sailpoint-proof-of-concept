@@ -1,0 +1,61 @@
+{
+  "task_id": "auth-token",
+  "run_index": 4,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": null,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/token",
+      "gt_api_version": "oauth",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/token",
+      "answer_api_version": "oauth"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/personal-access-tokens",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 612,
+  "cost_usd": 0.06751309999999999,
+  "duration_ms": 10237,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Here's the token exchange request for SailPoint ISC using OAuth2 client credentials:\n\n**curl**\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials&client_id={client_id}&client_secret={client_secret}\"\n```\n\n**Python (requests)**\n```python\nimport requests\n\ntoken_url = f\"https://{tenant}.api.identitynow.com/oauth/token\"\n\nresp = requests.post(token_url, data={\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": client_id,\n    \"client_secret\": client_secret,\n})\nresp.raise_for_status()\n\naccess_token = resp.json()[\"access_token\"]\n```\n\nThen use the token as a Bearer header on subsequent calls:\n```\nAuthorization: Bearer {access_token}\n```\n\nA few notes:\n- Credentials go in the **POST body**, never in the URL or query string.\n- The response also includes `expires_in` (seconds) \u2014 tokens are short-lived, so cache and refresh proactively rather than per-request.\n- The `/oauth/token` endpoint lives outside the versioned API path (no `/v3/`).\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\nauth_flow: OAuth2 client credentials\nrequired_scopes: []\nkey_parameters: [grant_type, client_id, client_secret]\n```"
+    }
+  ],
+  "raw_response": "Here's the token exchange request for SailPoint ISC using OAuth2 client credentials:\n\n**curl**\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials&client_id={client_id}&client_secret={client_secret}\"\n```\n\n**Python (requests)**\n```python\nimport requests\n\ntoken_url = f\"https://{tenant}.api.identitynow.com/oauth/token\"\n\nresp = requests.post(token_url, data={\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": client_id,\n    \"client_secret\": client_secret,\n})\nresp.raise_for_status()\n\naccess_token = resp.json()[\"access_token\"]\n```\n\nThen use the token as a Bearer header on subsequent calls:\n```\nAuthorization: Bearer {access_token}\n```\n\nA few notes:\n- Credentials go in the **POST body**, never in the URL or query string.\n- The response also includes `expires_in` (seconds) \u2014 tokens are short-lived, so cache and refresh proactively rather than per-request.\n- The `/oauth/token` endpoint lives outside the versioned API path (no `/v3/`).\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\nauth_flow: OAuth2 client credentials\nrequired_scopes: []\nkey_parameters: [grant_type, client_id, client_secret]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

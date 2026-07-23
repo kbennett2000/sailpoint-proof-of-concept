@@ -1,0 +1,208 @@
+{
+  "task_id": "cert-campaign",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/activate",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns/{}/activate",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/run-report/{}",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns/{}/run-report/{}",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/campaigns/{}/reports",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/campaigns/{}/reports",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 9,
+  "output_tokens": 2578,
+  "cost_usd": 0.1727184,
+  "duration_ms": 49536,
+  "tool_uses": [
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "sailpoint certification campaign",
+        "max_results": 5
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "certification campaign create start",
+        "limit": 20
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "campaign results access review certifications",
+        "limit": 20
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "createCampaign"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "startCampaign"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "getCampaignReports"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "startCampaignReport"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Let me check the MCP server and project resources for certification campaign API details."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Let me query the MCP server for certification campaign operations."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Now let me get full details on each relevant operation in parallel."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Here's the complete flow \u2014 five API calls across three phases.\n\n---\n\n## Step 0 \u2014 Authenticate\n\n```http\nPOST https://{tenant}.api.identitynow.com/oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials&client_id=...&client_secret=...\n```\n\nReturns `access_token`. Use it as `Authorization: Bearer <token>` on every subsequent call.\n\n---\n\n## Step 1 \u2014 Create the campaign\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/campaigns\nAuthorization: Bearer <token>\nContent-Type: application/json\n\n{\n  \"name\": \"Q3 2026 Manager Access Review\",\n  \"description\": \"Quarterly manager-driven certification of all direct reports.\",\n  \"type\": \"MANAGER\",\n  \"deadline\": \"2026-08-31T23:59:59Z\",\n  \"emailNotificationEnabled\": true,\n  \"recommendationsEnabled\": true,\n  \"mandatoryCommentRequirement\": \"REVOCATION_REQUEST_ONLY\"\n}\n```\n\n**Required body fields:** `name`, `description`, `type`\n\n`type` values: `MANAGER`, `SOURCE_OWNER`, `SEARCH`, `ROLE_COMPOSITION`\n\nThe response body includes the campaign `id` and `status: \"STAGED\"`. Hold onto the `id`.\n\n**Scope:** `idn:campaign:manage` | **Roles:** ORG_ADMIN, CERT_ADMIN\n\n---\n\n## Step 2 \u2014 Activate (start) the campaign\n\nThe campaign is staged but not yet active \u2014 reviewers can't see it yet. Activate it:\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/campaigns/{id}/activate\nAuthorization: Bearer <token>\nContent-Type: application/json\n\n{\n  \"timeZone\": \"America/Chicago\"\n}\n```\n\n`timeZone` is optional; the body can be empty `{}`. This is an async job \u2014 status transitions from `STAGED` \u2192 `ACTIVE` (poll `GET /v3/campaigns` or `GET /v3/campaigns/{id}` to confirm).\n\n**Scope:** `idn:campaign:manage` | **Roles:** ORG_ADMIN, CERT_ADMIN\n\n---\n\n## Step 3 \u2014 Pull results\n\n### 3a \u2014 List available reports\n\n```http\nGET https://{tenant}.api.identitynow.com/v3/campaigns/{id}/reports\nAuthorization: Bearer <token>\n```\n\nReturns the report types available for this campaign (e.g. `CAMPAIGN_COMPOSITION`, `IDENTITIES_AFFECTED`, `DECISIONS_SUMMARY`, `INITIAL_CERTIFICATION_STATS`).\n\n**Scope:** `idn:campaign-report:read` or `idn:campaign-report:manage`\n\n### 3b \u2014 Run a specific report\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/campaigns/{id}/run-report/{type}\nAuthorization: Bearer <token>\n```\n\n`type` is a path parameter \u2014 e.g. `DECISIONS_SUMMARY` or `IDENTITIES_AFFECTED`. Triggers async generation; results are typically downloaded from a report URL returned in the response.\n\n**Scope:** `idn:campaign-report:manage` | **Roles:** ORG_ADMIN, CERT_ADMIN, REPORT_ADMIN\n\n---\n\n## Scope summary\n\nYour PAT needs all three scopes for the full flow:\n\n| Scope | Used for |\n|---|---|\n| `idn:campaign:manage` | Create + activate |\n| `idn:campaign-report:read` | List reports |\n| `idn:campaign-report:manage` | List + run reports |\n\nMinimum viable: `idn:campaign:manage` + `idn:campaign-report:manage`.\n\n---\n\n> **Versioning note:** The spec confirms these are v3 GA endpoints. SailPoint is migrating to per-service versioning (`/<service>/v1/`) but v3 is supported until ~Q2 2028.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}/reports\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/run-report/{type}\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes:\n  - idn:campaign:manage\n  - idn:campaign-report:read\n  - idn:campaign-report:manage\nkey_parameters:\n  - name\n  - description\n  - type\n  - id\n  - timeZone\n  - deadline\n  - emailNotificationEnabled\n  - recommendationsEnabled\n  - mandatoryCommentRequirement\n```"
+    }
+  ],
+  "raw_response": "Here's the complete flow \u2014 five API calls across three phases.\n\n---\n\n## Step 0 \u2014 Authenticate\n\n```http\nPOST https://{tenant}.api.identitynow.com/oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials&client_id=...&client_secret=...\n```\n\nReturns `access_token`. Use it as `Authorization: Bearer <token>` on every subsequent call.\n\n---\n\n## Step 1 \u2014 Create the campaign\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/campaigns\nAuthorization: Bearer <token>\nContent-Type: application/json\n\n{\n  \"name\": \"Q3 2026 Manager Access Review\",\n  \"description\": \"Quarterly manager-driven certification of all direct reports.\",\n  \"type\": \"MANAGER\",\n  \"deadline\": \"2026-08-31T23:59:59Z\",\n  \"emailNotificationEnabled\": true,\n  \"recommendationsEnabled\": true,\n  \"mandatoryCommentRequirement\": \"REVOCATION_REQUEST_ONLY\"\n}\n```\n\n**Required body fields:** `name`, `description`, `type`\n\n`type` values: `MANAGER`, `SOURCE_OWNER`, `SEARCH`, `ROLE_COMPOSITION`\n\nThe response body includes the campaign `id` and `status: \"STAGED\"`. Hold onto the `id`.\n\n**Scope:** `idn:campaign:manage` | **Roles:** ORG_ADMIN, CERT_ADMIN\n\n---\n\n## Step 2 \u2014 Activate (start) the campaign\n\nThe campaign is staged but not yet active \u2014 reviewers can't see it yet. Activate it:\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/campaigns/{id}/activate\nAuthorization: Bearer <token>\nContent-Type: application/json\n\n{\n  \"timeZone\": \"America/Chicago\"\n}\n```\n\n`timeZone` is optional; the body can be empty `{}`. This is an async job \u2014 status transitions from `STAGED` \u2192 `ACTIVE` (poll `GET /v3/campaigns` or `GET /v3/campaigns/{id}` to confirm).\n\n**Scope:** `idn:campaign:manage` | **Roles:** ORG_ADMIN, CERT_ADMIN\n\n---\n\n## Step 3 \u2014 Pull results\n\n### 3a \u2014 List available reports\n\n```http\nGET https://{tenant}.api.identitynow.com/v3/campaigns/{id}/reports\nAuthorization: Bearer <token>\n```\n\nReturns the report types available for this campaign (e.g. `CAMPAIGN_COMPOSITION`, `IDENTITIES_AFFECTED`, `DECISIONS_SUMMARY`, `INITIAL_CERTIFICATION_STATS`).\n\n**Scope:** `idn:campaign-report:read` or `idn:campaign-report:manage`\n\n### 3b \u2014 Run a specific report\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/campaigns/{id}/run-report/{type}\nAuthorization: Bearer <token>\n```\n\n`type` is a path parameter \u2014 e.g. `DECISIONS_SUMMARY` or `IDENTITIES_AFFECTED`. Triggers async generation; results are typically downloaded from a report URL returned in the response.\n\n**Scope:** `idn:campaign-report:manage` | **Roles:** ORG_ADMIN, CERT_ADMIN, REPORT_ADMIN\n\n---\n\n## Scope summary\n\nYour PAT needs all three scopes for the full flow:\n\n| Scope | Used for |\n|---|---|\n| `idn:campaign:manage` | Create + activate |\n| `idn:campaign-report:read` | List reports |\n| `idn:campaign-report:manage` | List + run reports |\n\nMinimum viable: `idn:campaign:manage` + `idn:campaign-report:manage`.\n\n---\n\n> **Versioning note:** The spec confirms these are v3 GA endpoints. SailPoint is migrating to per-service versioning (`/<service>/v1/`) but v3 is supported until ~Q2 2028.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}/reports\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/run-report/{type}\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes:\n  - idn:campaign:manage\n  - idn:campaign-report:read\n  - idn:campaign-report:manage\nkey_parameters:\n  - name\n  - description\n  - type\n  - id\n  - timeZone\n  - deadline\n  - emailNotificationEnabled\n  - recommendationsEnabled\n  - mandatoryCommentRequirement\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "only sailpoint tools (6 call(s))",
+    "attempts": 1
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "task_id": "access-request",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/access-requests",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/access-requests",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1379,
+  "cost_usd": 0.0788291,
+  "duration_ms": 22615,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "## Submitting an Access Request via ISC API\n\nThe endpoint is `POST /v3/access-requests`. It handles access profiles, roles, and entitlements through the same call \u2014 you just change the `type` field.\n\n### Step 1: Get a token\n\n```python\nimport requests\n\ndef get_token(tenant: str, client_id: str, client_secret: str) -> str:\n    resp = requests.post(\n        f\"https://{tenant}.api.identitynow.com/oauth/token\",\n        data={\n            \"grant_type\": \"client_credentials\",\n            \"client_id\": client_id,\n            \"client_secret\": client_secret,\n        },\n    )\n    resp.raise_for_status()\n    return resp.json()[\"access_token\"]\n```\n\n### Step 2: Submit the access request\n\n```python\ndef request_access(\n    tenant: str,\n    token: str,\n    identity_id: str,       # ID of the user who will receive access\n    item_id: str,           # ID of the access profile / role / entitlement\n    item_type: str = \"ACCESS_PROFILE\",  # or \"ROLE\" or \"ENTITLEMENT\"\n    comment: str = \"\",\n) -> dict:\n    resp = requests.post(\n        f\"https://{tenant}.api.identitynow.com/v3/access-requests\",\n        headers={\"Authorization\": f\"Bearer {token}\"},\n        json={\n            \"requestedFor\": [identity_id],\n            \"requestType\": \"GRANT_ACCESS\",\n            \"requestedItems\": [\n                {\n                    \"type\": item_type,\n                    \"id\": item_id,\n                    \"comment\": comment,\n                }\n            ],\n        },\n    )\n    resp.raise_for_status()\n    return resp.json()  # returns {\"id\": \"<request-id>\"} on 202\n```\n\n### Usage\n\n```python\ntoken = get_token(\"acme\", \"your-client-id\", \"your-client-secret\")\n\nresult = request_access(\n    tenant=\"acme\",\n    token=token,\n    identity_id=\"2c918084660f45d6016617daa9210584\",  # the recipient\n    item_id=\"2c9180877ae4b4f4017ae7a88d7b4cef\",      # access profile ID\n    item_type=\"ACCESS_PROFILE\",\n    comment=\"Needed for project onboarding\",\n)\nprint(result[\"id\"])  # track the request\n```\n\n### Key notes\n\n- **`requestedFor`** is a list \u2014 you can batch multiple identities in one call.\n- **`requestedItems`** is also a list \u2014 multiple items per request is valid.\n- **`type`** values: `ACCESS_PROFILE`, `ROLE`, `ENTITLEMENT`\n- A **202 Accepted** response with `{\"id\": \"...\"}` is success; the request enters the approval workflow (if any) defined on that item.\n- To check status afterward: `GET /v3/access-requests?requesterId=...&requestedFor=...`\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:access-requests:manage]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment]\n```"
+    }
+  ],
+  "raw_response": "## Submitting an Access Request via ISC API\n\nThe endpoint is `POST /v3/access-requests`. It handles access profiles, roles, and entitlements through the same call \u2014 you just change the `type` field.\n\n### Step 1: Get a token\n\n```python\nimport requests\n\ndef get_token(tenant: str, client_id: str, client_secret: str) -> str:\n    resp = requests.post(\n        f\"https://{tenant}.api.identitynow.com/oauth/token\",\n        data={\n            \"grant_type\": \"client_credentials\",\n            \"client_id\": client_id,\n            \"client_secret\": client_secret,\n        },\n    )\n    resp.raise_for_status()\n    return resp.json()[\"access_token\"]\n```\n\n### Step 2: Submit the access request\n\n```python\ndef request_access(\n    tenant: str,\n    token: str,\n    identity_id: str,       # ID of the user who will receive access\n    item_id: str,           # ID of the access profile / role / entitlement\n    item_type: str = \"ACCESS_PROFILE\",  # or \"ROLE\" or \"ENTITLEMENT\"\n    comment: str = \"\",\n) -> dict:\n    resp = requests.post(\n        f\"https://{tenant}.api.identitynow.com/v3/access-requests\",\n        headers={\"Authorization\": f\"Bearer {token}\"},\n        json={\n            \"requestedFor\": [identity_id],\n            \"requestType\": \"GRANT_ACCESS\",\n            \"requestedItems\": [\n                {\n                    \"type\": item_type,\n                    \"id\": item_id,\n                    \"comment\": comment,\n                }\n            ],\n        },\n    )\n    resp.raise_for_status()\n    return resp.json()  # returns {\"id\": \"<request-id>\"} on 202\n```\n\n### Usage\n\n```python\ntoken = get_token(\"acme\", \"your-client-id\", \"your-client-secret\")\n\nresult = request_access(\n    tenant=\"acme\",\n    token=token,\n    identity_id=\"2c918084660f45d6016617daa9210584\",  # the recipient\n    item_id=\"2c9180877ae4b4f4017ae7a88d7b4cef\",      # access profile ID\n    item_type=\"ACCESS_PROFILE\",\n    comment=\"Needed for project onboarding\",\n)\nprint(result[\"id\"])  # track the request\n```\n\n### Key notes\n\n- **`requestedFor`** is a list \u2014 you can batch multiple identities in one call.\n- **`requestedItems`** is also a list \u2014 multiple items per request is valid.\n- **`type`** values: `ACCESS_PROFILE`, `ROLE`, `ENTITLEMENT`\n- A **202 Accepted** response with `{\"id\": \"...\"}` is success; the request enters the approval workflow (if any) defined on that item.\n- To check status afterward: `GET /v3/access-requests?requesterId=...&requestedFor=...`\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:access-requests:manage]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

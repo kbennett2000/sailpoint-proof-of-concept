@@ -1,0 +1,50 @@
+{
+  "task_id": "access-request",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/access-requests",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/access-requests",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1509,
+  "cost_usd": 0.08065409999999999,
+  "duration_ms": 25660,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "## Submitting an ISC Access Request via API\n\n### 1. Get an access token\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -d \"grant_type=client_credentials\" \\\n  -d \"client_id={clientId}\" \\\n  -d \"client_secret={clientSecret}\" \\\n  | jq -r '.access_token'\n```\n\n### 2. Submit the access request\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/access-requests\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"requestedFor\": [\"{identity-id}\"],\n    \"requestType\": \"GRANT_ACCESS\",\n    \"requestedItems\": [\n      {\n        \"type\": \"ACCESS_PROFILE\",\n        \"id\": \"{access-profile-id}\",\n        \"comment\": \"Requesting via API\"\n      }\n    ]\n  }'\n```\n\n### Key points\n\n**`requestedFor`** \u2014 array of identity IDs (not usernames). Fetch the ID via `GET /v3/identities?filters=alias eq \"{username}\"` if you only know the username.\n\n**`requestedItems[].type`** \u2014 controls what you're granting:\n- `\"ACCESS_PROFILE\"` \u2014 an access profile\n- `\"ROLE\"` \u2014 a role\n- `\"ENTITLEMENT\"` \u2014 a raw entitlement (least common; usually prefer access profiles)\n\n**`requestedItems[].id`** \u2014 the object's UUID, not its name. Look these up via `GET /v3/access-profiles`, `GET /v3/roles`, or `GET /v3/entitlements` respectively.\n\n**Approval workflows** \u2014 ISC may route the request through an approval chain depending on the access profile's policy. A `200 OK` means the request was *submitted*, not necessarily approved.\n\n### Python equivalent\n\n```python\nimport requests\n\ntenant = \"your-org\"\nbase = f\"https://{tenant}.api.identitynow.com\"\n\ntoken_resp = requests.post(f\"{base}/oauth/token\", data={\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": CLIENT_ID,\n    \"client_secret\": CLIENT_SECRET,\n})\ntoken = token_resp.json()[\"access_token\"]\n\nresp = requests.post(\n    f\"{base}/v3/access-requests\",\n    headers={\"Authorization\": f\"Bearer {token}\"},\n    json={\n        \"requestedFor\": [\"<identity-id>\"],\n        \"requestType\": \"GRANT_ACCESS\",\n        \"requestedItems\": [\n            {\"type\": \"ACCESS_PROFILE\", \"id\": \"<ap-id>\", \"comment\": \"via API\"}\n        ],\n    },\n)\nresp.raise_for_status()\nprint(resp.json())\n```\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:access-requests:write]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment]\n```"
+    }
+  ],
+  "raw_response": "## Submitting an ISC Access Request via API\n\n### 1. Get an access token\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -d \"grant_type=client_credentials\" \\\n  -d \"client_id={clientId}\" \\\n  -d \"client_secret={clientSecret}\" \\\n  | jq -r '.access_token'\n```\n\n### 2. Submit the access request\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/access-requests\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"requestedFor\": [\"{identity-id}\"],\n    \"requestType\": \"GRANT_ACCESS\",\n    \"requestedItems\": [\n      {\n        \"type\": \"ACCESS_PROFILE\",\n        \"id\": \"{access-profile-id}\",\n        \"comment\": \"Requesting via API\"\n      }\n    ]\n  }'\n```\n\n### Key points\n\n**`requestedFor`** \u2014 array of identity IDs (not usernames). Fetch the ID via `GET /v3/identities?filters=alias eq \"{username}\"` if you only know the username.\n\n**`requestedItems[].type`** \u2014 controls what you're granting:\n- `\"ACCESS_PROFILE\"` \u2014 an access profile\n- `\"ROLE\"` \u2014 a role\n- `\"ENTITLEMENT\"` \u2014 a raw entitlement (least common; usually prefer access profiles)\n\n**`requestedItems[].id`** \u2014 the object's UUID, not its name. Look these up via `GET /v3/access-profiles`, `GET /v3/roles`, or `GET /v3/entitlements` respectively.\n\n**Approval workflows** \u2014 ISC may route the request through an approval chain depending on the access profile's policy. A `200 OK` means the request was *submitted*, not necessarily approved.\n\n### Python equivalent\n\n```python\nimport requests\n\ntenant = \"your-org\"\nbase = f\"https://{tenant}.api.identitynow.com\"\n\ntoken_resp = requests.post(f\"{base}/oauth/token\", data={\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": CLIENT_ID,\n    \"client_secret\": CLIENT_SECRET,\n})\ntoken = token_resp.json()[\"access_token\"]\n\nresp = requests.post(\n    f\"{base}/v3/access-requests\",\n    headers={\"Authorization\": f\"Bearer {token}\"},\n    json={\n        \"requestedFor\": [\"<identity-id>\"],\n        \"requestType\": \"GRANT_ACCESS\",\n        \"requestedItems\": [\n            {\"type\": \"ACCESS_PROFILE\", \"id\": \"<ap-id>\", \"comment\": \"via API\"}\n        ],\n    },\n)\nresp.raise_for_status()\nprint(resp.json())\n```\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:access-requests:write]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

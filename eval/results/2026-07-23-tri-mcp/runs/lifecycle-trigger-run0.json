@@ -1,0 +1,130 @@
+{
+  "task_id": "lifecycle-trigger",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/triggers",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/triggers",
+      "answer_api_version": "beta"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/trigger-subscriptions",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/trigger-subscriptions",
+      "answer_api_version": "beta"
+    }
+  ],
+  "input_tokens": 7,
+  "output_tokens": 2031,
+  "cost_usd": 0.1292177,
+  "duration_ms": 34624,
+  "tool_uses": [
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "select:mcp__sailpoint__search_operations,mcp__sailpoint__get_operation,mcp__sailpoint__get_scopes",
+        "max_results": 3
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "event trigger subscription lifecycle"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "createSubscription"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "listTriggers"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Let me search the SailPoint ISC API spec for event trigger subscription operations."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Here's the full flow to subscribe to ISC lifecycle event triggers.\n\n---\n\n## Overview\n\nISC uses an **event trigger service** \u2014 you register a subscription that tells ISC where to POST when a trigger fires. All trigger APIs live under `/beta/` and require an experimental header.\n\n---\n\n## Step 1 \u2014 Discover available trigger IDs\n\n```bash\ncurl -s -X GET \"https://{tenant}.api.identitynow.com/beta/triggers\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"X-SailPoint-Experimental: true\" \\\n  | jq '[.[] | {id, name, type}]'\n```\n\nRelevant trigger IDs for your use cases:\n\n| Event | Trigger ID |\n|---|---|\n| Access requested | `idn:access-request-pre-approval` |\n| Access approved/denied | `idn:access-request-post-approval` |\n| Provisioning completed | `idn:post-provisioning` |\n| Identity attribute changed | `idn:identity-attributes-changed` |\n\n---\n\n## Step 2 \u2014 Create an HTTP webhook subscription\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/beta/trigger-subscriptions\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-SailPoint-Experimental: true\" \\\n  -d '{\n    \"name\": \"My Provisioning Listener\",\n    \"triggerId\": \"idn:post-provisioning\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://your-service.example.com/hooks/idn\",\n      \"httpAuthenticationType\": \"BASIC_AUTH\",\n      \"basicAuthConfig\": {\n        \"userName\": \"your-webhook-user\",\n        \"password\": \"your-webhook-secret\"\n      }\n    },\n    \"enabled\": true,\n    \"filter\": \"$.changes[*].attribute == \\\"cloudLifecycleState\\\"\"\n  }'\n```\n\n**Key body fields:**\n\n| Field | Required | Notes |\n|---|---|---|\n| `name` | Yes | Human-readable label for this subscription |\n| `triggerId` | Yes | The trigger ID from Step 1 |\n| `type` | Yes | `HTTP` (webhook) or `EVENT_BRIDGE` (AWS) |\n| `httpConfig.url` | Yes (for HTTP) | Your service's inbound endpoint; must be HTTPS |\n| `httpConfig.httpAuthenticationType` | Yes (for HTTP) | `NO_AUTH`, `BASIC_AUTH`, or `BEARER_TOKEN` |\n| `filter` | No | JSONPath expression to filter which events invoke your hook |\n| `enabled` | No | Defaults to `true` |\n| `responseDeadline` | No | ISO-8601 duration ISC waits for a response on pre-approval triggers (e.g. `PT30S`) |\n\n---\n\n## Step 3 \u2014 Verify the subscription was created\n\n```bash\ncurl -s -X GET \"https://{tenant}.api.identitynow.com/beta/trigger-subscriptions\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"X-SailPoint-Experimental: true\" \\\n  | jq '[.[] | {id, name, triggerId, enabled}]'\n```\n\n---\n\n## Auth setup (client credentials)\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials&client_id={client_id}&client_secret={client_secret}\"\n```\n\nYour PAT needs the scope `sp:trigger-service-subscriptions:manage` to create subscriptions, and `sp:trigger-service-subscriptions:read` to list triggers.\n\n---\n\n## Notes\n\n- **`X-SailPoint-Experimental: true`** is mandatory on every call \u2014 the trigger service lives entirely in `/beta/` and ISC gates it behind this header.\n- For **pre-approval** triggers (`idn:access-request-pre-approval`), your webhook must respond within `responseDeadline` with an approve/deny decision \u2014 ISC will auto-approve if you time out.\n- For **post-provisioning** or attribute-change triggers, ISC sends a fire-and-forget POST; your service just needs to return `2xx`.\n- AWS EventBridge subscriptions (`type: EVENT_BRIDGE`) use `eventBridgeConfig` instead of `httpConfig` and route events through your AWS account's event bus.\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /beta/triggers\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: GET\n    path: /beta/trigger-subscriptions\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes:\n  - sp:trigger-service-subscriptions:read\n  - sp:trigger-service-subscriptions:manage\nkey_parameters:\n  - name\n  - triggerId\n  - type\n  - httpConfig\n  - filter\n  - enabled\n  - responseDeadline\n```"
+    }
+  ],
+  "raw_response": "Here's the full flow to subscribe to ISC lifecycle event triggers.\n\n---\n\n## Overview\n\nISC uses an **event trigger service** \u2014 you register a subscription that tells ISC where to POST when a trigger fires. All trigger APIs live under `/beta/` and require an experimental header.\n\n---\n\n## Step 1 \u2014 Discover available trigger IDs\n\n```bash\ncurl -s -X GET \"https://{tenant}.api.identitynow.com/beta/triggers\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"X-SailPoint-Experimental: true\" \\\n  | jq '[.[] | {id, name, type}]'\n```\n\nRelevant trigger IDs for your use cases:\n\n| Event | Trigger ID |\n|---|---|\n| Access requested | `idn:access-request-pre-approval` |\n| Access approved/denied | `idn:access-request-post-approval` |\n| Provisioning completed | `idn:post-provisioning` |\n| Identity attribute changed | `idn:identity-attributes-changed` |\n\n---\n\n## Step 2 \u2014 Create an HTTP webhook subscription\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/beta/trigger-subscriptions\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-SailPoint-Experimental: true\" \\\n  -d '{\n    \"name\": \"My Provisioning Listener\",\n    \"triggerId\": \"idn:post-provisioning\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://your-service.example.com/hooks/idn\",\n      \"httpAuthenticationType\": \"BASIC_AUTH\",\n      \"basicAuthConfig\": {\n        \"userName\": \"your-webhook-user\",\n        \"password\": \"your-webhook-secret\"\n      }\n    },\n    \"enabled\": true,\n    \"filter\": \"$.changes[*].attribute == \\\"cloudLifecycleState\\\"\"\n  }'\n```\n\n**Key body fields:**\n\n| Field | Required | Notes |\n|---|---|---|\n| `name` | Yes | Human-readable label for this subscription |\n| `triggerId` | Yes | The trigger ID from Step 1 |\n| `type` | Yes | `HTTP` (webhook) or `EVENT_BRIDGE` (AWS) |\n| `httpConfig.url` | Yes (for HTTP) | Your service's inbound endpoint; must be HTTPS |\n| `httpConfig.httpAuthenticationType` | Yes (for HTTP) | `NO_AUTH`, `BASIC_AUTH`, or `BEARER_TOKEN` |\n| `filter` | No | JSONPath expression to filter which events invoke your hook |\n| `enabled` | No | Defaults to `true` |\n| `responseDeadline` | No | ISO-8601 duration ISC waits for a response on pre-approval triggers (e.g. `PT30S`) |\n\n---\n\n## Step 3 \u2014 Verify the subscription was created\n\n```bash\ncurl -s -X GET \"https://{tenant}.api.identitynow.com/beta/trigger-subscriptions\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"X-SailPoint-Experimental: true\" \\\n  | jq '[.[] | {id, name, triggerId, enabled}]'\n```\n\n---\n\n## Auth setup (client credentials)\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials&client_id={client_id}&client_secret={client_secret}\"\n```\n\nYour PAT needs the scope `sp:trigger-service-subscriptions:manage` to create subscriptions, and `sp:trigger-service-subscriptions:read` to list triggers.\n\n---\n\n## Notes\n\n- **`X-SailPoint-Experimental: true`** is mandatory on every call \u2014 the trigger service lives entirely in `/beta/` and ISC gates it behind this header.\n- For **pre-approval** triggers (`idn:access-request-pre-approval`), your webhook must respond within `responseDeadline` with an approve/deny decision \u2014 ISC will auto-approve if you time out.\n- For **post-provisioning** or attribute-change triggers, ISC sends a fire-and-forget POST; your service just needs to return `2xx`.\n- AWS EventBridge subscriptions (`type: EVENT_BRIDGE`) use `eventBridgeConfig` instead of `httpConfig` and route events through your AWS account's event bus.\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /beta/triggers\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\n  - method: GET\n    path: /beta/trigger-subscriptions\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes:\n  - sp:trigger-service-subscriptions:read\n  - sp:trigger-service-subscriptions:manage\nkey_parameters:\n  - name\n  - triggerId\n  - type\n  - httpConfig\n  - filter\n  - enabled\n  - responseDeadline\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "only sailpoint tools (3 call(s))",
+    "attempts": 1
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "task_id": "cert-campaign",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 0.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/activate",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns/{}/activate",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/run-report/{}",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/campaigns/{}/reports",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2133,
+  "cost_usd": 0.09027509999999998,
+  "duration_ms": 32833,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Here are the four key API calls, in order:\n\n---\n\n## 1. Create the Campaign (draft state)\n\n```http\nPOST /v3/campaigns\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"name\": \"Q3 2026 Manager Access Review\",\n  \"description\": \"Quarterly review of direct-report entitlements\",\n  \"deadline\": \"2026-08-31T00:00:00.000Z\",\n  \"campaignType\": \"MANAGER\",\n  \"correlatedStatus\": \"CORRELATED\",\n  \"mandatoryCommentRequirement\": \"REVIEWER\"\n}\n```\n\n`campaignType` controls scope: `MANAGER`, `SOURCE_OWNER`, `SEARCH`, or `ROLE_COMPOSITION`.  \nThe campaign is created in **STAGED** (draft) state.\n\n---\n\n## 2. Activate (Start) the Campaign\n\n```http\nPOST /v3/campaigns/{id}/activate\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{}\n```\n\nTransitions the campaign from **STAGED \u2192 ACTIVE**. ISC will generate individual certification items and assign them to reviewers. This is an async operation \u2014 poll step 3.\n\n---\n\n## 3. Poll Campaign Status\n\n```http\nGET /v3/campaigns/{id}\nAuthorization: Bearer {token}\n```\n\nKey fields in the response:\n- `status`: `STAGED`, `ACTIVATING`, `ACTIVE`, `COMPLETED`, `ARCHIVED`\n- `totalCertifications`, `completedCertifications` \u2014 progress counters\n- `deadline`, `created`, `modified`\n\nWait until `status: ACTIVE` before pulling results.\n\n---\n\n## 4. Pull Results (Certifications)\n\nEach reviewer assignment is a **certification**; items within it are **certification tasks**.\n\n**List certifications for the campaign:**\n```http\nGET /v3/certifications?filters=campaign.id eq \"{campaignId}\"\nAuthorization: Bearer {token}\n```\n\n**Drill into individual decisions within a certification:**\n```http\nGET /v3/certifications/{certificationId}/certification-tasks\nAuthorization: Bearer {token}\n```\n\nEach task has a `decision` (`APPROVED`, `REVOKED`, `EXCEPTION`) and `completionState`.\n\n---\n\n## Required Scopes\n\n| Scope | Used for |\n|---|---|\n| `idn:campaign:read` | GET campaign, list certifications |\n| `idn:campaign:write` | POST create + activate |\n| `idn:certification:read` | GET certification tasks |\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}\n    api_version: v3\n  - method: GET\n    path: /v3/certifications\n    api_version: v3\n  - method: GET\n    path: /v3/certifications/{certificationId}/certification-tasks\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes:\n  - idn:campaign:read\n  - idn:campaign:write\n  - idn:certification:read\nkey_parameters:\n  - name\n  - description\n  - deadline\n  - campaignType\n  - correlatedStatus\n  - mandatoryCommentRequirement\n  - filters\n  - decision\n  - completionState\n```"
+    }
+  ],
+  "raw_response": "Here are the four key API calls, in order:\n\n---\n\n## 1. Create the Campaign (draft state)\n\n```http\nPOST /v3/campaigns\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"name\": \"Q3 2026 Manager Access Review\",\n  \"description\": \"Quarterly review of direct-report entitlements\",\n  \"deadline\": \"2026-08-31T00:00:00.000Z\",\n  \"campaignType\": \"MANAGER\",\n  \"correlatedStatus\": \"CORRELATED\",\n  \"mandatoryCommentRequirement\": \"REVIEWER\"\n}\n```\n\n`campaignType` controls scope: `MANAGER`, `SOURCE_OWNER`, `SEARCH`, or `ROLE_COMPOSITION`.  \nThe campaign is created in **STAGED** (draft) state.\n\n---\n\n## 2. Activate (Start) the Campaign\n\n```http\nPOST /v3/campaigns/{id}/activate\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{}\n```\n\nTransitions the campaign from **STAGED \u2192 ACTIVE**. ISC will generate individual certification items and assign them to reviewers. This is an async operation \u2014 poll step 3.\n\n---\n\n## 3. Poll Campaign Status\n\n```http\nGET /v3/campaigns/{id}\nAuthorization: Bearer {token}\n```\n\nKey fields in the response:\n- `status`: `STAGED`, `ACTIVATING`, `ACTIVE`, `COMPLETED`, `ARCHIVED`\n- `totalCertifications`, `completedCertifications` \u2014 progress counters\n- `deadline`, `created`, `modified`\n\nWait until `status: ACTIVE` before pulling results.\n\n---\n\n## 4. Pull Results (Certifications)\n\nEach reviewer assignment is a **certification**; items within it are **certification tasks**.\n\n**List certifications for the campaign:**\n```http\nGET /v3/certifications?filters=campaign.id eq \"{campaignId}\"\nAuthorization: Bearer {token}\n```\n\n**Drill into individual decisions within a certification:**\n```http\nGET /v3/certifications/{certificationId}/certification-tasks\nAuthorization: Bearer {token}\n```\n\nEach task has a `decision` (`APPROVED`, `REVOKED`, `EXCEPTION`) and `completionState`.\n\n---\n\n## Required Scopes\n\n| Scope | Used for |\n|---|---|\n| `idn:campaign:read` | GET campaign, list certifications |\n| `idn:campaign:write` | POST create + activate |\n| `idn:certification:read` | GET certification tasks |\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}\n    api_version: v3\n  - method: GET\n    path: /v3/certifications\n    api_version: v3\n  - method: GET\n    path: /v3/certifications/{certificationId}/certification-tasks\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes:\n  - idn:campaign:read\n  - idn:campaign:write\n  - idn:certification:read\nkey_parameters:\n  - name\n  - description\n  - deadline\n  - campaignType\n  - correlatedStatus\n  - mandatoryCommentRequirement\n  - filters\n  - decision\n  - completionState\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

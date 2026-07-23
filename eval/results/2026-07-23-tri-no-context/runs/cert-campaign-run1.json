@@ -1,0 +1,83 @@
+{
+  "task_id": "cert-campaign",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 0.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/activate",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns/{}/activate",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/run-report/{}",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/campaigns/{}/reports",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2349,
+  "cost_usd": 0.09377310000000001,
+  "duration_ms": 39049,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "## Access-Review (Certification) Campaign Flow in ISC\n\nThree logical steps: **create \u2192 activate \u2192 read results**.\n\n---\n\n### Step 1 \u2014 Create the Campaign\n\n```http\nPOST /v3/campaigns\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"name\": \"Q3 Manager Access Review\",\n  \"description\": \"Quarterly review of all manager-attested access\",\n  \"type\": \"MANAGER\",\n  \"deadline\": \"2026-09-30T23:59:59Z\",\n  \"correlatedStatus\": \"CORRELATED\",\n  \"filter\": {\n    \"type\": \"IDENTITY\",\n    \"ids\": []\n  }\n}\n```\n\n`type` controls which reviewer is assigned the certifications:\n- `MANAGER` \u2014 each identity's manager certifies their reports' access\n- `SOURCE_OWNER` \u2014 source owner certifies entitlements on that source\n- `SEARCH` \u2014 certifications driven by a saved search\n- `ROLE_COMPOSITION` \u2014 role owner certifies role composition\n\nThe response body contains the campaign `id` you need for the next calls.\n\n---\n\n### Step 2 \u2014 Activate (Start) the Campaign\n\n```http\nPOST /v3/campaigns/{id}/activate\nAuthorization: Bearer {token}\n```\n\nNo request body is required. ISC transitions the campaign from `STAGED` to `ACTIVE`, generates one `Certification` record per reviewer, and notifies them. The response echoes the updated campaign object with `status: \"ACTIVE\"`.\n\n---\n\n### Step 3a \u2014 Poll Campaign Status\n\n```http\nGET /v3/campaigns/{id}\nAuthorization: Bearer {token}\n```\n\nUseful to confirm the transition and inspect aggregate progress (`totalCertifications`, `completedCertifications`).\n\n---\n\n### Step 3b \u2014 List the Certifications (per-reviewer results)\n\n```http\nGET /v3/certifications?filters=campaign.id+eq+\"{id}\"\nAuthorization: Bearer {token}\n```\n\nReturns one `Certification` object per reviewer. Key fields: `reviewer`, `phase` (`ACTIVE`, `COMPLETE`), `decided` / `total` counts.\n\n---\n\n### Step 3c \u2014 Get Line Items for a Single Certification\n\n```http\nGET /v3/certifications/{certificationId}/items\nAuthorization: Bearer {token}\n```\n\nReturns the individual access items (accounts, entitlements, roles) queued for decision. Each item carries a `decision` field (`APPROVE`, `REVOKE`, `IGNORE`) once the reviewer acts.\n\n---\n\n### Auth\n\nAll calls use an **OAuth2 client-credentials bearer token** obtained from:\n\n```http\nPOST /oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials\n&client_id={client_id}\n&client_secret={client_secret}\n```\n\nRequired scopes: `idn:campaign:manage` (create/activate), `idn:certification:read` (pull results).\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}\n    api_version: v3\n  - method: GET\n    path: /v3/certifications\n    api_version: v3\n  - method: GET\n    path: /v3/certifications/{certificationId}/items\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:campaign:manage, idn:certification:read]\nkey_parameters: [name, description, type, deadline, correlatedStatus, filters, certificationId]\n```"
+    }
+  ],
+  "raw_response": "## Access-Review (Certification) Campaign Flow in ISC\n\nThree logical steps: **create \u2192 activate \u2192 read results**.\n\n---\n\n### Step 1 \u2014 Create the Campaign\n\n```http\nPOST /v3/campaigns\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"name\": \"Q3 Manager Access Review\",\n  \"description\": \"Quarterly review of all manager-attested access\",\n  \"type\": \"MANAGER\",\n  \"deadline\": \"2026-09-30T23:59:59Z\",\n  \"correlatedStatus\": \"CORRELATED\",\n  \"filter\": {\n    \"type\": \"IDENTITY\",\n    \"ids\": []\n  }\n}\n```\n\n`type` controls which reviewer is assigned the certifications:\n- `MANAGER` \u2014 each identity's manager certifies their reports' access\n- `SOURCE_OWNER` \u2014 source owner certifies entitlements on that source\n- `SEARCH` \u2014 certifications driven by a saved search\n- `ROLE_COMPOSITION` \u2014 role owner certifies role composition\n\nThe response body contains the campaign `id` you need for the next calls.\n\n---\n\n### Step 2 \u2014 Activate (Start) the Campaign\n\n```http\nPOST /v3/campaigns/{id}/activate\nAuthorization: Bearer {token}\n```\n\nNo request body is required. ISC transitions the campaign from `STAGED` to `ACTIVE`, generates one `Certification` record per reviewer, and notifies them. The response echoes the updated campaign object with `status: \"ACTIVE\"`.\n\n---\n\n### Step 3a \u2014 Poll Campaign Status\n\n```http\nGET /v3/campaigns/{id}\nAuthorization: Bearer {token}\n```\n\nUseful to confirm the transition and inspect aggregate progress (`totalCertifications`, `completedCertifications`).\n\n---\n\n### Step 3b \u2014 List the Certifications (per-reviewer results)\n\n```http\nGET /v3/certifications?filters=campaign.id+eq+\"{id}\"\nAuthorization: Bearer {token}\n```\n\nReturns one `Certification` object per reviewer. Key fields: `reviewer`, `phase` (`ACTIVE`, `COMPLETE`), `decided` / `total` counts.\n\n---\n\n### Step 3c \u2014 Get Line Items for a Single Certification\n\n```http\nGET /v3/certifications/{certificationId}/items\nAuthorization: Bearer {token}\n```\n\nReturns the individual access items (accounts, entitlements, roles) queued for decision. Each item carries a `decision` field (`APPROVE`, `REVOKE`, `IGNORE`) once the reviewer acts.\n\n---\n\n### Auth\n\nAll calls use an **OAuth2 client-credentials bearer token** obtained from:\n\n```http\nPOST /oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials\n&client_id={client_id}\n&client_secret={client_secret}\n```\n\nRequired scopes: `idn:campaign:manage` (create/activate), `idn:certification:read` (pull results).\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}\n    api_version: v3\n  - method: GET\n    path: /v3/certifications\n    api_version: v3\n  - method: GET\n    path: /v3/certifications/{certificationId}/items\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:campaign:manage, idn:certification:read]\nkey_parameters: [name, description, type, deadline, correlatedStatus, filters, certificationId]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

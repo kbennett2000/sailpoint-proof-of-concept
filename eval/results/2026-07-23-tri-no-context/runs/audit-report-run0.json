@@ -1,0 +1,50 @@
+{
+  "task_id": "audit-report",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/search",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2206,
+  "cost_usd": 0.0916541,
+  "duration_ms": 36863,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "ISC exposes audit / activity data through its **Search API** against the `events` index. Here's how to do it.\n\n## 1. Get a bearer token (client credentials)\n\n```python\nimport os, requests\n\nTENANT = os.environ[\"ISC_TENANT\"]          # e.g. \"acme\"\nCLIENT_ID = os.environ[\"ISC_CLIENT_ID\"]\nCLIENT_SECRET = os.environ[\"ISC_CLIENT_SECRET\"]\n\nBASE = f\"https://{TENANT}.api.identitynow.com\"\n\ndef get_token() -> str:\n    r = requests.post(\n        f\"{BASE}/oauth/token\",\n        data={\n            \"grant_type\": \"client_credentials\",\n            \"client_id\": CLIENT_ID,\n            \"client_secret\": CLIENT_SECRET,\n        },\n    )\n    r.raise_for_status()\n    return r.json()[\"access_token\"]\n```\n\n## 2. Query events\n\n`POST /v3/search` with `indices: [\"events\"]`. The `query` field accepts Elasticsearch query-string syntax; the `filters` object supports typed range / terms filters.\n\n```python\nfrom datetime import datetime, timezone, timedelta\n\ndef search_events(\n    token: str,\n    event_type: str,                # e.g. \"AUTH\", \"ACCESS_REQUEST\", \"CERT\"\n    hours: int = 24,\n    page_size: int = 250,           # max 10 000; use searchAfter for large sets\n) -> list[dict]:\n    headers = {\"Authorization\": f\"Bearer {token}\", \"Content-Type\": \"application/json\"}\n    since = (datetime.now(timezone.utc) - timedelta(hours=hours)).strftime(\n        \"%Y-%m-%dT%H:%M:%S.000Z\"\n    )\n\n    payload = {\n        \"indices\": [\"events\"],\n        \"query\": {\n            \"query\": f'type:\"{event_type}\"',\n        },\n        \"filters\": {\n            \"created\": {\n                \"type\": \"RANGE\",\n                \"range\": {\n                    \"lower\": {\"value\": since, \"inclusive\": True},\n                },\n            }\n        },\n        \"sort\": [\"created\"],          # ascending; prefix \"-\" for descending\n        \"searchAfter\": [],            # updated each page for keyset pagination\n    }\n\n    results = []\n    while True:\n        r = requests.post(\n            f\"{BASE}/v3/search\",\n            headers=headers,\n            params={\"limit\": page_size, \"count\": \"true\"},\n            json=payload,\n        )\n        r.raise_for_status()\n        page = r.json()\n        if not page:\n            break\n        results.extend(page)\n        if len(page) < page_size:\n            break\n        # keyset pagination: advance past the last hit's sort values\n        payload[\"searchAfter\"] = [page[-1][\"created\"], page[-1][\"id\"]]\n\n    return results\n\n\nif __name__ == \"__main__\":\n    import json\n    token = get_token()\n    events = search_events(token, event_type=\"AUTH\", hours=24)\n    print(f\"{len(events)} events found\")\n    print(json.dumps(events[:3], indent=2))\n```\n\n## Notes\n\n| Topic | Detail |\n|-------|--------|\n| **Event types** | `AUTH`, `ACCESS_REQUEST`, `ACCESS_REQUEST_PHASE`, `CERT`, `IDENTITY`, `ACCOUNT`, `PASSWORD`, `ROLE`, `SOURCE` \u2014 the full list is in the spec under the `EventType` enum |\n| **Pagination** | `limit` caps at 10 000; for larger windows use `searchAfter` with `[created, id]` of the last hit (shown above) |\n| **Response count** | Pass `?count=true` and ISC returns an `X-Total-Count` header |\n| **Rate limit** | 100 req / token / 10 s; add back-off on 429 using `Retry-After` |\n| **Scope needed** | `idn:search:read` on the PAT |\n| **Date math** | The `RANGE` filter also accepts Elasticsearch date-math (`\"now-24h\"`) but ISO-8601 strings are unambiguous |\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:search:read]\nkey_parameters: [indices, query, filters, sort, searchAfter, limit, count]\n```"
+    }
+  ],
+  "raw_response": "ISC exposes audit / activity data through its **Search API** against the `events` index. Here's how to do it.\n\n## 1. Get a bearer token (client credentials)\n\n```python\nimport os, requests\n\nTENANT = os.environ[\"ISC_TENANT\"]          # e.g. \"acme\"\nCLIENT_ID = os.environ[\"ISC_CLIENT_ID\"]\nCLIENT_SECRET = os.environ[\"ISC_CLIENT_SECRET\"]\n\nBASE = f\"https://{TENANT}.api.identitynow.com\"\n\ndef get_token() -> str:\n    r = requests.post(\n        f\"{BASE}/oauth/token\",\n        data={\n            \"grant_type\": \"client_credentials\",\n            \"client_id\": CLIENT_ID,\n            \"client_secret\": CLIENT_SECRET,\n        },\n    )\n    r.raise_for_status()\n    return r.json()[\"access_token\"]\n```\n\n## 2. Query events\n\n`POST /v3/search` with `indices: [\"events\"]`. The `query` field accepts Elasticsearch query-string syntax; the `filters` object supports typed range / terms filters.\n\n```python\nfrom datetime import datetime, timezone, timedelta\n\ndef search_events(\n    token: str,\n    event_type: str,                # e.g. \"AUTH\", \"ACCESS_REQUEST\", \"CERT\"\n    hours: int = 24,\n    page_size: int = 250,           # max 10 000; use searchAfter for large sets\n) -> list[dict]:\n    headers = {\"Authorization\": f\"Bearer {token}\", \"Content-Type\": \"application/json\"}\n    since = (datetime.now(timezone.utc) - timedelta(hours=hours)).strftime(\n        \"%Y-%m-%dT%H:%M:%S.000Z\"\n    )\n\n    payload = {\n        \"indices\": [\"events\"],\n        \"query\": {\n            \"query\": f'type:\"{event_type}\"',\n        },\n        \"filters\": {\n            \"created\": {\n                \"type\": \"RANGE\",\n                \"range\": {\n                    \"lower\": {\"value\": since, \"inclusive\": True},\n                },\n            }\n        },\n        \"sort\": [\"created\"],          # ascending; prefix \"-\" for descending\n        \"searchAfter\": [],            # updated each page for keyset pagination\n    }\n\n    results = []\n    while True:\n        r = requests.post(\n            f\"{BASE}/v3/search\",\n            headers=headers,\n            params={\"limit\": page_size, \"count\": \"true\"},\n            json=payload,\n        )\n        r.raise_for_status()\n        page = r.json()\n        if not page:\n            break\n        results.extend(page)\n        if len(page) < page_size:\n            break\n        # keyset pagination: advance past the last hit's sort values\n        payload[\"searchAfter\"] = [page[-1][\"created\"], page[-1][\"id\"]]\n\n    return results\n\n\nif __name__ == \"__main__\":\n    import json\n    token = get_token()\n    events = search_events(token, event_type=\"AUTH\", hours=24)\n    print(f\"{len(events)} events found\")\n    print(json.dumps(events[:3], indent=2))\n```\n\n## Notes\n\n| Topic | Detail |\n|-------|--------|\n| **Event types** | `AUTH`, `ACCESS_REQUEST`, `ACCESS_REQUEST_PHASE`, `CERT`, `IDENTITY`, `ACCOUNT`, `PASSWORD`, `ROLE`, `SOURCE` \u2014 the full list is in the spec under the `EventType` enum |\n| **Pagination** | `limit` caps at 10 000; for larger windows use `searchAfter` with `[created, id]` of the last hit (shown above) |\n| **Response count** | Pass `?count=true` and ISC returns an `X-Total-Count` header |\n| **Rate limit** | 100 req / token / 10 s; add back-off on 429 using `Retry-After` |\n| **Scope needed** | `idn:search:read` on the PAT |\n| **Date math** | The `RANGE` filter also accepts Elasticsearch date-math (`\"now-24h\"`) but ISO-8601 strings are unambiguous |\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: [idn:search:read]\nkey_parameters: [indices, query, filters, sort, searchAfter, limit, count]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

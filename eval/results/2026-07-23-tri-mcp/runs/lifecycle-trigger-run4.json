@@ -1,0 +1,149 @@
+{
+  "task_id": "lifecycle-trigger",
+  "run_index": 4,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/triggers",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/triggers",
+      "answer_api_version": "beta"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/trigger-subscriptions",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/trigger-subscriptions",
+      "answer_api_version": "beta"
+    }
+  ],
+  "input_tokens": 9,
+  "output_tokens": 1826,
+  "cost_usd": 0.1329002,
+  "duration_ms": 32017,
+  "tool_uses": [
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "sailpoint triggers subscription",
+        "max_results": 5
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "event trigger subscription",
+        "limit": 10
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "createSubscription"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_scopes",
+      "input": {
+        "operation": "createSubscription"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "listTriggers"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Let me check the MCP server and local spec for the event trigger subscription API."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_scopes"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Here's how to subscribe to ISC event triggers via the API.\n\n---\n\n## Two-step flow\n\n### Step 1 \u2014 Find the trigger ID\n\nList available triggers to get the exact `triggerId` string for the lifecycle event you care about:\n\n```bash\ncurl -s https://{tenant}.api.identitynow.com/beta/triggers \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"X-SailPoint-Experimental: true\"\n```\n\nLifecycle-related trigger IDs you'll likely want:\n\n| Event | triggerId |\n|---|---|\n| Access requested | `idn:access-request-submitted` |\n| Pre-approval decision | `idn:access-request-pre-approval` |\n| Post-approval decision | `idn:access-request-post-approval` |\n| Provisioning completed | `idn:provisioning-completed` |\n| Identity attributes changed | `idn:identity-attributes-changed` |\n\n### Step 2 \u2014 Create the subscription\n\n```bash\ncurl -s -X POST https://{tenant}.api.identitynow.com/beta/trigger-subscriptions \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"X-SailPoint-Experimental: true\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"My provisioning listener\",\n    \"triggerId\": \"idn:provisioning-completed\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://your-service.example.com/isc-events\",\n      \"httpAuthenticationType\": \"BASIC_AUTH\",\n      \"basicAuthConfig\": {\n        \"userName\": \"webhook-user\",\n        \"password\": \"webhook-secret\"\n      }\n    },\n    \"enabled\": true,\n    \"filter\": \"$.changes[*].attribute == \\\"access\\\"\",\n    \"responseDeadline\": \"PT1H\"\n  }'\n```\n\n### Key body fields\n\n| Field | Required | Notes |\n|---|---|---|\n| `name` | Yes | Human label for this subscription |\n| `triggerId` | Yes | ID from Step 1 |\n| `type` | Yes | `HTTP` (webhook) or `EVENT_BRIDGE` (AWS EventBridge) |\n| `httpConfig` | If `type=HTTP` | Target URL + auth; supports `NO_AUTH`, `BASIC_AUTH`, `BEARER_TOKEN` |\n| `eventBridgeConfig` | If `type=EVENT_BRIDGE` | AWS account ID + region |\n| `filter` | No | JSONPath expression to filter which events fire the subscription |\n| `enabled` | No | Defaults to `true` |\n| `responseDeadline` | No | ISO 8601 duration; how long ISC waits for your service to acknowledge (REQUEST_RESPONSE triggers only) |\n\n### Auth requirements\n\nYour PAT needs the scope `sp:trigger-service-subscriptions:manage` to create subscriptions (and `sp:trigger-service-subscriptions:read` to list triggers). Both endpoints are `beta` and **require the `X-SailPoint-Experimental: true` header** \u2014 requests without it will be rejected.\n\n> **Note:** These are currently `beta` paths. SailPoint is migrating to per-service versioning (`/<service>/v1/`) but the beta surface remains supported until ~Q2 2028.\n\n---\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /beta/triggers\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes: [sp:trigger-service-subscriptions:read, sp:trigger-service-subscriptions:manage]\nkey_parameters: [name, triggerId, type, httpConfig, eventBridgeConfig, filter, enabled, responseDeadline]\n```"
+    }
+  ],
+  "raw_response": "Here's how to subscribe to ISC event triggers via the API.\n\n---\n\n## Two-step flow\n\n### Step 1 \u2014 Find the trigger ID\n\nList available triggers to get the exact `triggerId` string for the lifecycle event you care about:\n\n```bash\ncurl -s https://{tenant}.api.identitynow.com/beta/triggers \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"X-SailPoint-Experimental: true\"\n```\n\nLifecycle-related trigger IDs you'll likely want:\n\n| Event | triggerId |\n|---|---|\n| Access requested | `idn:access-request-submitted` |\n| Pre-approval decision | `idn:access-request-pre-approval` |\n| Post-approval decision | `idn:access-request-post-approval` |\n| Provisioning completed | `idn:provisioning-completed` |\n| Identity attributes changed | `idn:identity-attributes-changed` |\n\n### Step 2 \u2014 Create the subscription\n\n```bash\ncurl -s -X POST https://{tenant}.api.identitynow.com/beta/trigger-subscriptions \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"X-SailPoint-Experimental: true\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"My provisioning listener\",\n    \"triggerId\": \"idn:provisioning-completed\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://your-service.example.com/isc-events\",\n      \"httpAuthenticationType\": \"BASIC_AUTH\",\n      \"basicAuthConfig\": {\n        \"userName\": \"webhook-user\",\n        \"password\": \"webhook-secret\"\n      }\n    },\n    \"enabled\": true,\n    \"filter\": \"$.changes[*].attribute == \\\"access\\\"\",\n    \"responseDeadline\": \"PT1H\"\n  }'\n```\n\n### Key body fields\n\n| Field | Required | Notes |\n|---|---|---|\n| `name` | Yes | Human label for this subscription |\n| `triggerId` | Yes | ID from Step 1 |\n| `type` | Yes | `HTTP` (webhook) or `EVENT_BRIDGE` (AWS EventBridge) |\n| `httpConfig` | If `type=HTTP` | Target URL + auth; supports `NO_AUTH`, `BASIC_AUTH`, `BEARER_TOKEN` |\n| `eventBridgeConfig` | If `type=EVENT_BRIDGE` | AWS account ID + region |\n| `filter` | No | JSONPath expression to filter which events fire the subscription |\n| `enabled` | No | Defaults to `true` |\n| `responseDeadline` | No | ISO 8601 duration; how long ISC waits for your service to acknowledge (REQUEST_RESPONSE triggers only) |\n\n### Auth requirements\n\nYour PAT needs the scope `sp:trigger-service-subscriptions:manage` to create subscriptions (and `sp:trigger-service-subscriptions:read` to list triggers). Both endpoints are `beta` and **require the `X-SailPoint-Experimental: true` header** \u2014 requests without it will be rejected.\n\n> **Note:** These are currently `beta` paths. SailPoint is migrating to per-service versioning (`/<service>/v1/`) but the beta surface remains supported until ~Q2 2028.\n\n---\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /beta/triggers\n    api_version: beta\n  - method: POST\n    path: /beta/trigger-subscriptions\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes: [sp:trigger-service-subscriptions:read, sp:trigger-service-subscriptions:manage]\nkey_parameters: [name, triggerId, type, httpConfig, eventBridgeConfig, filter, enabled, responseDeadline]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "only sailpoint tools (4 call(s))",
+    "attempts": 1
+  }
+}

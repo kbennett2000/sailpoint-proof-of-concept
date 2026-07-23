@@ -7,15 +7,25 @@ floor, task prompt only) and `public-docs` (SailPoint's own docs injected as con
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from pathlib import Path
 
 from .docs_fetch import ROLE_PRIORITY, cache_path_for, load_manifest
+from .model import CliPolicy, deny_all_policy
 from .prompt import build_prompt
 
 _CHARS_PER_TOKEN = 4  # keep in step with scorer/specsize token estimates
 
+# The MCP server's tool namespace (server named "sailpoint" in .mcp.json) and the discovery
+# meta-tool Claude Code uses to surface deferred MCP tools. Both are legitimate "using the context
+# layer"; everything else is a discipline violation in the mcp condition.
+MCP_TOOL_PREFIX = "mcp__sailpoint__"
+MCP_DISCOVERY_TOOL = "ToolSearch"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+MCP_CONFIG_PATH = str(REPO_ROOT / ".mcp.json")
+
 
 class Condition(ABC):
-    """Builds the messages sent to the model for a given task."""
+    """Builds the messages sent to the model for a given task, and its CLI tool policy."""
 
     name: str
 
@@ -27,6 +37,18 @@ class Condition(ABC):
     def system_prompt(self, task: dict) -> str | None:
         """Optional system prompt. None for conditions that need none."""
         return None
+
+    def cli_policy(self) -> CliPolicy:
+        """The Claude Code CLI tool policy for this condition (ADR-0008). Default: no tools."""
+        return deny_all_policy()
+
+    def check_tools(self, tool_uses: list[dict]) -> tuple[bool, str]:
+        """Assert per-run tool discipline from the transcript. Default: zero tools allowed."""
+        names = [t.get("name") for t in tool_uses]
+        offenders = [n for n in names if n]
+        if offenders:
+            return False, f"used tools in a tool-free condition: {sorted(set(offenders))}"
+        return True, "no tools used (as required)"
 
 
 class NoContextCondition(Condition):
@@ -108,6 +130,52 @@ class PublicDocsCondition(Condition):
         return [{"role": "user", "content": content}]
 
 
+class McpCondition(Condition):
+    """The fix: the model gets the task prompt (same as no-context) plus the SailPoint MCP server's
+    four tools — and nothing else (ADR-0007, ADR-0008).
+
+    Deliberately no injected docs and no "use the tools" nudge: the tools are advertised by the CLI
+    exactly as they are for a developer who has the server installed, and the model decides whether
+    to consult them. If it under-uses them, that is a first-class finding, not something we engineer
+    away. The tool policy allows only `mcp__sailpoint__*` (+ the ToolSearch discovery meta-tool);
+    everything else is denied and asserted against per run.
+    """
+
+    name = "mcp"
+
+    def __init__(self, mcp_config: str | None = None):
+        self._mcp_config = mcp_config or MCP_CONFIG_PATH
+
+    def build_messages(self, task: dict) -> list[dict]:
+        return [{"role": "user", "content": build_prompt(task["prompt"])}]
+
+    def cli_policy(self) -> CliPolicy:
+        # Deny every built-in tool EXCEPT ToolSearch (needed to discover the deferred MCP tools);
+        # allow the sailpoint MCP tools; strict-mcp so no other MCP server can leak in; bypass the
+        # first-use trust prompt that would otherwise silently drop the server in headless mode.
+        from .model import CLI_BUILTIN_TOOLS
+        disallowed = [t for t in CLI_BUILTIN_TOOLS if t != MCP_DISCOVERY_TOOL]
+        return CliPolicy(
+            disallowed_tools=disallowed,
+            allowed_tools=[f"{MCP_TOOL_PREFIX}*", MCP_DISCOVERY_TOOL],
+            mcp_config=self._mcp_config,
+            strict_mcp=True,
+            permission_mode="bypassPermissions",
+        )
+
+    def check_tools(self, tool_uses: list[dict]) -> tuple[bool, str]:
+        names = [t.get("name") for t in tool_uses if t.get("name")]
+        bad = [n for n in names if not (n.startswith(MCP_TOOL_PREFIX) or n == MCP_DISCOVERY_TOOL)]
+        if bad:
+            return False, f"used non-sailpoint tools: {sorted(set(bad))}"
+        sailpoint_calls = [n for n in names if n.startswith(MCP_TOOL_PREFIX)]
+        # zero sailpoint calls is allowed (the model chose not to consult the server — a finding),
+        # but note it so the report can surface how often that happened.
+        note = (f"only sailpoint tools ({len(sailpoint_calls)} call(s))"
+                if sailpoint_calls else "no sailpoint tools used (model answered from memory)")
+        return True, note
+
+
 _REGISTRY: dict[str, Condition] = {}
 
 
@@ -128,3 +196,4 @@ def available_conditions() -> list[str]:
 
 register(NoContextCondition())
 register(PublicDocsCondition())
+register(McpCondition())

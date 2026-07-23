@@ -89,8 +89,19 @@ message, or code comment. Before every push, verify with
   pass incl. a ground-truth consistency check for all 11 tasks (which surfaced 3 spec-vs-ground-truth
   findings — a transform path error + params the eval marks required that the spec marks optional) and an
   independence guard. Design in ADR-0007.
-- Next: the `mcp` eval condition + the tri-condition run (`no-context` vs `public-docs` vs `mcp`) — the
-  "after" number. **Requires `ANTHROPIC_API_KEY`** (result-grade runs use the Anthropic API at temp 0,
-  no CLI fallback).
+- Cycle 6 (tri-condition run — the headline): complete. The `mcp` eval condition plus the full
+  `no-context` vs `public-docs` vs `mcp` run — one model (`claude-sonnet-4-6`), one transport, one
+  config, N=5, 11 tasks = 165 runs. **All conditions run through the Claude Code CLI on the
+  subscription** — the cycle-5 `ANTHROPIC_API_KEY` requirement is retired (a temp-0 API run stays an
+  optional "round two"); ADR-0008. Tool policy is locked **per condition** and **proven per run from the
+  stream-json transcript** (no tools in no-context/public-docs; only `mcp__sailpoint__*` in mcp): a
+  violating run is discarded, logged, and re-run — 165/165 asserted, 0 violations. Runner is resumable
+  per `(task, condition, run_index)`. **Headline: no-context 72%, public-docs 67%, mcp 91%** (scopes
+  26%→10%→88%; docs made scopes and version *worse* than cold). Answer-key transform-path correction
+  applied and cycle-4 archives re-scored from spec (delta zero, disclosed — not silently rewritten).
+  Report `eval/results/comparison-tri-2026-07-23.md`; project `.mcp.json` registers the server as
+  `sailpoint`.
+- Next: the auth golden path (`golden-paths/`) — clone-and-run quickstart; **requires a live ISC tenant
+  to validate** (none available yet).
 
 Update this section at the end of every cycle.

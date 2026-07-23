@@ -1,0 +1,83 @@
+{
+  "task_id": "source-aggregation",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 0.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/sources",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/sources",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/sources",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/sources/{}/load-accounts",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/sources/{}/load-accounts",
+      "answer_api_version": "beta"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/account-aggregations/{}/status",
+      "gt_api_version": "beta",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1907,
+  "cost_usd": 0.1625241,
+  "duration_ms": 32088,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Here's the full sequence of API calls to create a source and trigger an account aggregation.\n\n---\n\n## Step 1 \u2014 Authenticate (Client Credentials)\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials&client_id={clientId}&client_secret={clientSecret}\"\n```\n\nResponse gives you a JWT `access_token`. Use it as a `Bearer` token on every call that follows.\n\n---\n\n## Step 2 \u2014 Create the Source\n\nMinimum required fields: name, description, owner, and connector type.\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/sources\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"My LDAP Source\",\n    \"description\": \"Corporate LDAP directory\",\n    \"owner\": {\n      \"type\": \"IDENTITY\",\n      \"id\": \"{ownerIdentityId}\",\n      \"name\": \"{ownerName}\"\n    },\n    \"connectorClass\": \"sailpoint.connector.LDAPConnector\",\n    \"connectorName\": \"Active Directory\",\n    \"connectionType\": \"file\"\n  }'\n```\n\nThe response body includes the new source's `id` \u2014 save it for the next call.\n\n---\n\n## Step 3 \u2014 Trigger Account Aggregation\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/beta/sources/{sourceId}/load-accounts\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"disableOptimization\": false\n  }'\n```\n\n`disableOptimization: true` forces a full aggregation (every account re-imported regardless of change detection). Omit or set `false` to let ISC use delta/change detection where the connector supports it.\n\nThe response returns a task object with a `status` and `id` you can poll to track completion.\n\n---\n\n## Step 4 (optional) \u2014 Poll Aggregation Task Status\n\n```bash\ncurl -X GET \"https://{tenant}.api.identitynow.com/beta/task-status/{taskId}\" \\\n  -H \"Authorization: Bearer {access_token}\"\n```\n\n`COMPLETE` means ISC has finished pulling accounts. Check `completionStatus` for `SUCCESS` vs `ERROR`.\n\n---\n\n## Key things to know\n\n- The `owner` field on the source must reference a valid identity `id` from your tenant.\n- `connectorClass` / `connectorName` values are connector-specific \u2014 use the connector's documented class string. For a flat-file/CSV source you'd instead specify `connectionType: \"file\"` and upload the CSV separately.\n- Aggregation is asynchronous. The `load-accounts` call returns immediately; the actual import runs as a background task.\n- 429 responses include a `Retry-After` header \u2014 ISC rate-limits to 100 requests per access token per 10 seconds.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: POST\n    path: /beta/sources/{sourceId}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /beta/task-status/{taskId}\n    api_version: beta\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: []\nkey_parameters: [grant_type, client_id, client_secret, name, description, owner, connectorClass, connectorName, connectionType, disableOptimization]\n```"
+    }
+  ],
+  "raw_response": "Here's the full sequence of API calls to create a source and trigger an account aggregation.\n\n---\n\n## Step 1 \u2014 Authenticate (Client Credentials)\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=client_credentials&client_id={clientId}&client_secret={clientSecret}\"\n```\n\nResponse gives you a JWT `access_token`. Use it as a `Bearer` token on every call that follows.\n\n---\n\n## Step 2 \u2014 Create the Source\n\nMinimum required fields: name, description, owner, and connector type.\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/sources\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"My LDAP Source\",\n    \"description\": \"Corporate LDAP directory\",\n    \"owner\": {\n      \"type\": \"IDENTITY\",\n      \"id\": \"{ownerIdentityId}\",\n      \"name\": \"{ownerName}\"\n    },\n    \"connectorClass\": \"sailpoint.connector.LDAPConnector\",\n    \"connectorName\": \"Active Directory\",\n    \"connectionType\": \"file\"\n  }'\n```\n\nThe response body includes the new source's `id` \u2014 save it for the next call.\n\n---\n\n## Step 3 \u2014 Trigger Account Aggregation\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/beta/sources/{sourceId}/load-accounts\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"disableOptimization\": false\n  }'\n```\n\n`disableOptimization: true` forces a full aggregation (every account re-imported regardless of change detection). Omit or set `false` to let ISC use delta/change detection where the connector supports it.\n\nThe response returns a task object with a `status` and `id` you can poll to track completion.\n\n---\n\n## Step 4 (optional) \u2014 Poll Aggregation Task Status\n\n```bash\ncurl -X GET \"https://{tenant}.api.identitynow.com/beta/task-status/{taskId}\" \\\n  -H \"Authorization: Bearer {access_token}\"\n```\n\n`COMPLETE` means ISC has finished pulling accounts. Check `completionStatus` for `SUCCESS` vs `ERROR`.\n\n---\n\n## Key things to know\n\n- The `owner` field on the source must reference a valid identity `id` from your tenant.\n- `connectorClass` / `connectorName` values are connector-specific \u2014 use the connector's documented class string. For a flat-file/CSV source you'd instead specify `connectionType: \"file\"` and upload the CSV separately.\n- Aggregation is asynchronous. The `load-accounts` call returns immediately; the actual import runs as a background task.\n- 429 responses include a `Retry-After` header \u2014 ISC rate-limits to 100 requests per access token per 10 seconds.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: POST\n    path: /beta/sources/{sourceId}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /beta/task-status/{taskId}\n    api_version: beta\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes: []\nkey_parameters: [grant_type, client_id, client_secret, name, description, owner, connectorClass, connectorName, connectionType, disableOptimization]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

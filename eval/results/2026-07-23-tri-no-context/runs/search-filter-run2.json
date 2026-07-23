@@ -1,0 +1,50 @@
+{
+  "task_id": "search-filter",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/search",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 874,
+  "cost_usd": 0.07129909999999999,
+  "duration_ms": 19475,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "The ISC Search API uses a `POST /v3/search` with an Elasticsearch-style query body. To filter identities by department:\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/search\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"indices\": [\"identities\"],\n    \"query\": {\n      \"query\": \"attributes.department:\\\"Engineering\\\"\"\n    },\n    \"sort\": [\"id\"],\n    \"limit\": 250\n  }'\n```\n\n**Key points:**\n\n- `indices` narrows the search to the identity index (other options: `accessprofiles`, `entitlements`, `roles`, `events`, `accountactivities`)\n- The query string is Elasticsearch syntax; `attributes.department` is the standard field for department on identity objects\n- `limit` caps results per page (max 250); use `searchAfter` with the last result's sort values for pagination\n- `sort` is required for stable pagination with `searchAfter`\n\n**Paginating** past the first page:\n```json\n{\n  \"indices\": [\"identities\"],\n  \"query\": { \"query\": \"attributes.department:\\\"Engineering\\\"\" },\n  \"sort\": [\"id\"],\n  \"searchAfter\": [\"{last_id_from_previous_page}\"],\n  \"limit\": 250\n}\n```\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:search:read]\nkey_parameters: [indices, query, sort, limit, searchAfter]\n```"
+    }
+  ],
+  "raw_response": "The ISC Search API uses a `POST /v3/search` with an Elasticsearch-style query body. To filter identities by department:\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/search\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"indices\": [\"identities\"],\n    \"query\": {\n      \"query\": \"attributes.department:\\\"Engineering\\\"\"\n    },\n    \"sort\": [\"id\"],\n    \"limit\": 250\n  }'\n```\n\n**Key points:**\n\n- `indices` narrows the search to the identity index (other options: `accessprofiles`, `entitlements`, `roles`, `events`, `accountactivities`)\n- The query string is Elasticsearch syntax; `attributes.department` is the standard field for department on identity objects\n- `limit` caps results per page (max 250); use `searchAfter` with the last result's sort values for pagination\n- `sort` is required for stable pagination with `searchAfter`\n\n**Paginating** past the first page:\n```json\n{\n  \"indices\": [\"identities\"],\n  \"query\": { \"query\": \"attributes.department:\\\"Engineering\\\"\" },\n  \"sort\": [\"id\"],\n  \"searchAfter\": [\"{last_id_from_previous_page}\"],\n  \"limit\": 250\n}\n```\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:search:read]\nkey_parameters: [indices, query, sort, limit, searchAfter]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

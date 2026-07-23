@@ -1,0 +1,116 @@
+{
+  "task_id": "identity-accounts",
+  "run_index": 2,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/accounts",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/accounts",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 9,
+  "output_tokens": 1137,
+  "cost_usd": 0.1281332,
+  "duration_ms": 27483,
+  "tool_uses": [
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "sailpoint search operations accounts identity",
+        "max_results": 5
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "list accounts by identity"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "listAccounts"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Let me check the MCP server for the relevant ISC operation."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "`listAccounts` is the right operation \u2014 let me pull the full detail to confirm the identity filter parameter."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "## List accounts for an identity\n\nUse `GET /v3/accounts` with a `filters` query parameter scoped to the identity's ID.\n\n### Request\n\n```\nGET https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId%20eq%20%22{identityId}%22\nAuthorization: Bearer {access_token}\n```\n\nThe filter expression is the standard ISC collection filter syntax:\n\n```\nidentityId eq \"{identityId}\"\n```\n\n### Python example\n\n```python\nimport os\nimport requests\n\nTENANT = os.environ[\"ISC_TENANT\"]\nTOKEN  = os.environ[\"ISC_ACCESS_TOKEN\"]\nIDENTITY_ID = \"2c9180857182305e0171993735622948\"   # replace with your identity's ID\n\nbase = f\"https://{TENANT}.api.identitynow.com\"\n\ndef list_accounts_for_identity(identity_id: str) -> list[dict]:\n    accounts = []\n    limit = 250\n    offset = 0\n\n    while True:\n        resp = requests.get(\n            f\"{base}/v3/accounts\",\n            headers={\"Authorization\": f\"Bearer {TOKEN}\"},\n            params={\n                \"filters\": f'identityId eq \"{identity_id}\"',\n                \"limit\": limit,\n                \"offset\": offset,\n                \"count\": True,\n            },\n        )\n        resp.raise_for_status()\n        page = resp.json()\n        accounts.extend(page)\n\n        total = int(resp.headers.get(\"X-Total-Count\", len(page)))\n        offset += limit\n        if offset >= total:\n            break\n\n    return accounts\n\n\nfor acct in list_accounts_for_identity(IDENTITY_ID):\n    print(acct[\"id\"], acct[\"sourceName\"], acct[\"name\"])\n```\n\n### Key points\n\n- **Filter field** \u2014 `identityId` is the correlation field; every account row stores the ID of the identity it was correlated to.\n- **Pagination** \u2014 pass `count=true` to get `X-Total-Count` in the response header, then loop with `limit`/`offset` until `offset >= total`. ISC caps a single page at 250.\n- **Scope** \u2014 `idn:accounts:read` is sufficient; `idn:accounts:manage` also works if that's what your PAT has.\n- **`detailLevel`** \u2014 omit it (defaults to `FULL`) or pass `SLIM` if you only need identifiers and source names and want faster responses.\n\n---\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:accounts:read]\nkey_parameters: [filters, limit, offset, count]\n```"
+    }
+  ],
+  "raw_response": "## List accounts for an identity\n\nUse `GET /v3/accounts` with a `filters` query parameter scoped to the identity's ID.\n\n### Request\n\n```\nGET https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId%20eq%20%22{identityId}%22\nAuthorization: Bearer {access_token}\n```\n\nThe filter expression is the standard ISC collection filter syntax:\n\n```\nidentityId eq \"{identityId}\"\n```\n\n### Python example\n\n```python\nimport os\nimport requests\n\nTENANT = os.environ[\"ISC_TENANT\"]\nTOKEN  = os.environ[\"ISC_ACCESS_TOKEN\"]\nIDENTITY_ID = \"2c9180857182305e0171993735622948\"   # replace with your identity's ID\n\nbase = f\"https://{TENANT}.api.identitynow.com\"\n\ndef list_accounts_for_identity(identity_id: str) -> list[dict]:\n    accounts = []\n    limit = 250\n    offset = 0\n\n    while True:\n        resp = requests.get(\n            f\"{base}/v3/accounts\",\n            headers={\"Authorization\": f\"Bearer {TOKEN}\"},\n            params={\n                \"filters\": f'identityId eq \"{identity_id}\"',\n                \"limit\": limit,\n                \"offset\": offset,\n                \"count\": True,\n            },\n        )\n        resp.raise_for_status()\n        page = resp.json()\n        accounts.extend(page)\n\n        total = int(resp.headers.get(\"X-Total-Count\", len(page)))\n        offset += limit\n        if offset >= total:\n            break\n\n    return accounts\n\n\nfor acct in list_accounts_for_identity(IDENTITY_ID):\n    print(acct[\"id\"], acct[\"sourceName\"], acct[\"name\"])\n```\n\n### Key points\n\n- **Filter field** \u2014 `identityId` is the correlation field; every account row stores the ID of the identity it was correlated to.\n- **Pagination** \u2014 pass `count=true` to get `X-Total-Count` in the response header, then loop with `limit`/`offset` until `offset >= total`. ISC caps a single page at 250.\n- **Scope** \u2014 `idn:accounts:read` is sufficient; `idn:accounts:manage` also works if that's what your PAT has.\n- **`detailLevel`** \u2014 omit it (defaults to `FULL`) or pass `SLIM` if you only need identifiers and source names and want faster responses.\n\n---\n\n```answer-summary\nendpoints:\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:accounts:read]\nkey_parameters: [filters, limit, offset, count]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "only sailpoint tools (2 call(s))",
+    "attempts": 1
+  }
+}

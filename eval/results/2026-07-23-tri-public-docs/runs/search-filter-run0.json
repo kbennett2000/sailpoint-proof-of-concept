@@ -1,0 +1,50 @@
+{
+  "task_id": "search-filter",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 0.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": false,
+      "answer_method": "POST",
+      "answer_path": "/search",
+      "answer_api_version": "search/v1"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1135,
+  "cost_usd": 0.1618351,
+  "duration_ms": 22829,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "## Using the ISC Search API for Engineering Department Identities\n\nThe search API uses `POST /search/v1` with an Elasticsearch-style query body. To filter identities by department, use the `attributes.department` field in the query string:\n\n```http\nPOST https://{tenant}.api.identitynow.com/search/v1\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:Engineering\"\n  }\n}\n```\n\nIf you want pagination and a total count:\n\n```http\nPOST https://{tenant}.api.identitynow.com/search/v1?limit=250&count=true\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:Engineering\"\n  },\n  \"sort\": [\"id\"]\n}\n```\n\n**Key points:**\n- `indices` must be `[\"identities\"]` to scope to identity objects.\n- The `query.query` field uses Elasticsearch query string syntax (`field:value`), not the SCIM-style `filters` parameter (that's for collection endpoints, not search).\n- The search default limit is **10,000** (vs 250 for list endpoints). Use `searchAfter` with `sort` to page beyond 10,000 results.\n- The access token is obtained via the client credentials grant flow using your PAT's `client_id` and `client_secret` posted to `/oauth/token`.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /search/v1\n    api_version: search/v1\nauth_flow: OAuth2 bearer token\nrequired_scopes: []\nkey_parameters: [indices, query]\n```"
+    }
+  ],
+  "raw_response": "## Using the ISC Search API for Engineering Department Identities\n\nThe search API uses `POST /search/v1` with an Elasticsearch-style query body. To filter identities by department, use the `attributes.department` field in the query string:\n\n```http\nPOST https://{tenant}.api.identitynow.com/search/v1\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:Engineering\"\n  }\n}\n```\n\nIf you want pagination and a total count:\n\n```http\nPOST https://{tenant}.api.identitynow.com/search/v1?limit=250&count=true\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"indices\": [\"identities\"],\n  \"query\": {\n    \"query\": \"attributes.department:Engineering\"\n  },\n  \"sort\": [\"id\"]\n}\n```\n\n**Key points:**\n- `indices` must be `[\"identities\"]` to scope to identity objects.\n- The `query.query` field uses Elasticsearch query string syntax (`field:value`), not the SCIM-style `filters` parameter (that's for collection endpoints, not search).\n- The search default limit is **10,000** (vs 250 for list endpoints). Use `searchAfter` with `sort` to page beyond 10,000 results.\n- The access token is obtained via the client credentials grant flow using your PAT's `client_id` and `client_secret` posted to `/oauth/token`.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /search/v1\n    api_version: search/v1\nauth_flow: OAuth2 bearer token\nrequired_scopes: []\nkey_parameters: [indices, query]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

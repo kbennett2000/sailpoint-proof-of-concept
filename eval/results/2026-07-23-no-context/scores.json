@@ -169,6 +169,7 @@
     ],
     "n": 3,
     "provider": "cli",
+    "rebuild_note": "Answer key corrected in cycle 6: the transform task's identity-preview path was fixed from /beta/identity-profiles/{identity-profile-id}/identity-preview to the spec-correct /beta/identity-profiles/identity-preview (the consistency test surfaced the error; see ADR-0007/ADR-0008). These archived cycle-4 runs were re-scored from their committed raw responses against the corrected key. Delta: none \u2014 no model matched that endpoint under either path, so every score is identical. Re-scored for integrity, disclosed rather than silently rewritten.",
     "rebuilt_from_runs": true,
     "sampling": "cli default (temperature not configurable via CLI)",
     "spec_sha": "545c4ade45715883f345d4f1021d3f28ada9ba64",
@@ -1473,7 +1474,7 @@
           "answer_path": null,
           "gt_api_version": "beta",
           "gt_method": "POST",
-          "gt_path": "/identity-profiles/{}/identity-preview",
+          "gt_path": "/identity-profiles/identity-preview",
           "matched": false,
           "method_ok": false,
           "version_ok": false
@@ -1527,7 +1528,7 @@
           "answer_path": null,
           "gt_api_version": "beta",
           "gt_method": "POST",
-          "gt_path": "/identity-profiles/{}/identity-preview",
+          "gt_path": "/identity-profiles/identity-preview",
           "matched": false,
           "method_ok": false,
           "version_ok": false
@@ -1581,7 +1582,7 @@
           "answer_path": null,
           "gt_api_version": "beta",
           "gt_method": "POST",
-          "gt_path": "/identity-profiles/{}/identity-preview",
+          "gt_path": "/identity-profiles/identity-preview",
           "matched": false,
           "method_ok": false,
           "version_ok": false

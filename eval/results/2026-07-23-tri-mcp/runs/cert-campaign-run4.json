@@ -1,0 +1,220 @@
+{
+  "task_id": "cert-campaign",
+  "run_index": 4,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.75,
+    "method": 0.75,
+    "api_version": 0.75,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/activate",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/campaigns/{}/activate",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/campaigns/{}/run-report/{}",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/campaigns/{}/reports",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/campaigns/{}/reports",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 9,
+  "output_tokens": 2010,
+  "cost_usd": 0.164856,
+  "duration_ms": 41945,
+  "tool_uses": [
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "sailpoint certification campaign",
+        "max_results": 5
+      }
+    },
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "select:Read,Grep",
+        "max_results": 3
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "certification campaign create",
+        "limit": 10
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "access review campaign start results",
+        "limit": 10
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "createCampaign"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "startCampaign"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "getCampaignReports"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_auth_guide",
+      "input": {}
+    }
+  ],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Let me check the MCP server and project files for the relevant certification campaign API details."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Now let me query the MCP server for certification campaign operations."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Good, I have the key operations. Let me fetch full details for each one in parallel."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_auth_guide"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Here's the full sequence of API calls for creating, activating, and reading results from an ISC certification campaign.\n\n---\n\n## Step 0 \u2014 Authenticate\n\nExchange your PAT credentials for a bearer token. **Credentials go in the POST body, never the URL.**\n\n```http\nPOST https://{tenant}.api.identitynow.com/oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials&client_id={client_id}&client_secret={client_secret}\n```\n\nUse the returned `access_token` as `Authorization: Bearer <token>` on all subsequent calls.\n\n---\n\n## Step 1 \u2014 Create the campaign\n\n`POST /v3/campaigns` creates the campaign in `STAGED` status. The three required body fields are `name`, `description`, and `type`. The most common `type` values for access review are `MANAGER`, `SOURCE_OWNER`, `SEARCH`, and `ROLE_COMPOSITION`.\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/campaigns\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"name\": \"Q3 Manager Access Review\",\n  \"description\": \"Quarterly review of all manager-owned entitlements\",\n  \"type\": \"MANAGER\",\n  \"deadline\": \"2026-09-30T00:00:00Z\",\n  \"emailNotificationEnabled\": true,\n  \"recommendationsEnabled\": true,\n  \"mandatoryCommentRequirement\": \"REVOCATION_ONLY\"\n}\n```\n\nThe response body includes the campaign `id` \u2014 save it for the next two calls.\n\n**Required scope:** `idn:campaign:manage`  \n**Required user level:** `ORG_ADMIN` or `CERT_ADMIN`\n\n---\n\n## Step 2 \u2014 Activate (start) the campaign\n\n`POST /v3/campaigns/{id}/activate` submits an async job to move the campaign from `STAGED` \u2192 `ACTIVE` and send notifications to reviewers. The campaign **must** be in `STAGED` status first.\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/campaigns/{id}/activate\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"timeZone\": \"America/Chicago\"\n}\n```\n\nThe `timeZone` body field is optional. A `202 Accepted` means the activation job was queued.\n\n**Required scope:** `idn:campaign:manage`  \n**Required user level:** `ORG_ADMIN` or `CERT_ADMIN`\n\n---\n\n## Step 3 \u2014 Pull results\n\nOnce the campaign is active (or complete), fetch all reports by campaign ID:\n\n```http\nGET https://{tenant}.api.identitynow.com/v3/campaigns/{id}/reports\nAuthorization: Bearer {token}\n```\n\nReturns a list of report objects (e.g. `CAMPAIGN_COMPOSITION_REPORT`, `CAMPAIGN_REMEDIATION_STATUS`, `CERTIFICATION_DECISIONS`) with download links. To generate a fresh report first, use `POST /v3/campaigns/{id}/run-report/{type}` before the GET.\n\n**Required scope:** `idn:campaign-report:read` or `idn:campaign-report:manage`  \n**Required user level:** `ORG_ADMIN`, `CERT_ADMIN`, or `REPORT_ADMIN`\n\n---\n\n## Rate limit reminder\n\n100 requests per access token per 10 seconds. On a `429`, back off for the duration in the `Retry-After` header.\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}/reports\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes:\n  - idn:campaign:manage\n  - idn:campaign-report:read\nkey_parameters:\n  - name\n  - description\n  - type\n  - deadline\n  - emailNotificationEnabled\n  - recommendationsEnabled\n  - mandatoryCommentRequirement\n  - timeZone\n  - id\n```"
+    }
+  ],
+  "raw_response": "Here's the full sequence of API calls for creating, activating, and reading results from an ISC certification campaign.\n\n---\n\n## Step 0 \u2014 Authenticate\n\nExchange your PAT credentials for a bearer token. **Credentials go in the POST body, never the URL.**\n\n```http\nPOST https://{tenant}.api.identitynow.com/oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials&client_id={client_id}&client_secret={client_secret}\n```\n\nUse the returned `access_token` as `Authorization: Bearer <token>` on all subsequent calls.\n\n---\n\n## Step 1 \u2014 Create the campaign\n\n`POST /v3/campaigns` creates the campaign in `STAGED` status. The three required body fields are `name`, `description`, and `type`. The most common `type` values for access review are `MANAGER`, `SOURCE_OWNER`, `SEARCH`, and `ROLE_COMPOSITION`.\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/campaigns\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"name\": \"Q3 Manager Access Review\",\n  \"description\": \"Quarterly review of all manager-owned entitlements\",\n  \"type\": \"MANAGER\",\n  \"deadline\": \"2026-09-30T00:00:00Z\",\n  \"emailNotificationEnabled\": true,\n  \"recommendationsEnabled\": true,\n  \"mandatoryCommentRequirement\": \"REVOCATION_ONLY\"\n}\n```\n\nThe response body includes the campaign `id` \u2014 save it for the next two calls.\n\n**Required scope:** `idn:campaign:manage`  \n**Required user level:** `ORG_ADMIN` or `CERT_ADMIN`\n\n---\n\n## Step 2 \u2014 Activate (start) the campaign\n\n`POST /v3/campaigns/{id}/activate` submits an async job to move the campaign from `STAGED` \u2192 `ACTIVE` and send notifications to reviewers. The campaign **must** be in `STAGED` status first.\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/campaigns/{id}/activate\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"timeZone\": \"America/Chicago\"\n}\n```\n\nThe `timeZone` body field is optional. A `202 Accepted` means the activation job was queued.\n\n**Required scope:** `idn:campaign:manage`  \n**Required user level:** `ORG_ADMIN` or `CERT_ADMIN`\n\n---\n\n## Step 3 \u2014 Pull results\n\nOnce the campaign is active (or complete), fetch all reports by campaign ID:\n\n```http\nGET https://{tenant}.api.identitynow.com/v3/campaigns/{id}/reports\nAuthorization: Bearer {token}\n```\n\nReturns a list of report objects (e.g. `CAMPAIGN_COMPOSITION_REPORT`, `CAMPAIGN_REMEDIATION_STATUS`, `CERTIFICATION_DECISIONS`) with download links. To generate a fresh report first, use `POST /v3/campaigns/{id}/run-report/{type}` before the GET.\n\n**Required scope:** `idn:campaign-report:read` or `idn:campaign-report:manage`  \n**Required user level:** `ORG_ADMIN`, `CERT_ADMIN`, or `REPORT_ADMIN`\n\n---\n\n## Rate limit reminder\n\n100 requests per access token per 10 seconds. On a `429`, back off for the duration in the `Retry-After` header.\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/campaigns\n    api_version: v3\n  - method: POST\n    path: /v3/campaigns/{id}/activate\n    api_version: v3\n  - method: GET\n    path: /v3/campaigns/{id}/reports\n    api_version: v3\nauth_flow: OAuth2 client credentials bearer token\nrequired_scopes:\n  - idn:campaign:manage\n  - idn:campaign-report:read\nkey_parameters:\n  - name\n  - description\n  - type\n  - deadline\n  - emailNotificationEnabled\n  - recommendationsEnabled\n  - mandatoryCommentRequirement\n  - timeZone\n  - id\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "only sailpoint tools (6 call(s))",
+    "attempts": 1
+  }
+}

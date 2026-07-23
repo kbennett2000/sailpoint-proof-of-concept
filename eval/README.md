@@ -63,26 +63,30 @@ against each task, extracts a structured `answer-summary` block from the respons
 deterministically against ground truth — **no LLM judges another LLM**, so a skeptic can hand-audit
 every score from the archived raw response.
 
-**Transport (ADR-0006).** The model under test is driven either through the **Claude subscription
-via the Claude Code CLI** (`--provider cli`, the default — no API key or SDK needed) or the
-**Anthropic API** (`--provider api`, needs `ANTHROPIC_API_KEY`). Tools are disallowed on the CLI
-path so a completion cannot retrieve external context (which would contaminate `no-context`). The
-CLI exposes no temperature control, so those runs use default sampling (recorded in metadata);
-N=3 still captures variance.
+**Transport (ADR-0006, ADR-0008).** All result-grade runs are driven through the **Claude
+subscription via the Claude Code CLI** (`--provider cli`, the default — no API key or SDK needed);
+the **Anthropic API** path (`--provider api`, temp 0) remains an optional round two. Tool
+permissions are set **per condition** (ADR-0008): no-context/public-docs disallow every tool;
+`mcp` allows only the SailPoint MCP server's tools. Each run is captured as a stream-json transcript
+and **asserted for tool discipline** (zero tools, or only `mcp__sailpoint__*`); a violating run is
+discarded and re-run. The CLI exposes no temperature control, so runs use default sampling
+(recorded); **N=5** captures variance. Runs are **resumable** — an archived, discipline-passing run
+is reused on restart.
 
 ```bash
 python -m eval.harness ping                              # confirm the subscription transport works
-python -m eval.harness run --condition no-context        # N=3, all 11 tasks (default --provider cli)
+python -m eval.harness run --condition no-context --n 5  # all 11 tasks (default --provider cli, resumable)
 python -m eval.harness fetch-docs                         # cache the public-docs snapshot (network)
-python -m eval.harness run --condition public-docs        # run the docs condition
-python -m eval.harness compare eval/results/<A> eval/results/<B> --out eval/results/comparison.md
+python -m eval.harness run --condition public-docs --n 5  # run the docs condition
+python -m eval.harness run --condition mcp --n 5          # the fix — needs .mcp.json + the mcp SDK
+python -m eval.harness compare <A> <B> <C> --out eval/results/comparison-tri.md   # 2+ dirs
 python -m eval.harness invented eval/results/<dir>        # list proposed endpoints that aren't real
 python -m eval.harness spec-size                          # spec-stuffing infeasibility numbers
 ```
 
 Output lands in `eval/results/<date>-<condition>/` (`summary.md`, `scores.json`, and per-run raw
-responses under `runs/`). `--mock` smoke-tests the whole pipeline offline. Tests run with
-`python -m pytest eval/tests`.
+responses + transcripts + tool-use records under `runs/`). `--mock` smoke-tests the whole pipeline
+offline. Tests run with `python -m pytest eval/tests`.
 
 Unparseable answer blocks are recorded as **`format_failure`** — their own category, reported
 separately and never silently scored zero or passed.
@@ -97,10 +101,15 @@ pluggable so conditions are added without touching the runner or scorer.
   the headline number.**
 - **`public-docs`** *(shipped)* — the model given SailPoint's own documentation as it exists today,
   injected as a cached snapshot (see below).
-- **`mcp`** *(planned)* — the model given this project's context layer. This is the "after."
+- **`mcp`** *(shipped)* — the model given this project's context layer: the SailPoint MCP server's
+  four tools (`mcp-server/`) and nothing else, same prompt as `no-context`, no injected docs. This is
+  the "after."
 
-The product claim this project is building toward is the **`public-docs` vs. `mcp`** delta.
-`no-context` calibrates the floor; `public-docs` is "today, best effort with their docs."
+The product claim is the **`public-docs` vs. `mcp`** delta (the fresh N=5 tri-condition run, all
+three conditions same model + transport). `no-context` calibrates the floor; `public-docs` is
+"today, best effort with their docs." The tri-run comparison is
+[`results/comparison-tri-2026-07-23.md`](results/comparison-tri-2026-07-23.md); ADR-0008 records the
+transport, the per-condition lockdown, and the transcript auditing that make it defensible.
 
 ### The `public-docs` condition (ADR-0005)
 

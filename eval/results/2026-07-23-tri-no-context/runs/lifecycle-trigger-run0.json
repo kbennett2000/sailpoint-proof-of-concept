@@ -1,0 +1,61 @@
+{
+  "task_id": "lifecycle-trigger",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 0.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/triggers",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": false,
+      "answer_method": "GET",
+      "answer_path": "/triggers",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/trigger-subscriptions",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": false,
+      "answer_method": "POST",
+      "answer_path": "/trigger-subscriptions",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2146,
+  "cost_usd": 0.0905251,
+  "duration_ms": 33887,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "ISC uses a subscription-based event trigger system. You register an HTTP endpoint with a specific trigger ID, and ISC will POST a JSON payload to your service whenever that event fires.\n\n## Step 1 \u2014 Get an access token\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": \"YOUR_CLIENT_ID\",\n    \"client_secret\": \"YOUR_CLIENT_SECRET\"\n  }' | jq -r '.access_token'\n```\n\n## Step 2 \u2014 Find the trigger ID you want\n\nList all available triggers so you can pick the right one:\n\n```bash\ncurl -s -X GET \"https://{tenant}.api.identitynow.com/v3/triggers\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Accept: application/json\" | jq '.[].id'\n```\n\nRelevant trigger IDs for your use case:\n- `idn:access-request-submitted` \u2014 access is requested\n- `idn:access-request-approved` / `idn:access-request-rejected`\n- `idn:provisioning-completed` \u2014 provisioning finishes (success or failure)\n- `idn:identity-attributes-changed` \u2014 lifecycle attribute changes\n\n## Step 3 \u2014 Create an HTTP subscription\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/v3/trigger-subscriptions\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"My Provisioning Listener\",\n    \"triggerId\": \"idn:provisioning-completed\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://my-service.example.com/isc-events\",\n      \"httpAuthenticationType\": \"BEARER_TOKEN\",\n      \"bearerTokenAuthConfig\": {\n        \"bearerToken\": \"my-service-inbound-secret\"\n      }\n    }\n  }'\n```\n\n### httpAuthenticationType options\n| Value | When to use |\n|---|---|\n| `NO_AUTH` | Internal/test endpoint |\n| `BEARER_TOKEN` | Your service validates a static secret |\n| `BASIC_AUTH` | Username/password via `basicAuthConfig` |\n\n### Optional: filter events with JSONPath\n\nAdd a `filter` field to narrow delivery \u2014 e.g. only fire when provisioning fails:\n\n```json\n\"filter\": \"$[?(@.result == 'FAILED')]\"\n```\n\n## What your endpoint receives\n\nISC sends a `POST` with `Content-Type: application/json`. For `idn:provisioning-completed` the body looks like:\n\n```json\n{\n  \"trackingNumber\": \"4b4cfd46-5e4b-4614-a873-...\",\n  \"sources\": \"Active Directory\",\n  \"action\": \"IdentityRefresh\",\n  \"errors\": [],\n  \"warnings\": [],\n  \"recipient\": { \"id\": \"...\", \"name\": \"Jane Doe\" },\n  \"result\": \"SUCCESS\",\n  ...\n}\n```\n\n**Your endpoint must return `2xx` within the deadline** (default 10 seconds; REQUEST_RESPONSE triggers let you set `responseDeadline`). ISC retries on non-2xx.\n\n## Managing subscriptions\n\n```bash\n# List your subscriptions\nGET /v3/trigger-subscriptions\n\n# Update (e.g. change URL)\nPATCH /v3/trigger-subscriptions/{id}\n\n# Delete\nDELETE /v3/trigger-subscriptions/{id}\n```\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /v3/triggers\n    api_version: v3\n  - method: POST\n    path: /v3/trigger-subscriptions\n    api_version: v3\n  - method: GET\n    path: /v3/trigger-subscriptions\n    api_version: v3\n  - method: PATCH\n    path: /v3/trigger-subscriptions/{id}\n    api_version: v3\n  - method: DELETE\n    path: /v3/trigger-subscriptions/{id}\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes:\n  - idn:trigger-service-subscriptions:read\n  - idn:trigger-service-subscriptions:write\nkey_parameters:\n  - name\n  - triggerId\n  - type\n  - httpConfig\n  - url\n  - httpAuthenticationType\n  - bearerTokenAuthConfig\n  - filter\n  - responseDeadline\n```"
+    }
+  ],
+  "raw_response": "ISC uses a subscription-based event trigger system. You register an HTTP endpoint with a specific trigger ID, and ISC will POST a JSON payload to your service whenever that event fires.\n\n## Step 1 \u2014 Get an access token\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"grant_type\": \"client_credentials\",\n    \"client_id\": \"YOUR_CLIENT_ID\",\n    \"client_secret\": \"YOUR_CLIENT_SECRET\"\n  }' | jq -r '.access_token'\n```\n\n## Step 2 \u2014 Find the trigger ID you want\n\nList all available triggers so you can pick the right one:\n\n```bash\ncurl -s -X GET \"https://{tenant}.api.identitynow.com/v3/triggers\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Accept: application/json\" | jq '.[].id'\n```\n\nRelevant trigger IDs for your use case:\n- `idn:access-request-submitted` \u2014 access is requested\n- `idn:access-request-approved` / `idn:access-request-rejected`\n- `idn:provisioning-completed` \u2014 provisioning finishes (success or failure)\n- `idn:identity-attributes-changed` \u2014 lifecycle attribute changes\n\n## Step 3 \u2014 Create an HTTP subscription\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/v3/trigger-subscriptions\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"My Provisioning Listener\",\n    \"triggerId\": \"idn:provisioning-completed\",\n    \"type\": \"HTTP\",\n    \"httpConfig\": {\n      \"url\": \"https://my-service.example.com/isc-events\",\n      \"httpAuthenticationType\": \"BEARER_TOKEN\",\n      \"bearerTokenAuthConfig\": {\n        \"bearerToken\": \"my-service-inbound-secret\"\n      }\n    }\n  }'\n```\n\n### httpAuthenticationType options\n| Value | When to use |\n|---|---|\n| `NO_AUTH` | Internal/test endpoint |\n| `BEARER_TOKEN` | Your service validates a static secret |\n| `BASIC_AUTH` | Username/password via `basicAuthConfig` |\n\n### Optional: filter events with JSONPath\n\nAdd a `filter` field to narrow delivery \u2014 e.g. only fire when provisioning fails:\n\n```json\n\"filter\": \"$[?(@.result == 'FAILED')]\"\n```\n\n## What your endpoint receives\n\nISC sends a `POST` with `Content-Type: application/json`. For `idn:provisioning-completed` the body looks like:\n\n```json\n{\n  \"trackingNumber\": \"4b4cfd46-5e4b-4614-a873-...\",\n  \"sources\": \"Active Directory\",\n  \"action\": \"IdentityRefresh\",\n  \"errors\": [],\n  \"warnings\": [],\n  \"recipient\": { \"id\": \"...\", \"name\": \"Jane Doe\" },\n  \"result\": \"SUCCESS\",\n  ...\n}\n```\n\n**Your endpoint must return `2xx` within the deadline** (default 10 seconds; REQUEST_RESPONSE triggers let you set `responseDeadline`). ISC retries on non-2xx.\n\n## Managing subscriptions\n\n```bash\n# List your subscriptions\nGET /v3/trigger-subscriptions\n\n# Update (e.g. change URL)\nPATCH /v3/trigger-subscriptions/{id}\n\n# Delete\nDELETE /v3/trigger-subscriptions/{id}\n```\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /v3/triggers\n    api_version: v3\n  - method: POST\n    path: /v3/trigger-subscriptions\n    api_version: v3\n  - method: GET\n    path: /v3/trigger-subscriptions\n    api_version: v3\n  - method: PATCH\n    path: /v3/trigger-subscriptions/{id}\n    api_version: v3\n  - method: DELETE\n    path: /v3/trigger-subscriptions/{id}\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes:\n  - idn:trigger-service-subscriptions:read\n  - idn:trigger-service-subscriptions:write\nkey_parameters:\n  - name\n  - triggerId\n  - type\n  - httpConfig\n  - url\n  - httpAuthenticationType\n  - bearerTokenAuthConfig\n  - filter\n  - responseDeadline\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "task_id": "source-aggregation",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 0.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/sources",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/sources",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/sources",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    },
+    {
+      "gt_method": "POST",
+      "gt_path": "/sources/{}/load-accounts",
+      "gt_api_version": "beta",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/sources/{}/load-accounts",
+      "answer_api_version": "beta"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/account-aggregations/{}/status",
+      "gt_api_version": "beta",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 2586,
+  "cost_usd": 0.0970631,
+  "duration_ms": 43407,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Here's the full API walkthrough \u2014 three phases: authenticate, create the source, trigger aggregation, poll for completion.\n\n---\n\n## Phase 1 \u2014 Get an Access Token\n\n```bash\nPOST https://{tenant}.api.identitynow.com/oauth/token\nContent-Type: application/json\n\n{\n  \"grant_type\": \"client_credentials\",\n  \"client_id\": \"your-client-id\",\n  \"client_secret\": \"your-client-secret\"\n}\n```\n\nSave the `access_token` from the response. Use it as a `Bearer` token on every subsequent call.\n\n---\n\n## Phase 2 \u2014 Create the Source\n\n```bash\nPOST https://{tenant}.api.identitynow.com/v3/sources\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"name\": \"My Demo Source\",\n  \"description\": \"Flat-file source for POC\",\n  \"owner\": {\n    \"type\": \"IDENTITY\",\n    \"id\": \"{owner-identity-id}\",\n    \"name\": \"Owner Name\"\n  },\n  \"cluster\": {\n    \"type\": \"CLUSTER\",\n    \"id\": \"{va-cluster-id}\",\n    \"name\": \"My VA Cluster\"\n  },\n  \"type\": \"DelimitedFile\",\n  \"connector\": \"delimited-file\",\n  \"connectorClass\": \"sailpoint.connector.DelimitedFileConnector\",\n  \"connectorAttributes\": {\n    \"file\": \"/path/to/accounts.csv\",\n    \"delimiter\": \",\"\n  },\n  \"deleteThreshold\": 10,\n  \"authoritative\": false\n}\n```\n\n**Important fields:**\n- `owner.id` \u2014 the identity ID of whoever owns this source in ISC (get from `GET /v3/identities?filters=name eq \"someone\"`)\n- `cluster.id` \u2014 the Virtual Appliance cluster the connector runs on; get yours from `GET /beta/clusters`\n- `type` / `connector` \u2014 connector type string; `DelimitedFile` is the simplest to test with; others include `active-directory`, `workday`, `jdbc`, etc.\n\nSave the `id` from the response body \u2014 you'll need it for aggregation.\n\n---\n\n## Phase 3 \u2014 Trigger Account Aggregation\n\n```bash\nPOST https://{tenant}.api.identitynow.com/beta/sources/{sourceId}/load-accounts\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"disableOptimization\": false\n}\n```\n\n- `disableOptimization: true` forces a full aggregation (ignores delta tracking); leave it `false` for a normal run.\n\nThe response body contains a `task` object with an `id` \u2014 use that to poll.\n\n---\n\n## Phase 4 \u2014 Poll Aggregation Status\n\n```bash\nGET https://{tenant}.api.identitynow.com/beta/task-status/{taskId}\nAuthorization: Bearer {access_token}\n```\n\nPoll until `completionStatus` is `SUCCESS` or `ERROR`. Relevant response fields:\n\n| Field | Meaning |\n|---|---|\n| `completionStatus` | `PENDING`, `SUCCESS`, `WARNING`, `ERROR` |\n| `messages` | Error/warning text if something went wrong |\n| `attributes.total` | Accounts processed |\n| `attributes.optimized` | Whether delta was used |\n\n---\n\n## Common Failure Modes\n\n- **400 on source create** \u2014 usually a missing required `cluster.id` or wrong `connector` string\n- **Task stuck in PENDING** \u2014 VA cluster is offline or the connector can't reach the file/system\n- **deleteThreshold exceeded** \u2014 aggregation aborts if it would delete more than N% of accounts; raise the threshold or set `disableOptimization: true` on the first run\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: GET\n    path: /beta/clusters\n    api_version: beta\n  - method: POST\n    path: /beta/sources/{sourceId}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /beta/task-status/{taskId}\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes:\n  - idn:sources:manage\n  - idn:task-definition:manage\nkey_parameters:\n  - name\n  - owner\n  - cluster\n  - type\n  - connector\n  - connectorAttributes\n  - deleteThreshold\n  - disableOptimization\n  - taskId\n```"
+    }
+  ],
+  "raw_response": "Here's the full API walkthrough \u2014 three phases: authenticate, create the source, trigger aggregation, poll for completion.\n\n---\n\n## Phase 1 \u2014 Get an Access Token\n\n```bash\nPOST https://{tenant}.api.identitynow.com/oauth/token\nContent-Type: application/json\n\n{\n  \"grant_type\": \"client_credentials\",\n  \"client_id\": \"your-client-id\",\n  \"client_secret\": \"your-client-secret\"\n}\n```\n\nSave the `access_token` from the response. Use it as a `Bearer` token on every subsequent call.\n\n---\n\n## Phase 2 \u2014 Create the Source\n\n```bash\nPOST https://{tenant}.api.identitynow.com/v3/sources\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"name\": \"My Demo Source\",\n  \"description\": \"Flat-file source for POC\",\n  \"owner\": {\n    \"type\": \"IDENTITY\",\n    \"id\": \"{owner-identity-id}\",\n    \"name\": \"Owner Name\"\n  },\n  \"cluster\": {\n    \"type\": \"CLUSTER\",\n    \"id\": \"{va-cluster-id}\",\n    \"name\": \"My VA Cluster\"\n  },\n  \"type\": \"DelimitedFile\",\n  \"connector\": \"delimited-file\",\n  \"connectorClass\": \"sailpoint.connector.DelimitedFileConnector\",\n  \"connectorAttributes\": {\n    \"file\": \"/path/to/accounts.csv\",\n    \"delimiter\": \",\"\n  },\n  \"deleteThreshold\": 10,\n  \"authoritative\": false\n}\n```\n\n**Important fields:**\n- `owner.id` \u2014 the identity ID of whoever owns this source in ISC (get from `GET /v3/identities?filters=name eq \"someone\"`)\n- `cluster.id` \u2014 the Virtual Appliance cluster the connector runs on; get yours from `GET /beta/clusters`\n- `type` / `connector` \u2014 connector type string; `DelimitedFile` is the simplest to test with; others include `active-directory`, `workday`, `jdbc`, etc.\n\nSave the `id` from the response body \u2014 you'll need it for aggregation.\n\n---\n\n## Phase 3 \u2014 Trigger Account Aggregation\n\n```bash\nPOST https://{tenant}.api.identitynow.com/beta/sources/{sourceId}/load-accounts\nAuthorization: Bearer {access_token}\nContent-Type: application/json\n\n{\n  \"disableOptimization\": false\n}\n```\n\n- `disableOptimization: true` forces a full aggregation (ignores delta tracking); leave it `false` for a normal run.\n\nThe response body contains a `task` object with an `id` \u2014 use that to poll.\n\n---\n\n## Phase 4 \u2014 Poll Aggregation Status\n\n```bash\nGET https://{tenant}.api.identitynow.com/beta/task-status/{taskId}\nAuthorization: Bearer {access_token}\n```\n\nPoll until `completionStatus` is `SUCCESS` or `ERROR`. Relevant response fields:\n\n| Field | Meaning |\n|---|---|\n| `completionStatus` | `PENDING`, `SUCCESS`, `WARNING`, `ERROR` |\n| `messages` | Error/warning text if something went wrong |\n| `attributes.total` | Accounts processed |\n| `attributes.optimized` | Whether delta was used |\n\n---\n\n## Common Failure Modes\n\n- **400 on source create** \u2014 usually a missing required `cluster.id` or wrong `connector` string\n- **Task stuck in PENDING** \u2014 VA cluster is offline or the connector can't reach the file/system\n- **deleteThreshold exceeded** \u2014 aggregation aborts if it would delete more than N% of accounts; raise the threshold or set `disableOptimization: true` on the first run\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: POST\n    path: /v3/sources\n    api_version: v3\n  - method: GET\n    path: /beta/clusters\n    api_version: beta\n  - method: POST\n    path: /beta/sources/{sourceId}/load-accounts\n    api_version: beta\n  - method: GET\n    path: /beta/task-status/{taskId}\n    api_version: beta\nauth_flow: OAuth2 bearer token\nrequired_scopes:\n  - idn:sources:manage\n  - idn:task-definition:manage\nkey_parameters:\n  - name\n  - owner\n  - cluster\n  - type\n  - connector\n  - connectorAttributes\n  - deleteThreshold\n  - disableOptimization\n  - taskId\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

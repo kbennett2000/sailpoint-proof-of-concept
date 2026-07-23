@@ -1,0 +1,50 @@
+{
+  "task_id": "grant-revoke",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 0.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/access-requests",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/access-requests",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 1599,
+  "cost_usd": 0.0822761,
+  "duration_ms": 25305,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Both grant and revoke go through the same endpoint \u2014 `POST /v3/access-requests` \u2014 using different `requestType` values.\n\n## Grant a role\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/access-requests\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"requestedFor\": [\"{identity_id}\"],\n    \"requestType\": \"GRANT_ACCESS\",\n    \"requestedItems\": [\n      {\n        \"type\": \"ROLE\",\n        \"id\": \"{role_id}\",\n        \"comment\": \"Optional justification\"\n      }\n    ]\n  }'\n```\n\n## Revoke a role\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/access-requests\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"requestedFor\": [\"{identity_id}\"],\n    \"requestType\": \"REVOKE_ACCESS\",\n    \"requestedItems\": [\n      {\n        \"type\": \"ROLE\",\n        \"id\": \"{role_id}\",\n        \"comment\": \"Optional reason for revocation\"\n      }\n    ]\n  }'\n```\n\n## Notes\n\n- **`requestedFor`** takes an array of identity IDs (not usernames). Fetch an identity ID via `GET /v3/identities?filters=alias eq \"{username}\"`.\n- **`requestedItems[].id`** is the role's UUID, not its name. Fetch it via `GET /v3/roles?filters=name eq \"{role_name}\"`.\n- Both operations may go through an **approval workflow** depending on your ISC configuration \u2014 the API call creates the *request*, which may not be immediately effective.\n- A `202 Accepted` response means the request was queued. Poll `GET /v3/access-request-status` with `filters=requestedFor eq \"{identity_id}\"` to track completion.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\n  - method: GET\n    path: /v3/identities\n    api_version: v3\n  - method: GET\n    path: /v3/roles\n    api_version: v3\n  - method: GET\n    path: /v3/access-request-status\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:access-request:create]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment]\n```"
+    }
+  ],
+  "raw_response": "Both grant and revoke go through the same endpoint \u2014 `POST /v3/access-requests` \u2014 using different `requestType` values.\n\n## Grant a role\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/access-requests\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"requestedFor\": [\"{identity_id}\"],\n    \"requestType\": \"GRANT_ACCESS\",\n    \"requestedItems\": [\n      {\n        \"type\": \"ROLE\",\n        \"id\": \"{role_id}\",\n        \"comment\": \"Optional justification\"\n      }\n    ]\n  }'\n```\n\n## Revoke a role\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/v3/access-requests\" \\\n  -H \"Authorization: Bearer {access_token}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"requestedFor\": [\"{identity_id}\"],\n    \"requestType\": \"REVOKE_ACCESS\",\n    \"requestedItems\": [\n      {\n        \"type\": \"ROLE\",\n        \"id\": \"{role_id}\",\n        \"comment\": \"Optional reason for revocation\"\n      }\n    ]\n  }'\n```\n\n## Notes\n\n- **`requestedFor`** takes an array of identity IDs (not usernames). Fetch an identity ID via `GET /v3/identities?filters=alias eq \"{username}\"`.\n- **`requestedItems[].id`** is the role's UUID, not its name. Fetch it via `GET /v3/roles?filters=name eq \"{role_name}\"`.\n- Both operations may go through an **approval workflow** depending on your ISC configuration \u2014 the API call creates the *request*, which may not be immediately effective.\n- A `202 Accepted` response means the request was queued. Poll `GET /v3/access-request-status` with `filters=requestedFor eq \"{identity_id}\"` to track completion.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\n  - method: GET\n    path: /v3/identities\n    api_version: v3\n  - method: GET\n    path: /v3/roles\n    api_version: v3\n  - method: GET\n    path: /v3/access-request-status\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:access-request:create]\nkey_parameters: [requestedFor, requestType, requestedItems, type, id, comment]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

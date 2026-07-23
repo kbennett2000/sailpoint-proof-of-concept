@@ -28,18 +28,11 @@ TASKS_DIR = REPO_ROOT / "eval" / "tasks"
 TASK_FILES = sorted(TASKS_DIR.glob("*.yaml"))
 TASK_IDS = [p.stem for p in TASK_FILES]
 
-# Adjudicated ground-truth-vs-spec differences the consistency test SURFACED on first contact
-# (recorded in findings.md, not swept away). Each is a probable ground-truth error for the eval to
-# fix later; the server's spec-derived answer is the correct one.
-KNOWN_GT_PATH_ERRORS: dict[str, dict[str, str]] = {
-    "transform": {
-        "showGenerateIdentityPreview": (
-            "gt path /beta/identity-profiles/{identity-profile-id}/identity-preview carries a "
-            "spurious path param; the spec path at the pinned SHA is /beta/identity-profiles/"
-            "identity-preview (the identity profile goes in the body). Server is spec-correct."
-        ),
-    },
-}
+# Adjudicated ground-truth-vs-spec differences the consistency test SURFACED on first contact.
+# The cycle-5 transform/showGenerateIdentityPreview path error was CORRECTED in the ground truth in
+# cycle 6 (eval/tasks/transform.yaml), so its adjudication entry is gone — the test now asserts the
+# real, matching path with nothing suppressed. Kept as a (currently empty) seam for future finds.
+KNOWN_GT_PATH_ERRORS: dict[str, dict[str, str]] = {}
 
 
 @pytest.fixture(scope="module")

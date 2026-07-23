@@ -1,0 +1,144 @@
+{
+  "task_id": "grant-revoke",
+  "run_index": 0,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/access-requests",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/access-requests",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 9,
+  "output_tokens": 1294,
+  "cost_usd": 0.13128230000000002,
+  "duration_ms": 25942,
+  "tool_uses": [
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "sailpoint role assignment",
+        "max_results": 5
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "assign role to identity",
+        "limit": 10
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "revoke role from identity",
+        "limit": 10
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "createAccessRequest"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_scopes",
+      "input": {
+        "operation": "createAccessRequest"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Let me query the MCP server for the relevant operations."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Both operations route through the access-request endpoint. Let me get the full details."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_scopes"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Both grant and revoke use the same endpoint \u2014 `POST /v3/access-requests` \u2014 with `requestType` controlling the direction.\n\n---\n\n## Grant a role\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/access-requests\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"requestType\": \"GRANT_ACCESS\",\n  \"requestedFor\": [\"<identity-id>\"],\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"<role-id>\",\n      \"comment\": \"Granting role via API\"\n    }\n  ]\n}\n```\n\n## Revoke a role\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/access-requests\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"requestType\": \"REVOKE_ACCESS\",\n  \"requestedFor\": [\"<identity-id>\"],\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"<role-id>\",\n      \"comment\": \"Revoking role via API\"\n    }\n  ]\n}\n```\n\n---\n\n### Key points\n\n- **Same endpoint, different `requestType`**: `GRANT_ACCESS` or `REVOKE_ACCESS`.\n- **`requestedFor`** is an array of identity IDs (not usernames). You can request access for multiple identities in one call.\n- **`requestedItems[].type`** must be `\"ROLE\"` for role operations (as opposed to `\"ACCESS_PROFILE\"` or `\"ENTITLEMENT\"`).\n- **`requestedItems[].id`** is the ISC role's internal UUID, not its name.\n- **Approval workflows apply**: if the role has an approval policy configured in ISC, the request enters that workflow rather than taking effect immediately. There is no bypass for approval workflows via this API.\n- **Scope**: `idn:access-request:manage` lets you request for others. `idn:access-request-self:manage` is self-service only \u2014 use the broader scope for admin automation.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:access-request:manage]\nkey_parameters: [requestType, requestedFor, requestedItems, type, id]\n```"
+    }
+  ],
+  "raw_response": "Both grant and revoke use the same endpoint \u2014 `POST /v3/access-requests` \u2014 with `requestType` controlling the direction.\n\n---\n\n## Grant a role\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/access-requests\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"requestType\": \"GRANT_ACCESS\",\n  \"requestedFor\": [\"<identity-id>\"],\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"<role-id>\",\n      \"comment\": \"Granting role via API\"\n    }\n  ]\n}\n```\n\n## Revoke a role\n\n```http\nPOST https://{tenant}.api.identitynow.com/v3/access-requests\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n{\n  \"requestType\": \"REVOKE_ACCESS\",\n  \"requestedFor\": [\"<identity-id>\"],\n  \"requestedItems\": [\n    {\n      \"type\": \"ROLE\",\n      \"id\": \"<role-id>\",\n      \"comment\": \"Revoking role via API\"\n    }\n  ]\n}\n```\n\n---\n\n### Key points\n\n- **Same endpoint, different `requestType`**: `GRANT_ACCESS` or `REVOKE_ACCESS`.\n- **`requestedFor`** is an array of identity IDs (not usernames). You can request access for multiple identities in one call.\n- **`requestedItems[].type`** must be `\"ROLE\"` for role operations (as opposed to `\"ACCESS_PROFILE\"` or `\"ENTITLEMENT\"`).\n- **`requestedItems[].id`** is the ISC role's internal UUID, not its name.\n- **Approval workflows apply**: if the role has an approval policy configured in ISC, the request enters that workflow rather than taking effect immediately. There is no bypass for approval workflows via this API.\n- **Scope**: `idn:access-request:manage` lets you request for others. `idn:access-request-self:manage` is self-service only \u2014 use the broader scope for admin automation.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\n  - method: POST\n    path: /v3/access-requests\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [idn:access-request:manage]\nkey_parameters: [requestType, requestedFor, requestedItems, type, id]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "only sailpoint tools (4 call(s))",
+    "attempts": 1
+  }
+}

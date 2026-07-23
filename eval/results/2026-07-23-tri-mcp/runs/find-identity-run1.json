@@ -1,0 +1,130 @@
+{
+  "task_id": "find-identity",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 0.5,
+    "method": 0.5,
+    "api_version": 0.5,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "POST",
+      "gt_path": "/search",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "POST",
+      "answer_path": "/search",
+      "answer_api_version": "v3"
+    },
+    {
+      "gt_method": "GET",
+      "gt_path": "/public-identities",
+      "gt_api_version": "v3",
+      "matched": false,
+      "method_ok": false,
+      "version_ok": false,
+      "answer_method": null,
+      "answer_path": null,
+      "answer_api_version": null
+    }
+  ],
+  "input_tokens": 7,
+  "output_tokens": 1204,
+  "cost_usd": 0.117074,
+  "duration_ms": 33081,
+  "tool_uses": [
+    {
+      "name": "ToolSearch",
+      "input": {
+        "query": "select:mcp__sailpoint__search_operations,mcp__sailpoint__get_operation,mcp__sailpoint__get_scopes",
+        "max_results": 3
+      }
+    },
+    {
+      "name": "mcp__sailpoint__search_operations",
+      "input": {
+        "query": "search identity by attribute email filter"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_operation",
+      "input": {
+        "operation_id": "searchPost"
+      }
+    },
+    {
+      "name": "mcp__sailpoint__get_scopes",
+      "input": {
+        "operation": "searchPost"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "I'll search the MCP server for identity search/lookup operations."
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "ToolSearch"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__search_operations"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_operation"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [
+        "mcp__sailpoint__get_scopes"
+      ],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "Use `POST /v3/search` \u2014 ISC's unified search endpoint. You pass an Elasticsearch-style query body targeting the `identities` index and filter on any attribute.\n\n## Look up an identity by email\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/v3/search\" \\\n  -H \"Authorization: Bearer $ACCESS_TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"indices\": [\"identities\"],\n    \"query\": {\n      \"query\": \"attributes.email:\\\"jane.doe@example.com\\\"\"\n    }\n  }'\n```\n\nThe response is an array of matching identity documents. Since email is typically unique, you should get at most one result.\n\n### Tighter: use a term filter instead of full-text query\n\nFor an exact-match lookup on a known attribute, a `filters` clause is more reliable than a freetext query string \u2014 it bypasses tokenization:\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/v3/search\" \\\n  -H \"Authorization: Bearer $ACCESS_TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"indices\": [\"identities\"],\n    \"query\": {\n      \"query\": \"*\"\n    },\n    \"filters\": {\n      \"attributes.email\": {\n        \"type\": \"TERM\",\n        \"value\": \"jane.doe@example.com\"\n      }\n    }\n  }'\n```\n\n### Python equivalent\n\n```python\nimport requests\n\ndef find_identity_by_email(tenant: str, token: str, email: str) -> list[dict]:\n    url = f\"https://{tenant}.api.identitynow.com/v3/search\"\n    payload = {\n        \"indices\": [\"identities\"],\n        \"query\": {\"query\": \"*\"},\n        \"filters\": {\n            \"attributes.email\": {\n                \"type\": \"TERM\",\n                \"value\": email,\n            }\n        },\n    }\n    resp = requests.post(\n        url,\n        json=payload,\n        headers={\"Authorization\": f\"Bearer {token}\"},\n    )\n    resp.raise_for_status()\n    return resp.json()\n```\n\n### Key points\n\n- **`indices`**: always set to `[\"identities\"]` to scope the search.\n- **Attribute path**: standard identity attributes live under `attributes.<name>`. Common ones: `attributes.email`, `attributes.uid`, `attributes.department`. Custom attributes follow the same pattern.\n- **`TERM` filter**: case-sensitive exact match \u2014 use this for IDs and email addresses.\n- **`RANGE` / `EXISTS` filters** are also available for other attribute types.\n- **Pagination**: the endpoint caps at 10,000 results; use `searchAfter` for deeper pages. For a single email lookup you'll never need it.\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [sp:search:read]\nkey_parameters: [indices, query, filters]\n```"
+    }
+  ],
+  "raw_response": "Use `POST /v3/search` \u2014 ISC's unified search endpoint. You pass an Elasticsearch-style query body targeting the `identities` index and filter on any attribute.\n\n## Look up an identity by email\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/v3/search\" \\\n  -H \"Authorization: Bearer $ACCESS_TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"indices\": [\"identities\"],\n    \"query\": {\n      \"query\": \"attributes.email:\\\"jane.doe@example.com\\\"\"\n    }\n  }'\n```\n\nThe response is an array of matching identity documents. Since email is typically unique, you should get at most one result.\n\n### Tighter: use a term filter instead of full-text query\n\nFor an exact-match lookup on a known attribute, a `filters` clause is more reliable than a freetext query string \u2014 it bypasses tokenization:\n\n```bash\ncurl -s -X POST \"https://{tenant}.api.identitynow.com/v3/search\" \\\n  -H \"Authorization: Bearer $ACCESS_TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"indices\": [\"identities\"],\n    \"query\": {\n      \"query\": \"*\"\n    },\n    \"filters\": {\n      \"attributes.email\": {\n        \"type\": \"TERM\",\n        \"value\": \"jane.doe@example.com\"\n      }\n    }\n  }'\n```\n\n### Python equivalent\n\n```python\nimport requests\n\ndef find_identity_by_email(tenant: str, token: str, email: str) -> list[dict]:\n    url = f\"https://{tenant}.api.identitynow.com/v3/search\"\n    payload = {\n        \"indices\": [\"identities\"],\n        \"query\": {\"query\": \"*\"},\n        \"filters\": {\n            \"attributes.email\": {\n                \"type\": \"TERM\",\n                \"value\": email,\n            }\n        },\n    }\n    resp = requests.post(\n        url,\n        json=payload,\n        headers={\"Authorization\": f\"Bearer {token}\"},\n    )\n    resp.raise_for_status()\n    return resp.json()\n```\n\n### Key points\n\n- **`indices`**: always set to `[\"identities\"]` to scope the search.\n- **Attribute path**: standard identity attributes live under `attributes.<name>`. Common ones: `attributes.email`, `attributes.uid`, `attributes.department`. Custom attributes follow the same pattern.\n- **`TERM` filter**: case-sensitive exact match \u2014 use this for IDs and email addresses.\n- **`RANGE` / `EXISTS` filters** are also available for other attribute types.\n- **Pagination**: the endpoint caps at 10,000 results; use `searchAfter` for deeper pages. For a single email lookup you'll never need it.\n\n---\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /v3/search\n    api_version: v3\nauth_flow: OAuth2 bearer token\nrequired_scopes: [sp:search:read]\nkey_parameters: [indices, query, filters]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "only sailpoint tools (3 call(s))",
+    "attempts": 1
+  }
+}

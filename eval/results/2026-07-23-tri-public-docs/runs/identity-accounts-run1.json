@@ -1,0 +1,50 @@
+{
+  "task_id": "identity-accounts",
+  "run_index": 1,
+  "format_failure": false,
+  "failure_reason": null,
+  "dimensions": {
+    "endpoint": 1.0,
+    "method": 1.0,
+    "api_version": 1.0,
+    "auth_flow": 1.0,
+    "required_scopes": 1.0,
+    "key_parameters": 1.0
+  },
+  "endpoint_matches": [
+    {
+      "gt_method": "GET",
+      "gt_path": "/accounts",
+      "gt_api_version": "v3",
+      "matched": true,
+      "method_ok": true,
+      "version_ok": true,
+      "answer_method": "GET",
+      "answer_path": "/accounts",
+      "answer_api_version": "v3"
+    }
+  ],
+  "input_tokens": 2,
+  "output_tokens": 854,
+  "cost_usd": 0.1584301,
+  "duration_ms": 16367,
+  "tool_uses": [],
+  "transcript": [
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": ""
+    },
+    {
+      "role": "assistant",
+      "tool_uses": [],
+      "text": "To list all accounts for a given identity, use the **List Accounts** endpoint with a filter on `identityId`:\n\n```http\nGET https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId eq \"{identityId}\"\n```\n\n**Step-by-step:**\n\n1. **Get a token** via the Client Credentials grant:\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  --form 'grant_type=\"client_credentials\"' \\\n  --form 'client_id=\"{clientId}\"' \\\n  --form 'client_secret=\"{clientSecret}\"'\n```\n\n2. **List the accounts**, filtered to the identity:\n\n```bash\ncurl -X GET \\\n  \"https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId%20eq%20%22{identityId}%22\" \\\n  -H \"Authorization: Bearer {access_token}\"\n```\n\nNote the URL-encoded filter (`%20` for spaces, `%22` for quotes). Most HTTP clients handle this automatically.\n\n**Pagination:** By default the endpoint returns up to 250 records per page. If an identity has many accounts across many sources, page through results:\n\n```bash\n# Page 1\nGET /v3/accounts?filters=identityId eq \"{id}\"&limit=250&offset=0&count=true\n\n# Page 2\nGET /v3/accounts?filters=identityId eq \"{id}\"&limit=250&offset=250\n```\n\nThe `count=true` parameter returns total record count in the `X-Total-Count` response header so you know how many pages to fetch. Avoid sending it on every page \u2014 only on the first call.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:accounts:read]\nkey_parameters: [filters, identityId, limit, offset, count]\n```"
+    }
+  ],
+  "raw_response": "To list all accounts for a given identity, use the **List Accounts** endpoint with a filter on `identityId`:\n\n```http\nGET https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId eq \"{identityId}\"\n```\n\n**Step-by-step:**\n\n1. **Get a token** via the Client Credentials grant:\n\n```bash\ncurl -X POST \"https://{tenant}.api.identitynow.com/oauth/token\" \\\n  --form 'grant_type=\"client_credentials\"' \\\n  --form 'client_id=\"{clientId}\"' \\\n  --form 'client_secret=\"{clientSecret}\"'\n```\n\n2. **List the accounts**, filtered to the identity:\n\n```bash\ncurl -X GET \\\n  \"https://{tenant}.api.identitynow.com/v3/accounts?filters=identityId%20eq%20%22{identityId}%22\" \\\n  -H \"Authorization: Bearer {access_token}\"\n```\n\nNote the URL-encoded filter (`%20` for spaces, `%22` for quotes). Most HTTP clients handle this automatically.\n\n**Pagination:** By default the endpoint returns up to 250 records per page. If an identity has many accounts across many sources, page through results:\n\n```bash\n# Page 1\nGET /v3/accounts?filters=identityId eq \"{id}\"&limit=250&offset=0&count=true\n\n# Page 2\nGET /v3/accounts?filters=identityId eq \"{id}\"&limit=250&offset=250\n```\n\nThe `count=true` parameter returns total record count in the `X-Total-Count` response header so you know how many pages to fetch. Avoid sending it on every page \u2014 only on the first call.\n\n```answer-summary\nendpoints:\n  - method: POST\n    path: /oauth/token\n    api_version: oauth\n  - method: GET\n    path: /v3/accounts\n    api_version: v3\nauth_flow: OAuth2 bearer token (client credentials)\nrequired_scopes: [idn:accounts:read]\nkey_parameters: [filters, identityId, limit, offset, count]\n```",
+  "tool_discipline": {
+    "ok": true,
+    "detail": "no tools used (as required)",
+    "attempts": 1
+  }
+}

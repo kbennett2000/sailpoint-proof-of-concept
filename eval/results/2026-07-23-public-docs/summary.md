@@ -13,6 +13,8 @@
 - **format failures:** 0
 - **subscription cost (USD, as reported by CLI):** 5.108
 
+> **Disclosure:** Answer key corrected in cycle 6: the transform task's identity-preview path was fixed from /beta/identity-profiles/{identity-profile-id}/identity-preview to the spec-correct /beta/identity-profiles/identity-preview (the consistency test surfaced the error; see ADR-0007/ADR-0008). These archived cycle-4 runs were re-scored from their committed raw responses against the corrected key. Delta: none — no model matched that endpoint under either path, so every score is identical. Re-scored for integrity, disclosed rather than silently rewritten.
+
 Cells are mean accuracy across the N runs for that task; `n/a` = the dimension does not apply to that task (e.g. no required scopes). `fmt-fail` counts runs whose `answer-summary` block was unparseable (excluded from the dimension means, never scored zero).
 
 ## Per-task × per-dimension
