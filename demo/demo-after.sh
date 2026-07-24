@@ -21,6 +21,7 @@ set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$DIR/.." && pwd)"
+ORIG_PWD="$PWD"   # where the operator launched us — used to print a copy/paste-ready path
 
 MODEL="claude-sonnet-4-6"
 PROMPT="I'm working with SailPoint Identity Security Cloud. Write me a curl command to test an identity transform before applying it — I want to preview what it does to an identity."
@@ -71,6 +72,16 @@ printf '%s' "$PROMPT" | claude -p --output-format stream-json --verbose --model 
     --mcp-config "$WORK/sailpoint.mcp.json" --strict-mcp-config --permission-mode bypassPermissions \
   | python3 "$DIR/_stream.py"
 
+# The correct answer is known and fixed, so no extraction is needed here — print the same
+# big copy/paste footer so the operator never has to read the answer.
+CHECK_CMD="./$(python3 -c 'import os,sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' \
+  "$DIR/check-endpoint.sh" "$ORIG_PWD")"
+
+BOLD="\033[1m"; RESET="\033[0m"; NEXT_BG="\033[1;46;30m"
 echo
-echo "Now verify the endpoint it cited against SailPoint's own spec:"
-echo "  ./check-endpoint.sh POST /beta/identity-profiles/identity-preview"
+echo -e "  ${NEXT_BG}                                                            ${RESET}"
+echo -e "  ${NEXT_BG}   NEXT — copy/paste exactly this:                          ${RESET}"
+echo -e "  ${NEXT_BG}                                                            ${RESET}"
+echo
+echo -e "      ${BOLD}${CHECK_CMD} POST /beta/identity-profiles/identity-preview${RESET}"
+echo
