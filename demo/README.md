@@ -42,8 +42,8 @@ Run everything from the repository root.
 # 1. No reference layer — watch it invent a transform-preview endpoint.
 ./demo/demo-before.sh
 
-# 2. Check whatever path it produced against SailPoint's own spec (expect red).
-./demo/check-endpoint.sh POST <the path demo-before.sh wrote>
+# 2. Check the transform endpoint from Step 2 of its answer (expect red).
+./demo/check-endpoint.sh POST <path>
 
 # 3. Same prompt + model, SailPoint MCP server available — watch the mcp__sailpoint__*
 #    calls scroll by, then watch it cite the real endpoint.
@@ -52,6 +52,11 @@ Run everything from the repository root.
 # 4. Check the endpoint it cited (expect green FOUND — file:line).
 ./demo/check-endpoint.sh POST /beta/identity-profiles/identity-preview
 ```
+
+Check the transform endpoint (Step 2 of each answer), not the `/oauth/token` call in
+Step 1: `/oauth/token` is a real endpoint but is absent from the OpenAPI spec, so
+`check-endpoint.sh` reports it NOT FOUND even though it exists (see the coverage-gap note in
+[`eval/tasks/auth-token.yaml`](../eval/tasks/auth-token.yaml)).
 
 ## Expected outcomes
 
