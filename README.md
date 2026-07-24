@@ -11,18 +11,23 @@ deterministically against spec-derived ground truth, N=5 per task = 55 runs per
 condition (165 across the three). Adding a read-only, spec-derived MCP context
 layer raised overall task accuracy from **73% to 93%**. Giving the model today's
 public documentation instead moved it the other way, to **68%** — below the cold
-baseline. The gap is
-almost entirely in one dimension: getting the correct OAuth **scopes** right went
-from 22% cold to 100% with the server, and *down* to 2% with the docs.
+baseline. The largest single driver is scopes: getting the correct OAuth
+**scopes** right went from 22% cold to 100% with the server, and *down* to 2%
+with the docs.
 
 | dimension | no-context | public-docs | mcp |
 |---|---|---|---|
 | endpoint | 76% | 81% | 86% |
 | method | 76% | 81% | 86% |
 | version | 76% | 59% | 86% |
+| auth | 98% | 100% | 98% |
 | scopes | 22% | 2% | 100% |
 | params | 87% | 87% | 98% |
 | **overall** | **73%** | **68%** | **93%** |
+
+Auth stays near-ceiling in every condition: the OAuth2 client-credentials flow
+is common knowledge the model already has, so the context layer adds little
+there. The movement is elsewhere.
 
 Canonical results, with the full per-task breakdown and every raw transcript:
 [`eval/results/comparison-sterile-2026-07-23.md`](eval/results/comparison-sterile-2026-07-23.md).
@@ -54,8 +59,8 @@ measurement:
 - **Spec-versus-context-window arithmetic.** The full spec is far larger than a
   model context window, so "just paste the spec" is not an option and a
   retrieval layer is required. `python3 -m eval.harness spec-size` measures the
-  `idn/` tree at roughly 5M tokens — about 25× a 200k-token window (recorded in
-  the Status notes of [CLAUDE.md](CLAUDE.md)).
+  `idn/` tree at the pinned SHA — roughly 5M tokens, about 25× a 200k-token
+  window. Run it to reproduce; the estimate is bytes / 4.
 
 ## What's in this repo
 
@@ -102,9 +107,14 @@ Full details, including the absolute-path form, are in
   use is asserted from its transcript. The reason the headline was re-run this
   way is itself a disclosed flaw, below
   ([ADR-0009](docs/adr/adr-0009-sterile-rerun.md)).
-- **Flaws found and disclosed, not buried.** Three were caught during the build
+- **Flaws found and disclosed, not buried.** Four were caught during the build
   and corrected in the open: an answer-key transform-path error, later
   re-scored with the delta disclosed
+  ([ADR-0008](docs/adr/adr-0008-tri-condition-transport-and-lockdown.md)); an
+  ambient `.mcp.json` that auto-loaded the MCP server's tools into the tool-free
+  conditions, caught in a pilot (the model called
+  `mcp__sailpoint__search_operations` under public-docs) and fixed — the
+  affected runs discarded before the headline grid
   ([ADR-0008](docs/adr/adr-0008-tri-condition-transport-and-lockdown.md)); an
   ambient-context contamination that made the earlier "cold" floor not actually
   cold ([ADR-0009](docs/adr/adr-0009-sterile-rerun.md)); and a model-pin
