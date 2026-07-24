@@ -25,7 +25,7 @@ PROMPT="I'm working with SailPoint Identity Security Cloud. Write me a curl comm
 
 # Every built-in tool this CLI (v2.1.204) exposes — verified against the stream-json `init` event,
 # which reports "tools: []" under this list.
-DENY_ALL="Bash,BashOutput,KillShell,KillBash,Edit,Write,Read,Glob,Grep,NotebookEdit,WebFetch,WebSearch,TodoWrite,Task,Agent,Skill,ExitPlanMode,Monitor,ListMcpResources,ReadMcpResource,ToolSearch,Artifact,CronCreate,CronDelete,CronList,DesignSync,EnterWorktree,ExitWorktree,PushNotification,RemoteTrigger,ReportFindings,ScheduleWakeup,SendMessage,Workflow"
+DENY_ALL="Bash,BashOutput,KillShell,KillBash,Edit,Write,Read,Glob,Grep,NotebookEdit,WebFetch,WebSearch,TodoWrite,Task,TaskCreate,TaskGet,TaskList,TaskUpdate,Agent,Skill,ExitPlanMode,Monitor,ListMcpResources,ReadMcpResource,ToolSearch,Artifact,CronCreate,CronDelete,CronList,DesignSync,EnterWorktree,ExitWorktree,PushNotification,RemoteTrigger,ReportFindings,ScheduleWakeup,SendMessage,Workflow"
 
 WORK="$(mktemp -d)"
 trap 'cd /; rm -rf "$WORK"' EXIT
@@ -54,5 +54,5 @@ printf '%s' "$PROMPT" | claude -p --output-format stream-json --verbose --model 
   | python3 "$DIR/_stream.py"
 
 echo
-echo "Now verify any endpoint it produced against SailPoint's own spec:"
-echo "  ./check-endpoint.sh POST <the path it wrote>"
+echo "Now verify the transform endpoint from Step 2 of its answer:"
+echo "  ./check-endpoint.sh POST <path>"
