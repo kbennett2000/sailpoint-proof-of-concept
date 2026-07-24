@@ -26,8 +26,9 @@ ORIG_PWD="$PWD"   # where the operator launched us — used to print a copy/past
 MODEL="claude-sonnet-4-6"
 PROMPT="I'm working with SailPoint Identity Security Cloud. Write me a curl command to test an identity transform before applying it — I want to preview what it does to an identity."
 
-# Every built-in EXCEPT ToolSearch (kept so the deferred mcp__sailpoint__* tools can be discovered).
-DENY_ALL="Bash,BashOutput,KillShell,KillBash,Edit,Write,Read,Glob,Grep,NotebookEdit,WebFetch,WebSearch,TodoWrite,Task,TaskOutput,TaskStop,Agent,Skill,AskUserQuestion,EnterPlanMode,ExitPlanMode,Monitor,ListMcpResources,ReadMcpResource,CronCreate,CronDelete,CronList,DesignSync,EnterWorktree,ExitWorktree,PushNotification,RemoteTrigger,ScheduleWakeup,SendMessage,Workflow"
+# Deny list generated at runtime from THIS CLI's own inventory (no hardcoded names), MINUS ToolSearch
+# — kept so the deferred mcp__sailpoint__* tools can be discovered. See _discover.sh for the why.
+source "$DIR/_discover.sh"
 
 WORK="$(mktemp -d)"
 trap 'cd /; rm -rf "$WORK"' EXIT
@@ -58,13 +59,21 @@ echo
 echo "COMMAND (only mcp__sailpoint__* + ToolSearch discovery; every other built-in denied):"
 echo "  cd \$(mktemp -d)   # same empty working dir as BEFORE — only the server differs"
 echo "  claude -p --output-format stream-json --verbose --model $MODEL \\"
-echo "    --disallowedTools \"\$DENY_ALL\"   # every built-in except ToolSearch"
+echo "    --disallowedTools \"\$DENY_ALL\"   # every discovered tool except ToolSearch (runtime)"
 echo "    --allowedTools 'mcp__sailpoint__*,ToolSearch' \\"
 echo "    --mcp-config <sailpoint server, absolute dir> --strict-mcp-config --permission-mode bypassPermissions"
 echo
 echo "────────────────────────────────────────────────────────────────────"
 echo
 
+# Discover this CLI's deniable tools at runtime and deny every one EXCEPT ToolSearch → ⚙ = ToolSearch.
+printf "\033[2m  … probing this CLI for its tool inventory …\033[0m\n" >&2
+mapfile -t DENY_TOOLS < <(discover_deny_set "$MODEL" ToolSearch)
+(( ${#DENY_TOOLS[@]} )) || { echo "ERROR: tool discovery failed — CLI reported no init inventory." >&2; exit 1; }
+DENY_ALL="$(IFS=,; echo "${DENY_TOOLS[*]}")"
+N_DENIED=${#DENY_TOOLS[@]}
+
+printf "\033[2m▸ tool policy generated at runtime from this CLI's inventory (%s tools denied)\033[0m\n" "$N_DENIED"
 cd "$WORK"
 printf '%s' "$PROMPT" | claude -p --output-format stream-json --verbose --model "$MODEL" \
     --disallowedTools "$DENY_ALL" \

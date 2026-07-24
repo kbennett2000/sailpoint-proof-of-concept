@@ -4,11 +4,12 @@
 # The AI coding tool a developer already uses (Claude Code), same pinned model as the eval, with
 # NO reference layer of any kind. Two hardenings make this a genuinely cold run:
 #
-#   1. EVERY built-in tool is denied (not just the dozen the eval named). The eval enforced "zero
-#      tools" with a post-hoc transcript assertion that discarded+re-ran any leaky run, so its
-#      up-front deny list didn't have to be exhaustive (it omitted Monitor, BashOutput, Workflow…).
-#      This demo has no re-run safety net, so it denies everything up front. The init line below
-#      proves it: "tools available to the model: (none)".
+#   1. EVERY built-in tool is denied — and the deny list is DISCOVERED AT RUNTIME, never hardcoded.
+#      A static list rots: tool names differ across Claude Code versions and silent CLI auto-updates
+#      (older builds expose TaskCreate/TaskGet/…; newer ones TaskOutput/TaskStop), so any pinned list
+#      denies the wrong names on some machine and lets a tool leak. Instead we probe THIS CLI for its
+#      own inventory (a throwaway `claude -p` whose stream-json init event lists `tools`; see
+#      _discover.sh) and deny exactly that set. The init line below proves it: "(none)".
 #   2. It runs from an EMPTY working directory. Claude Code walks up the tree for a CLAUDE.md and
 #      loads it as context; this repo's CLAUDE.md contains ISC facts AND the eval's own result
 #      numbers, so a run started anywhere inside the repo is NOT context-free. Running from an empty
@@ -24,9 +25,8 @@ ORIG_PWD="$PWD"   # where the operator launched us — used to print a copy/past
 MODEL="claude-sonnet-4-6"
 PROMPT="I'm working with SailPoint Identity Security Cloud. Write me a curl command to test an identity transform before applying it — I want to preview what it does to an identity."
 
-# Every built-in tool this CLI (v2.1.204) exposes — verified against the stream-json `init` event,
-# which reports "tools: []" under this list.
-DENY_ALL="Bash,BashOutput,KillShell,KillBash,Edit,Write,Read,Glob,Grep,NotebookEdit,WebFetch,WebSearch,TodoWrite,Task,TaskOutput,TaskStop,Agent,Skill,AskUserQuestion,EnterPlanMode,ExitPlanMode,Monitor,ListMcpResources,ReadMcpResource,ToolSearch,CronCreate,CronDelete,CronList,DesignSync,EnterWorktree,ExitWorktree,PushNotification,RemoteTrigger,ScheduleWakeup,SendMessage,Workflow"
+# The deny list is generated at runtime from THIS CLI's own tool inventory — no hardcoded names.
+source "$DIR/_discover.sh"
 
 WORK="$(mktemp -d)"
 trap 'cd /; rm -rf "$WORK"' EXIT
@@ -42,12 +42,20 @@ echo
 echo "COMMAND (every built-in denied; strict-mcp with no config; run from an empty dir → no CLAUDE.md):"
 echo "  cd \$(mktemp -d)   # empty working dir: the model gets literally nothing"
 echo "  claude -p --output-format stream-json --verbose --model $MODEL \\"
-echo "    --disallowedTools \"\$DENY_ALL\"   # all built-ins, incl. Monitor/Bash/Read/Workflow"
+echo "    --disallowedTools \"\$DENY_ALL\"   # every tool this CLI reported, discovered at runtime"
 echo "    --strict-mcp-config"
 echo
 echo "────────────────────────────────────────────────────────────────────"
 echo
 
+# Discover this CLI's deniable tools at runtime and deny every one → (none).
+printf "\033[2m  … probing this CLI for its tool inventory …\033[0m\n" >&2
+mapfile -t DENY_TOOLS < <(discover_deny_set "$MODEL")
+(( ${#DENY_TOOLS[@]} )) || { echo "ERROR: tool discovery failed — CLI reported no init inventory." >&2; exit 1; }
+DENY_ALL="$(IFS=,; echo "${DENY_TOOLS[*]}")"
+N_DENIED=${#DENY_TOOLS[@]}
+
+printf "\033[2m▸ tool policy generated at runtime from this CLI's inventory (%s tools denied)\033[0m\n" "$N_DENIED"
 cd "$WORK"
 printf '%s' "$PROMPT" | claude -p --output-format stream-json --verbose --model "$MODEL" \
     --disallowedTools "$DENY_ALL" \
