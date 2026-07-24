@@ -35,28 +35,31 @@ Run everything from the repository root.
 - **`_stream.py`** — renders Claude Code's `stream-json` output for a live audience
   (assistant prose, a line per tool call, the model + cost). It is a view over the stream
   and changes nothing about the `claude` invocation.
+- **`_extract_endpoint.py`** — reads the saved stream and pulls out the transform/preview
+  endpoint the model proposed, so `demo-before.sh` can print the exact `check-endpoint.sh`
+  command for that run. It never emits an `oauth`/`token` path (see the Step 1 note below).
 
 ## Run it
 
+You never have to read the model's answer to know what to check next: each demo script prints
+a **`NEXT — copy/paste exactly this`** line at the bottom with the exact `check-endpoint.sh`
+command (method + path) for that run. Run a script, copy the line it prints, run it.
+
 ```bash
-# 1. No reference layer — watch it invent a transform-preview endpoint.
+# 1. No reference layer — watch it invent a transform-preview endpoint,
+#    then copy the "NEXT" line it prints (expect red NOT FOUND).
 ./demo/demo-before.sh
 
-# 2. Check the transform endpoint from Step 2 of its answer (expect red).
-./demo/check-endpoint.sh POST <path>
-
-# 3. Same prompt + model, SailPoint MCP server available — watch the mcp__sailpoint__*
-#    calls scroll by, then watch it cite the real endpoint.
+# 2. Same prompt + model, SailPoint MCP server available — watch the mcp__sailpoint__*
+#    calls scroll by, then copy the "NEXT" line it prints (expect green FOUND — file:line).
 ./demo/demo-after.sh
-
-# 4. Check the endpoint it cited (expect green FOUND — file:line).
-./demo/check-endpoint.sh POST /beta/identity-profiles/identity-preview
 ```
 
-Check the transform endpoint (Step 2 of each answer), not the `/oauth/token` call in
-Step 1: `/oauth/token` is a real endpoint but is absent from the OpenAPI spec, so
-`check-endpoint.sh` reports it NOT FOUND even though it exists (see the coverage-gap note in
-[`eval/tasks/auth-token.yaml`](../eval/tasks/auth-token.yaml)).
+The printed line always targets the transform endpoint (Step 2 of each answer), never the
+`/oauth/token` call in Step 1: `/oauth/token` is a real endpoint but is absent from the
+OpenAPI spec, so `check-endpoint.sh` reports it NOT FOUND even though it exists (see the
+coverage-gap note in [`eval/tasks/auth-token.yaml`](../eval/tasks/auth-token.yaml)). The
+extractor excludes it for that reason.
 
 ## Expected outcomes
 

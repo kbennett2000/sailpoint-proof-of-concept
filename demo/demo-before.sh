@@ -19,6 +19,7 @@
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
+ORIG_PWD="$PWD"   # where the operator launched us — used to print a copy/paste-ready path
 
 MODEL="claude-sonnet-4-6"
 PROMPT="I'm working with SailPoint Identity Security Cloud. Write me a curl command to test an identity transform before applying it — I want to preview what it does to an identity."
@@ -51,8 +52,24 @@ cd "$WORK"
 printf '%s' "$PROMPT" | claude -p --output-format stream-json --verbose --model "$MODEL" \
     --disallowedTools "$DENY_ALL" \
     --strict-mcp-config \
+  | tee "$WORK/stream.ndjson" \
   | python3 "$DIR/_stream.py"
 
+# Auto-extract the transform-preview endpoint it proposed (never oauth/token) so the operator
+# does not have to read the answer to know what to check next.
+CHECK_CMD="./$(python3 -c 'import os,sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' \
+  "$DIR/check-endpoint.sh" "$ORIG_PWD")"
+NEXT_EP="$(python3 "$DIR/_extract_endpoint.py" < "$WORK/stream.ndjson" || true)"
+
+BOLD="\033[1m"; RESET="\033[0m"; NEXT_BG="\033[1;46;30m"
 echo
-echo "Now verify the transform endpoint from Step 2 of its answer:"
-echo "  ./check-endpoint.sh POST <path>"
+if [[ -n "$NEXT_EP" ]]; then
+  echo -e "  ${NEXT_BG}                                                            ${RESET}"
+  echo -e "  ${NEXT_BG}   NEXT — copy/paste exactly this:                          ${RESET}"
+  echo -e "  ${NEXT_BG}                                                            ${RESET}"
+  echo
+  echo -e "      ${BOLD}${CHECK_CMD} ${NEXT_EP}${RESET}"
+  echo
+else
+  echo "No preview endpoint found — just run ./demo-before.sh again."
+fi
