@@ -26,7 +26,7 @@ PROMPT="I'm working with SailPoint Identity Security Cloud. Write me a curl comm
 
 # Every built-in tool this CLI (v2.1.204) exposes — verified against the stream-json `init` event,
 # which reports "tools: []" under this list.
-DENY_ALL="Bash,BashOutput,KillShell,KillBash,Edit,Write,Read,Glob,Grep,NotebookEdit,WebFetch,WebSearch,TodoWrite,Task,TaskCreate,TaskGet,TaskList,TaskUpdate,Agent,Skill,ExitPlanMode,Monitor,ListMcpResources,ReadMcpResource,ToolSearch,Artifact,CronCreate,CronDelete,CronList,DesignSync,EnterWorktree,ExitWorktree,PushNotification,RemoteTrigger,ReportFindings,ScheduleWakeup,SendMessage,Workflow"
+DENY_ALL="Bash,BashOutput,KillShell,KillBash,Edit,Write,Read,Glob,Grep,NotebookEdit,WebFetch,WebSearch,TodoWrite,Task,TaskOutput,TaskStop,Agent,Skill,AskUserQuestion,EnterPlanMode,ExitPlanMode,Monitor,ListMcpResources,ReadMcpResource,ToolSearch,CronCreate,CronDelete,CronList,DesignSync,EnterWorktree,ExitWorktree,PushNotification,RemoteTrigger,ScheduleWakeup,SendMessage,Workflow"
 
 WORK="$(mktemp -d)"
 trap 'cd /; rm -rf "$WORK"' EXIT
