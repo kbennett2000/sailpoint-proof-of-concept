@@ -27,7 +27,7 @@ MODEL="claude-sonnet-4-6"
 PROMPT="I'm working with SailPoint Identity Security Cloud. Write me a curl command to test an identity transform before applying it — I want to preview what it does to an identity."
 
 # Every built-in EXCEPT ToolSearch (kept so the deferred mcp__sailpoint__* tools can be discovered).
-DENY_ALL="Bash,BashOutput,KillShell,KillBash,Edit,Write,Read,Glob,Grep,NotebookEdit,WebFetch,WebSearch,TodoWrite,Task,TaskCreate,TaskGet,TaskList,TaskUpdate,Agent,Skill,ExitPlanMode,Monitor,ListMcpResources,ReadMcpResource,Artifact,CronCreate,CronDelete,CronList,DesignSync,EnterWorktree,ExitWorktree,PushNotification,RemoteTrigger,ReportFindings,ScheduleWakeup,SendMessage,Workflow"
+DENY_ALL="Bash,BashOutput,KillShell,KillBash,Edit,Write,Read,Glob,Grep,NotebookEdit,WebFetch,WebSearch,TodoWrite,Task,TaskOutput,TaskStop,Agent,Skill,AskUserQuestion,EnterPlanMode,ExitPlanMode,Monitor,ListMcpResources,ReadMcpResource,CronCreate,CronDelete,CronList,DesignSync,EnterWorktree,ExitWorktree,PushNotification,RemoteTrigger,ScheduleWakeup,SendMessage,Workflow"
 
 WORK="$(mktemp -d)"
 trap 'cd /; rm -rf "$WORK"' EXIT
