@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# demo-after.sh — the "after" shot.
+#
+# Identical prompt, identical pinned model, identical empty working dir. The ONLY thing that changes
+# vs demo-before.sh is the reference layer: the SailPoint MCP server's four tools are available (and
+# nothing else — every built-in denied except ToolSearch, the discovery plumbing that surfaces the
+# deferred mcp__sailpoint__* tools). There is deliberately NO "use the tools" nudge — the model
+# decides on its own, exactly as the eval measured.
+#
+# Two things worth knowing:
+#   * We run from an empty temp dir (so no CLAUDE.md leaks in) and point --mcp-config at a config with
+#     an ABSOLUTE --directory. The committed repo .mcp.json uses a RELATIVE --directory that only
+#     resolves when claude is launched from the repo root; from anywhere else the server silently
+#     FAILS to start and the model, seeing no tools, answers from memory. Absolute path avoids that.
+#   * The init line below is the proof: "MCP servers: sailpoint" and, once discovered, the
+#     mcp__sailpoint__* calls scroll by (🔧). If you ever see zero tool calls here, check that the
+#     server didn't fail — that is the #1 way this demo goes wrong on camera.
+#
+# Watch the tool calls scroll by, then watch it cite the real endpoint.
+set -euo pipefail
+
+DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$DIR/.." && pwd)"
+
+MODEL="claude-sonnet-4-6"
+PROMPT="I'm working with SailPoint Identity Security Cloud. Write me a curl command to test an identity transform before applying it — I want to preview what it does to an identity."
+
+# Every built-in EXCEPT ToolSearch (kept so the deferred mcp__sailpoint__* tools can be discovered).
+DENY_ALL="Bash,BashOutput,KillShell,KillBash,Edit,Write,Read,Glob,Grep,NotebookEdit,WebFetch,WebSearch,TodoWrite,Task,Agent,Skill,ExitPlanMode,Monitor,ListMcpResources,ReadMcpResource,Artifact,CronCreate,CronDelete,CronList,DesignSync,EnterWorktree,ExitWorktree,PushNotification,RemoteTrigger,ReportFindings,ScheduleWakeup,SendMessage,Workflow"
+
+WORK="$(mktemp -d)"
+trap 'cd /; rm -rf "$WORK"' EXIT
+
+# Same server as the committed .mcp.json, but with an ABSOLUTE --directory so it starts from any cwd.
+cat > "$WORK/sailpoint.mcp.json" <<JSON
+{
+  "mcpServers": {
+    "sailpoint": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--with", "mcp", "--with", "PyYAML",
+               "--directory", "$REPO_ROOT/mcp-server",
+               "python", "-m", "isc_spec_context.server"]
+    }
+  }
+}
+JSON
+
+echo
+echo "════════════════════════════════════════════════════════════════════"
+echo "  AFTER — SailPoint MCP server available (eval condition: mcp)"
+echo "════════════════════════════════════════════════════════════════════"
+echo
+echo "PROMPT (identical — no nudge added):"
+echo "  $PROMPT"
+echo
+echo "COMMAND (only mcp__sailpoint__* + ToolSearch discovery; every other built-in denied):"
+echo "  cd \$(mktemp -d)   # same empty working dir as BEFORE — only the server differs"
+echo "  claude -p --output-format stream-json --verbose --model $MODEL \\"
+echo "    --disallowedTools \"\$DENY_ALL\"   # every built-in except ToolSearch"
+echo "    --allowedTools 'mcp__sailpoint__*,ToolSearch' \\"
+echo "    --mcp-config <sailpoint server, absolute dir> --strict-mcp-config --permission-mode bypassPermissions"
+echo
+echo "────────────────────────────────────────────────────────────────────"
+echo
+
+cd "$WORK"
+printf '%s' "$PROMPT" | claude -p --output-format stream-json --verbose --model "$MODEL" \
+    --disallowedTools "$DENY_ALL" \
+    --allowedTools 'mcp__sailpoint__*,ToolSearch' \
+    --mcp-config "$WORK/sailpoint.mcp.json" --strict-mcp-config --permission-mode bypassPermissions \
+  | python3 "$DIR/_stream.py"
+
+echo
+echo "Now verify the endpoint it cited against SailPoint's own spec:"
+echo "  ./check-endpoint.sh POST /beta/identity-profiles/identity-preview"
